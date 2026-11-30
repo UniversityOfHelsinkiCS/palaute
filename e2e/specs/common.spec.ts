@@ -10,7 +10,7 @@ test.describe('Common tests', () => {
     await expect(contains(page, 'Mina responser')).toBeAttached()
 
     // The chosen language must also survive navigation
-    await page.locator('[data-cy="navbar-link-Bläddra kurser"]').click()
+    await page.locator('[data-cy="navbar-link-Bläddra bland kurser"]').click()
     await expect(contains(page, 'Sök programmets kurser')).toBeAttached()
 
     await contains(page, 'Testaaja').click()

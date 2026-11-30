@@ -439,13 +439,13 @@
   "navBar": {
     "norppa": "Till Norppas hemsida",
     "myFeedbacks": "Mina responser",
-    "browseCourses": "Bläddra kurser",
+    "browseCourses": "Bläddra bland kurser",
     "myCourses": "Mina enkäter",
     "logOut": "Logga ut",
     "admin": "Admin",
     "courseSummary": "Kurssammanfattning",
     "nameFallback": "Menu",
-    "feedback": "Ge respons till Norppa utvecklarna",
+    "feedback": "Ge respons till Norppa-utvecklarna",
     "userInformation": "Mina uppgifter",
     "myOrganisations": "Organisation",
     "myProgrammes": "Utbildningsprogram"
@@ -479,7 +479,7 @@
     "sendEmail": "Meddela studerandena om responssammanfattningen via e-post",
     "instructionTitle": "Instruktioner för motresponsen",
     "responseInstruction": "Efter genomgång av kursresponsen som studerandena gett har läraren möjlighet att skicka till studerandena ett gemensamt svar som kommenterar kursresponsen. Detta fritt formulerade svar till kursresponsen kan skickas samtidigt till alla studerande på kursen. \n Ditt svar till studerandena är centralt i skapandet av en bra responskultur: det visar studerandena att deras respons faktiskt läses och beaktas. Det här uppmuntrar dem att ge konstruktiv feedback i framtiden.",
-    "writingInstruction": "Längden på lärarens svar kan variera. Du kan till exempel inkludera i ditt svar: ett tack till studerandena för responsen (och deltagande i kursen), ett sammanfattning av responsen som getts, ett urval av de delar av responsen som du tycker är viktiga att svara på, med din reaktion och klargörande tillägg. Dina konkreta åtgärder för att ändra på undervisningen och kursinnehållet som svar till studerandenas respons är av största vikt.",
+    "writingInstruction": "Längden på lärarens svar kan variera. Du kan till exempel inkludera i ditt svar: ett tack till studerandena för responsen (och deltagande i kursen), en sammanfattning av responsen som getts, ett urval av de delar av responsen som du tycker är viktiga att svara på, med din reaktion och klargörande tillägg. Dina konkreta åtgärder för att ändra på undervisningen och kursinnehållet som svar till studerandenas respons är av största vikt.",
     "dialogContent": "När du sparar svaret på respons, skickas till studerandena ett e-post med svarets innehåll och en länk till kursens respons. När du sparat svaret kan du inte längre redigera det.",
     "dialogCancel": "Avbryt",
     "sendEmailOption": "Skicka motrespons till studerande via e-post",
@@ -821,7 +821,7 @@
     "responseWanted": "Jag vill ha svar på responsen",
     "submit": "Skicka respons",
     "confirm": "Jag förstår att det här inte är kursrespons eller motrespons, utan respons för utvecklarna av Norppa",
-    "title": "Ge respons till Norppa utvecklarna",
+    "title": "Ge respons till Norppa-utvecklarna",
     "description": "Norppa utvecklas utifrån mottagen användarrespons. Med det här formuläret kan du ge fritt formulerad respons till utvecklarna.",
     "feedbackLengthError": "Minimilängden på responsen är ett tecken",
     "successAlert": "Responsen har skickats!",
@@ -850,7 +850,7 @@
     "surveyOpeningEmailToStudents": {
       "subject": "Kursresponsen för kursen {{courseName}} har öppnats",
       "subjectMultiple": "Kursresponsen har öppnats",
-      "text": "Bästa studerande! <br/>\nKursresponsblanketten för följande kurser är nu öppna: <br/>\n{{- courseNamesAndUrls}}\nGe gärna kursrespons, så att vi kan utveckla undervisningen och universitetets verksamhet.\nDitt namn visas inte för kursens personal i anslutning till din respons.\nEfter att du gett din respons kan du se ett sammanfattning och du kan ändra dina svar så länge kursresponsen är öppen."
+      "text": "Bästa studerande! <br/>\nKursresponsblanketterna för följande kurser är nu öppna: <br/>\n{{- courseNamesAndUrls}}\nGe gärna kursrespons, så att vi kan utveckla undervisningen och universitetets verksamhet.\nDitt namn visas inte för kursens personal i anslutning till din respons.\nEfter att du gett din respons kan du se en sammanfattning och du kan ändra dina svar så länge kursresponsen är öppen."
     },
     "continuousFeedbackDigest": {
       "subject": "Ny fortlöpande feedback för kursen du undervisar {{courseName}}",
