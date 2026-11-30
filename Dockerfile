@@ -1,4 +1,4 @@
-FROM node:24-alpine
+FROM node:24-alpine AS base
 
 ENV TZ="Europe/Helsinki"
 
@@ -26,14 +26,24 @@ ENV REACT_APP_E2E=$E2E
 ARG STAGING
 ENV REACT_APP_STAGING=$STAGING
 
-# Setup
 COPY ./.npmrc .
 COPY package* ./
-RUN npm ci -f --omit-dev --ignore-scripts
-COPY . .
 
+FROM base AS build
+
+RUN npm ci --ignore-scripts
+COPY . .
 # The build copies the manual videos to build/client
-RUN npm run build && rm -rf public/manual
+RUN npm run build
+
+FROM base
+
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+# Only what the server needs, as public/manual is large and build/client has its own copy
+COPY config ./config
+COPY src ./src
+COPY public/locales ./public/locales
+COPY --from=build /opt/app-root/src/build ./build
 
 EXPOSE $EXPOSE_PORT
 

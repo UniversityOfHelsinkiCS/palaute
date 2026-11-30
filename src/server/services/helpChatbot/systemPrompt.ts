@@ -5,7 +5,7 @@ import path from 'path'
 
 import { TRANSLATION_NAMESPACE } from '../../util/config'
 
-// Read from the source tree: tsc doesn't copy .md files to build/, and the production image has the whole repo
+// Read from the source tree: tsc doesn't copy .md files to build/, and the production image includes src/
 const KNOWLEDGE = fs.readFileSync(path.resolve('src/server/services/helpChatbot/knowledge.md'), 'utf8')
 const LOCALES_PATH = path.resolve('public/locales')
 
