@@ -126,7 +126,7 @@ Course surveys are created automatically for course realisations of these Sisu t
 - Courses, teachers, roles and course dates are updated every night; Sisu changes show in Norppa the next morning. A new course's survey also appears the next morning.
 - New student enrolments are usually added within 1-2 hours. Only confirmed enrolments (status enrolled) count; if Sisu confirms an enrolment later, the student appears the next morning.
 - Answer counts are shown as answers/enrolled students, e.g. 3/20, next to [[feedbackTargetView:respondents]] on the survey's page and on each survey in [[navBar:myCourses]]. 0/0 means Norppa has no enrolled students for the course yet: enrolments aren't confirmed in Sisu, or the counts haven't updated yet (overnight and when answers come in).
-- A student whose enrolment is cancelled is removed the next night, unless they've already been emailed the survey link or have answered; after that they stay on the survey and count in the enrolled total.
+- A student whose enrolment is cancelled is removed the next night, unless they've already been emailed the survey link or have answered; after that they stay on the survey, can still answer and count in the enrolled total. All enrolled students are emailed the link when the survey opens, so a cancellation after opening doesn't remove the student.
 - Groups defined in Sisu (study sub-groups) become groups within the one survey, not separate surveys.
 
 ## Changing when a survey is open
