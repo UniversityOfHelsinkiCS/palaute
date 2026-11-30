@@ -12,7 +12,7 @@ ENV VITE_VERSION=development
 COPY ./.npmrc .
 COPY package* ./
 RUN npm config set cache /tmp --global
-RUN npm ci
+RUN npm ci --ignore-scripts
 
 EXPOSE $EXPOSE_PORT
 

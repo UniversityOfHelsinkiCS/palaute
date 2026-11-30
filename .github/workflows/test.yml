@@ -17,7 +17,7 @@ jobs:
           node-version-file: package.json
           cache: npm
       - name: Build project for linting
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Run oxlint with type checks
         run: npm run lint:quiet
 
@@ -32,7 +32,7 @@ jobs:
           node-version-file: package.json
           cache: npm
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Run unit tests
         run: npm run test:unit
 
@@ -47,7 +47,7 @@ jobs:
           node-version-file: package.json
           cache: npm
       - name: Build project for translations
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Analyse translations
         run: npm run translations -- --lang fi,en
 
@@ -68,7 +68,7 @@ jobs:
           cache: npm
 
       - name: npm ci
-        run: npm ci --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
