@@ -616,12 +616,12 @@
       "panels": []
     },
     {
-      "id": 9,
-      "type": "timeseries",
-      "title": "Feature usage over time",
+      "id": 10,
+      "type": "barchart",
+      "title": "Feature usage per day",
       "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
+        "type": "datasource",
+        "uid": "-- Dashboard --"
       },
       "gridPos": {
         "x": 0,
@@ -633,45 +633,163 @@
         {
           "refId": "A",
           "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
+            "type": "datasource",
+            "uid": "-- Dashboard --"
           },
-          "expr": "sum by (feature) (count_over_time({app=\"norppa\", environment=\"$environment\"} |= `\"responseTime\"` !~ `\"url\": ?\"/api/(noad/)?ping` |~ `\"method\":\"(POST|PUT)\"` | json method, url, status, responseTime, userId, userAgent | label_format path=`{{ trimSuffix \"/\" (regexReplaceAll \"[?].*\" .url \"\") }}` | label_format feature=`{{ if eq .method \"POST\" }}{{ if eq .path \"/api/feedbacks\" }}Feedback given{{ else if eq .path \"/api/noad/feedbacks\" }}Feedback given (non-AD){{ else if and (hasPrefix \"/api/continuous-feedback/\" .path) (contains \"/response/\" .path) }}Continuous feedback replies{{ else if hasPrefix \"/api/continuous-feedback/\" .path }}Continuous feedback sent{{ else if eq .path \"/api/norppa-feedback\" }}Norppa feedback sent{{ end }}{{ else if eq .method \"PUT\" }}{{ if and (hasPrefix \"/api/standalone-surveys/answer/\" .path) (hasSuffix \"/response\" .path) }}Standalone survey answers{{ end }}{{ end }}` | feature!=\"\" | status < 400 | __error__=\"\" | label_format ts=`{{ __timestamp__ | unixEpochMillis }}` | ts >= $__from | drop ts [$__interval]))",
-          "legendFormat": "{{feature}}",
-          "queryType": "range"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "expr": "sum(count_over_time({app=\"norppa\", environment=\"$environment\"} |= `type = 'Notify students about counter feedback'` | label_format ts=`{{ __timestamp__ | unixEpochMillis }}` | ts >= $__from | drop ts [$__interval]))",
-          "legendFormat": "Counter feedback given",
-          "queryType": "range"
+          "panelId": 9
         }
       ],
-      "description": "Successful requests per interval. Counter feedback counts the ones sent with the email to students.",
+      "description": "Successful requests per day. Counter feedback counts the ones sent with the email to students. Days are UTC.",
+      "transformations": [
+        {
+          "id": "seriesToRows",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Time"
+              }
+            ]
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "binary": {
+              "left": "Time",
+              "operator": "-",
+              "right": "1"
+            },
+            "alias": "Covered",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "binary": {
+              "left": "Covered",
+              "operator": "/",
+              "right": "86400000"
+            },
+            "alias": "Days",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "unary",
+            "unary": {
+              "operator": "floor",
+              "fieldName": "Days"
+            },
+            "alias": "Whole days",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "binary": {
+              "left": "Whole days",
+              "operator": "*",
+              "right": "86400000"
+            },
+            "alias": "Day",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Day": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "Metric": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "Value": {
+                "aggregations": ["sum"],
+                "operation": "aggregate"
+              }
+            }
+          }
+        },
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "Metric",
+            "rowField": "Day",
+            "valueField": "Value (sum)",
+            "emptyValue": "null"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Day\\Metric": "Day"
+            },
+            "indexByName": {
+              "Day\\Metric": 0,
+              "Feedback given": 1,
+              "Feedback given (non-AD)": 2,
+              "Standalone survey answers": 3,
+              "Continuous feedback sent": 4,
+              "Continuous feedback replies": 5,
+              "Counter feedback given": 6,
+              "Norppa feedback sent": 7
+            }
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "Day",
+                "destinationType": "time"
+              }
+            ],
+            "fields": {}
+          }
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "axisSoftMin": 0
-          },
           "color": {
             "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "axisSoftMin": 0
           }
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Day"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:MM/DD"
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
@@ -780,50 +898,32 @@
         ]
       },
       "options": {
+        "xField": "Day",
+        "orientation": "vertical",
+        "stacking": "normal",
+        "showValue": "never",
+        "barWidth": 0.9,
+        "groupWidth": 0.9,
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 50,
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true
         },
         "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
+          "mode": "single",
+          "sort": "none"
         }
-      },
-      "interval": "1h",
-      "transformations": [
-        {
-          "id": "seriesToColumns",
-          "options": {
-            "byField": "Time",
-            "mode": "outer"
-          }
-        },
-        {
-          "id": "organize",
-          "options": {
-            "indexByName": {
-              "Time": 0,
-              "Feedback given": 1,
-              "Feedback given (non-AD)": 2,
-              "Standalone survey answers": 3,
-              "Continuous feedback sent": 4,
-              "Continuous feedback replies": 5,
-              "Counter feedback given": 6,
-              "Norppa feedback sent": 7
-            }
-          }
-        }
-      ],
-      "maxDataPoints": 11000
+      }
     },
     {
-      "id": 10,
+      "id": 9,
       "type": "bargauge",
       "title": "Totals in range",
       "datasource": {
-        "type": "datasource",
-        "uid": "-- Dashboard --"
+        "type": "loki",
+        "uid": "${datasource}"
       },
       "gridPos": {
         "x": 16,
@@ -835,13 +935,27 @@
         {
           "refId": "A",
           "datasource": {
-            "type": "datasource",
-            "uid": "-- Dashboard --"
+            "type": "loki",
+            "uid": "${datasource}"
           },
-          "panelId": 9
+          "expr": "sum by (feature) (count_over_time({app=\"norppa\", environment=\"$environment\"} |= `\"responseTime\"` !~ `\"url\": ?\"/api/(noad/)?ping` |~ `\"method\":\"(POST|PUT)\"` | json method, url, status, responseTime, userId, userAgent | label_format path=`{{ trimSuffix \"/\" (regexReplaceAll \"[?].*\" .url \"\") }}` | label_format feature=`{{ if eq .method \"POST\" }}{{ if eq .path \"/api/feedbacks\" }}Feedback given{{ else if eq .path \"/api/noad/feedbacks\" }}Feedback given (non-AD){{ else if and (hasPrefix \"/api/continuous-feedback/\" .path) (contains \"/response/\" .path) }}Continuous feedback replies{{ else if hasPrefix \"/api/continuous-feedback/\" .path }}Continuous feedback sent{{ else if eq .path \"/api/norppa-feedback\" }}Norppa feedback sent{{ end }}{{ else if eq .method \"PUT\" }}{{ if and (hasPrefix \"/api/standalone-surveys/answer/\" .path) (hasSuffix \"/response\" .path) }}Standalone survey answers{{ end }}{{ end }}` | feature!=\"\" | status < 400 | __error__=\"\" | label_format ts=`{{ __timestamp__ | unixEpochMillis }}` | ts >= $__from | drop ts [$__interval]))",
+          "legendFormat": "{{feature}}",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "${datasource}"
+          },
+          "expr": "sum(count_over_time({app=\"norppa\", environment=\"$environment\"} |= `type = 'Notify students about counter feedback'` | label_format ts=`{{ __timestamp__ | unixEpochMillis }}` | ts >= $__from | drop ts [$__interval]))",
+          "legendFormat": "Counter feedback given",
+          "queryType": "range"
         }
       ],
-      "description": "Summed from the chart on the left. Features without use in the range are left out. Counter feedback saved without the email to students is not counted.",
+      "interval": "1h",
+      "maxDataPoints": 11000,
+      "description": "Features without use in the range are left out. Counter feedback saved without the email to students is not counted.",
       "transformations": [
         {
           "id": "seriesToColumns",
