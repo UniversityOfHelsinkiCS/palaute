@@ -28,6 +28,7 @@ import {
 } from '../../models'
 import feedbackTargetCache from '../../services/feedbackTargets/feedbackTargetCache'
 import { buildSummaries } from '../../services/summary/buildSummaries'
+import { updateSummaryStudentCountsOfCourseRealisation } from '../../services/summary/updateSummaryStudentCount'
 import { userCache } from '../../services/users/cache'
 import { AuthenticatedRequest } from '../../types'
 import { ApplicationError } from '../../util/ApplicationError'
@@ -57,6 +58,8 @@ const runUpdaterForEnrolmentsOfCourse = async (req: AuthenticatedRequest, res: R
     res.sendStatus(error.response.status)
     return
   }
+
+  await updateSummaryStudentCountsOfCourseRealisation(curId)
 
   res.send({})
 }
