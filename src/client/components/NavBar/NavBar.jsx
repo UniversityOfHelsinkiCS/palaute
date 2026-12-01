@@ -33,6 +33,7 @@ import { focusIndicatorStyle, focusPageStart } from '../../util/accessibility'
 import { LANGUAGES, PUBLIC_COURSE_BROWSER_ENABLED } from '../../util/common'
 import Banner from '../common/Banner'
 import Logo from './Logo'
+import { NavBarDecoration, navBarSx, NavLabel } from './themes'
 import UserPermissionsWindow from './UserPermissionsWindow'
 import useWaitingFeedbackCount from './useWaitingFeedbackCount'
 import { handleLogout } from './utils'
@@ -128,9 +129,9 @@ const NavLabelWrapper = ({ renderBadge, children }) => {
   const { t } = useTranslation()
 
   const baseElement = (
-    <Box fontWeight="fontWeightMedium" fontSize={15} mx={1}>
+    <NavLabel fontWeight="fontWeightMedium" fontSize={15} mx={1}>
       {children}
-    </Box>
+    </NavLabel>
   )
 
   if (renderBadge) {
@@ -254,9 +255,9 @@ const NavBar = ({ guest = false, reloadHome = false }) => {
       disableRipple
     >
       <PersonOutlined />
-      <Box fontSize={14} ml={1}>
+      <NavLabel fontSize={14} ml={1}>
         {menuLabel}
-      </Box>
+      </NavLabel>
     </Button>
   )
 
@@ -411,13 +412,17 @@ const NavBar = ({ guest = false, reloadHome = false }) => {
           component={undefined}
           elevation={0}
           position="relative"
-          sx={{
-            zIndex: theme => theme.zIndex.drawer + 1,
-            background: theme => theme.palette.primary.dark,
-            boxShadow: theme => `0px 0px 10px 1px ${theme.palette.primary.main}`,
-            borderRadius: 0,
-          }}
+          sx={[
+            {
+              zIndex: theme => theme.zIndex.drawer + 1,
+              background: theme => theme.palette.primary.dark,
+              boxShadow: theme => `0px 0px 10px 1px ${theme.palette.primary.main}`,
+              borderRadius: 0,
+            },
+            navBarSx,
+          ]}
         >
+          <NavBarDecoration />
           <Container maxWidth={false}>
             <Toolbar sx={styles.toolbar} disableGutters>
               <Logo guest={guest} reloadHome={reloadHome} />

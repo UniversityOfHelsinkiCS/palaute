@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom'
 import hyLogo from '../../assets/hy_logo.svg'
 import { focusIndicatorStyle, focusPageStart } from '../../util/accessibility'
 import { useUiConfig } from '../CustomUiConfigProvider'
+import { NavLabel } from './themes'
 
 const styles = {
   focusTarget: {
@@ -62,7 +63,9 @@ const Logo = ({ guest = false, reloadHome = false }) => {
     >
       <Box sx={logoStyles.link}>
         <img src={customLogo || hyLogo} alt="" aria-hidden="true" style={logoStyles.image} />
-        <span style={logoStyles.text}>Norppa</span>
+        <NavLabel component="span" style={logoStyles.text}>
+          Norppa
+        </NavLabel>
       </Box>
     </ButtonBase>
   )
