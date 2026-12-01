@@ -1,15 +1,19 @@
 name: Manual videos setup
-description: Node, Playwright, ffmpeg, ORAS, the narration cache and the app for e2e/manual
+description: Node, Playwright, the app and, when recording, ffmpeg, ORAS and the narration cache for e2e/manual
 
 inputs:
   registry-password:
     required: true
+  record:
+    description: False only runs the scenarios, without narration or ffmpeg
+    default: 'true'
 
 runs:
   using: composite
   steps:
     # Everything that needs the registry runs before any npm package
     - uses: oras-project/setup-oras@005458ad77f1c8facd38a094e4af2e69e5607ff4 # v2.0.2
+      if: ${{ inputs.record == 'true' }}
 
     - name: Log in to the registry
       uses: docker/login-action@v4
@@ -19,6 +23,7 @@ runs:
         password: ${{ inputs.registry-password }}
 
     - name: Pull the narration cache
+      if: ${{ inputs.record == 'true' }}
       shell: bash
       working-directory: e2e/manual
       run: |
@@ -60,9 +65,10 @@ runs:
       shell: bash
       run: |
         if [ "$CACHED" = true ]; then npx playwright install-deps chromium; else npx playwright install --with-deps chromium; fi
-        sudo apt-get install -y --no-install-recommends ffmpeg
+        if [ "$RECORD" = true ]; then sudo apt-get install -y --no-install-recommends ffmpeg; fi
       env:
         CACHED: ${{ steps.browser.outputs.cache-hit }}
+        RECORD: ${{ inputs.record }}
 
     - name: Wait for the application
       shell: bash

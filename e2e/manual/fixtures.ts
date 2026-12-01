@@ -43,9 +43,12 @@ type ManualFixtures = {
 }
 
 const narrationPass = process.env.MANUAL_PASS === 'narrate'
-// The narration pass runs the same steps as the recording, so it also checks them, but without the pacing
-const pace = (ms: number) => (narrationPass ? 0 : ms)
-const scrollBehavior: ScrollBehavior = narrationPass ? 'instant' : 'smooth'
+// CI's tests: the steps without narration or a video
+const checkPass = process.env.MANUAL_PASS === 'check'
+// Both run the same steps as the recording without the pacing
+const unpaced = narrationPass || checkPass
+const pace = (ms: number) => (unpaced ? 0 : ms)
+const scrollBehavior: ScrollBehavior = unpaced ? 'instant' : 'smooth'
 
 const STEP_DELAY = 600
 const TYPE_DELAY = 60
@@ -151,13 +154,13 @@ export const manualTest = test.extend<ManualOptions & ManualFixtures>({
 
       await use(recording)
 
-      if (!narrationPass) await page.waitForTimeout(Math.max(0, recording.speakingUntil - Date.now()) + OUTRO_MS)
+      if (!unpaced) await page.waitForTimeout(Math.max(0, recording.speakingUntil - Date.now()) + OUTRO_MS)
       const video = page.video()
       // Cut the blank page and loading before the first caption
       const trimMs = Math.max(0, (recording.firstCaptionMs ?? 0) - INTRO_MS)
       const durationMs = Date.now() - recording.startedAt - trimMs
       await page.close()
-      if (narrationPass || !video || testInfo.status !== testInfo.expectedStatus) return
+      if (unpaced || !video || testInfo.status !== testInfo.expectedStatus) return
 
       const clips = recording.clips.map(clip => ({
         ...clip,
@@ -186,6 +189,7 @@ export const manualTest = test.extend<ManualOptions & ManualFixtures>({
 
   caption: async ({ page, lang, recording }, use, testInfo) => {
     await use(async (caption, minMs = 0) => {
+      if (checkPass) return
       const text = caption[lang] ?? caption.fi
       if (!caption[lang]) console.warn(`No ${lang} caption, using fi: ${caption.fi}`)
 
@@ -274,7 +278,7 @@ export const manualTest = test.extend<ManualOptions & ManualFixtures>({
 
   pause: async ({ page }, use) => {
     await use(async (ms = STEP_DELAY) => {
-      if (!narrationPass) await page.waitForTimeout(ms)
+      if (!unpaced) await page.waitForTimeout(ms)
     })
   },
 })
