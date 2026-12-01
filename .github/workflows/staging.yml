@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: staging
+  cancel-in-progress: false
+
 jobs:
   test:
     if: ${{ github.actor != 'renovate[bot]' }}
