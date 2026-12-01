@@ -8,7 +8,10 @@ Records user flows as videos with a cursor, captions, and an AI-generated voice.
 npm run manual:setup               # the app (port 8000) and the voice service
 npm run manual:record              # every scenario
 npm run manual:record -- feedback   # scenarios whose file name matches
+npm run manual:check               # only runs the scenarios, see CI
 ```
+
+`manual:check` needs only the app, `docker compose -f docker-compose.ci.yml -f docker-compose.manual.yml up -d` starts it without the voice service.
 
 Videos go to `public/manual/<lang>/<scenario>.mp4` (gitignored), so the dev server serves them at `/manual/<lang>/<scenario>.mp4`. Without `ffmpeg` you get `.webm`. Failed scenarios write nothing there, see `test-results/manual/`.
 
@@ -66,11 +69,13 @@ The voice is the shared [guide-video-voice](https://github.com/UniversityOfHelsi
 
 ## CI
 
-`.github/workflows/manual-videos.yml` records the videos on every push to master, one run at a time. It doesn't hold up the deploy, a failed video only fails the run.
+`.github/workflows/manual-videos.yml` records the videos every Sunday night when master has new commits since the published videos, one run at a time. Running it by hand from the Actions tab always records. It doesn't hold up the deploy, a failed video only fails the run.
 
 - When every video passed on master, they're pushed to the registry as `norppa-manual-videos:latest`.
-- Staging and releases build with the newest videos, the build's summary tells which commit they're from. To release new videos, wait for their run to pass.
+- Staging and releases build with the newest videos, the build's summary tells which commit they're from. To release new videos sooner, run the workflow by hand and wait for it to pass.
 - The scenarios are split across the runners of the `record` matrix (`--shard`), which start the voice service only if clips are missing. A new voice version generates them all again.
 - The clips are kept in the registry as `norppa-manual-narration:latest` (ORAS). They're saved after every run; unused ones are dropped only when every shard of a first attempt passed on master.
 - When every shard passes, the videos and their `index.json` files are merged.
 - A caption without a clip fails the recording.
+
+Every push and release also runs the scenarios with `manual:check` (`.github/workflows/test.yml`), one job per language: the same steps without the pacing, narration or video. A failing scenario stops the staging and production builds, and its trace is uploaded.

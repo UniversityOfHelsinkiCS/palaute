@@ -14,17 +14,6 @@ jobs:
     uses: ./.github/workflows/test.yml
     secrets: inherit
 
-  manual-videos:
-    if: ${{ github.actor != 'renovate[bot]' }}
-    # One at a time, the newest push waits and the ones in between are skipped
-    concurrency:
-      group: manual-videos-${{ github.ref }}
-      cancel-in-progress: false
-    uses: ./.github/workflows/manual-videos.yml
-    secrets:
-      VERSION_PUSH_SECRET: ${{ secrets.VERSION_PUSH_SECRET }}
-      VERSION_PULL_SECRET: ${{ secrets.VERSION_PULL_SECRET }}
-
   build-and-push:
     if: ${{ github.actor != 'renovate[bot]' }}
     runs-on: ubuntu-latest
@@ -33,6 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The newest videos recorded on master, not necessarily of this commit
       - uses: ./.github/actions/manual-videos-pull
         with:
           registry-password: ${{ secrets.VERSION_PULL_SECRET }}
