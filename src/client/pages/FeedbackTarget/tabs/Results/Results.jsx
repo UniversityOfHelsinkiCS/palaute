@@ -23,7 +23,7 @@ import QuestionResults from './QuestionResults'
 import FeedbackChart from './QuestionResults/FeedbackChart'
 import useChartConfig from './QuestionResults/useChartConfig'
 import ResultsButtons from './ResultsButtons'
-import ResultsLayoutSwitch, { useOrderedLayout } from './ResultsLayoutSwitch'
+import ResultsLayoutSwitch from './ResultsLayoutSwitch'
 import { getCourseStartDate } from './utils'
 
 const NotEnoughFeedbacks = ({ t }) => (
@@ -132,14 +132,13 @@ const FilterSection = ({ groupId, setGroupId, groups, groupsAvailable, studentCo
   )
 }
 
-const Results = () => {
+const Results = ({ ordered, setOrdered }) => {
   const id = useFeedbackTargetId()
 
   const { t } = useTranslation()
   const exportRef = useRef(null)
   const [groupId, setGroupId] = React.useState('ALL')
   const [showTable, setShowTable] = useShowTable()
-  const [ordered, setOrdered] = useOrderedLayout()
 
   useChartConfig()
 

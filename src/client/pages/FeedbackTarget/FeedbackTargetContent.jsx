@@ -49,13 +49,15 @@ import InterimFeedback from './tabs/InterimFeedback'
 import Links from './tabs/Links'
 import Logs from './tabs/Logs'
 import Results from './tabs/Results'
+import { MAX_WIDTH } from './tabs/Results/OrderedQuestionResults/layout'
+import { useOrderedLayout } from './tabs/Results/ResultsLayoutSwitch'
 import Settings from './tabs/Settings'
 import Share from './tabs/Share'
 import StudentsWithFeedback from './tabs/StudentsWithFeedback'
 const generateTabpanelId = tabId => tabId.replace('-tab-', '-tabpanel-')
 
-const TabCard = ({ tabId, children }) => (
-  <Card role="tabpanel" id={generateTabpanelId(tabId)} aria-labelledby={tabId} sx={{ overflow: 'visible' }}>
+const TabCard = ({ tabId, sx, children }) => (
+  <Card role="tabpanel" id={generateTabpanelId(tabId)} aria-labelledby={tabId} sx={{ overflow: 'visible', ...sx }}>
     {children}
   </Card>
 )
@@ -72,8 +74,8 @@ const TabGroup = ({ groupTabId, tabs }) => (
   </TabCard>
 )
 
-const TopLevelTabPanel = ({ tabId, heading, children }) => (
-  <TabCard tabId={tabId}>
+const TopLevelTabPanel = ({ tabId, heading, sx, children }) => (
+  <TabCard tabId={tabId} sx={sx}>
     <CardContent>
       <Box sx={{ p: 2 }}>
         {heading && <TabHeading>{heading}</TabHeading>}
@@ -82,6 +84,19 @@ const TopLevelTabPanel = ({ tabId, heading, children }) => (
     </CardContent>
   </TabCard>
 )
+
+const ResultsTabPanel = ({ tabId, hasAccess, redirectPath }) => {
+  const [ordered, setOrdered] = useOrderedLayout()
+
+  return (
+    // 64px is the padding of CardContent and the inner Box on both sides
+    <TopLevelTabPanel tabId={tabId} sx={ordered ? { maxWidth: MAX_WIDTH + 64 } : undefined}>
+      <ProtectedRoute hasAccess={hasAccess} redirectPath={redirectPath}>
+        <Results ordered={ordered} setOrdered={setOrdered} />
+      </ProtectedRoute>
+    </TopLevelTabPanel>
+  )
+}
 
 const TabPanel = ({ tabId, groupName, heading, children }) => (
   <Box role="tabpanel" id={generateTabpanelId(tabId)} aria-labelledby={tabId}>
@@ -428,11 +443,11 @@ const FeedbackTargetContent = () => {
         <Route
           path="/results"
           element={
-            <TopLevelTabPanel tabId={generateTabId('results')}>
-              <ProtectedRoute hasAccess={showResultsSection} redirectPath={defaultPath}>
-                <Results />
-              </ProtectedRoute>
-            </TopLevelTabPanel>
+            <ResultsTabPanel
+              tabId={generateTabId('results')}
+              hasAccess={showResultsSection}
+              redirectPath={defaultPath}
+            />
           }
         />
 
