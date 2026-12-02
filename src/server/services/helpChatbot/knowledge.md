@@ -179,7 +179,7 @@ The same for all survey types. The [[feedbackTargetView:feedbacksTab]] tab shows
 - [[feedbackTargetResults:setHidden]] (eye icon; responsible teachers and programme admins) hides an open answer from those who see only public answers. All identical answers to the question are hidden together.
 - Small courses: if fewer than 5 students are enrolled, students must tick [[feedbackView:allowSubmitCheckbox|count=5]] to submit, and results are shown only to the responsible teachers. Others see a note that results aren't shown. The limit counts enrolled students in Norppa, not answers.
 - Open answers are listed in alphabetical order, and each question's answers are shuffled separately in the download, so one student's answers can't be linked together.
-- The tab shows each question's distribution, with chart and table views, the mean of scale questions and the workload question, and the daily number of answers. The questions are in the same order as students see them, with the survey's text sections. [[feedbackTargetResults:useClassicLayout]] switches to the earlier layout, where scale and choice questions come first and open questions after them; the tab opens in the new layout every time.
+- The tab shows each question's distribution, with chart and table views, the mean of scale questions and the workload question, and the daily number of answers. The questions are in the same order as students see them, with the survey's text sections. Setting the switch at the top of the tab to [[feedbackTargetResults:oldLayout]] switches to the earlier layout, where scale and choice questions come first and open questions after them; the tab opens in the new layout every time.
 
 ### Who has answered
 

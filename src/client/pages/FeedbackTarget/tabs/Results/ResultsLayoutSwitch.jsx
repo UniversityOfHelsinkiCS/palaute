@@ -1,8 +1,8 @@
-import { Box, Typography } from '@mui/material'
+import { Alert, Box, Switch } from '@mui/material'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { NorButton } from '../../../../components/common/NorButton'
+import { switchFocusIndicatorStyle } from '../../../../util/accessibility'
 
 // Not remembered, so that everyone gets the new layout each time
 export const useOrderedLayout = () => useState(true)
@@ -11,24 +11,39 @@ const ResultsLayoutSwitch = ({ ordered, setOrdered }) => {
   const { t } = useTranslation()
 
   return (
-    <Box
+    <Alert
       data-cy="results-layout-switch"
+      severity="info"
+      action={
+        <Box
+          component="label"
+          sx={{ display: 'flex', alignItems: 'center', typography: 'body2', whiteSpace: 'nowrap', cursor: 'pointer' }}
+        >
+          <Box component="span" sx={{ fontWeight: ordered ? 400 : 600 }}>
+            {t('feedbackTargetResults:oldLayout')}
+          </Box>
+          <Switch
+            size="small"
+            checked={ordered}
+            onChange={() => setOrdered(!ordered)}
+            inputProps={{ 'aria-label': t('feedbackTargetResults:newLayout') }}
+            sx={switchFocusIndicatorStyle}
+            disableRipple
+          />
+          <Box component="span" sx={{ fontWeight: ordered ? 600 : 400 }}>
+            {t('feedbackTargetResults:newLayout')}
+          </Box>
+        </Box>
+      }
       sx={{
-        display: 'flex',
-        flexWrap: 'wrap',
+        mb: 3,
         alignItems: 'center',
-        columnGap: 1,
-        mt: 3,
+        '& .MuiAlert-action': { pt: 0, mr: 0 },
         '@media print': { display: 'none' },
       }}
     >
-      <Typography variant="body2" color="textSecondary">
-        {t(ordered ? 'feedbackTargetResults:orderedLayoutInfo' : 'feedbackTargetResults:classicLayoutInfo')}
-      </Typography>
-      <NorButton color="empty" size="small" onClick={() => setOrdered(!ordered)}>
-        {t(ordered ? 'feedbackTargetResults:useClassicLayout' : 'feedbackTargetResults:useOrderedLayout')}
-      </NorButton>
-    </Box>
+      {t('feedbackTargetResults:layoutInfo')}
+    </Alert>
   )
 }
 

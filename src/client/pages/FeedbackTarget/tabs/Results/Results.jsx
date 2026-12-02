@@ -225,6 +225,10 @@ const Results = () => {
     <Box id="feedback-target-tab-content" sx={ordered ? { maxWidth: MAX_WIDTH } : undefined}>
       <TabHeading actions={toolbar}>{t('feedbackTargetView:feedbacksTab')}</TabHeading>
 
+      {showFeedback && (isTeacher || isOrganisationReader) && (
+        <ResultsLayoutSwitch ordered={ordered} setOrdered={setOrdered} />
+      )}
+
       {isOpen && feedback && (
         <Alert data-cy="feedback-target-results-thank-you" severity="info" sx={{ mb: 4 }}>
           {t('feedbackTargetResults:thankYouMessage')}
@@ -265,8 +269,6 @@ const Results = () => {
             fullWidth={ordered}
           />
         )}
-
-        {showFeedback && <ResultsLayoutSwitch ordered={ordered} setOrdered={setOrdered} />}
 
         {showFeedback && ordered && (
           <OrderedQuestionResults
