@@ -1,7 +1,9 @@
-import type { InactiveCourseRealisation } from '@common/types/admin'
+import type { AddCourseRealisationResponse, InactiveCourseRealisation } from '@common/types/admin'
 
 import {
   Box,
+  Button,
+  Link,
   Typography,
   FormGroup,
   FormControlLabel,
@@ -12,12 +14,15 @@ import {
   Chip,
   LinearProgress,
 } from '@mui/material'
+import { isAxiosError } from 'axios'
 import { useSnackbar } from 'notistack'
 import React, { useState } from 'react'
+import { Link as RouterLink } from 'react-router-dom'
 
 import useInactiveCourseRealisations from '../../../../hooks/useInactiveCourseRealisations'
 import { switchFocusIndicatorStyle } from '../../../../util/accessibility'
 import apiClient from '../../../../util/apiClient'
+import queryClient from '../../../../util/queryClient'
 
 const Enable = ({
   cur,
@@ -85,6 +90,77 @@ const CourseAccordion = ({ cur }: { cur: InactiveCourseRealisation }) => {
   )
 }
 
+const AddCourseRealisation = () => {
+  const [curId, setCurId] = useState('')
+  const [isAdding, setIsAdding] = useState(false)
+  const [result, setResult] = useState<{ curId: string; data: AddCourseRealisationResponse } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    const id = curId.trim()
+    if (!id) return
+
+    setIsAdding(true)
+    setResult(null)
+    setError(null)
+    try {
+      const { data } = await apiClient.post<AddCourseRealisationResponse>(
+        `/admin/course-realisations/${encodeURIComponent(id)}`
+      )
+      setResult({ curId: id, data })
+      setCurId('')
+      await queryClient.invalidateQueries({ queryKey: ['inactiveCourseRealisations'] })
+    } catch (e) {
+      const message = isAxiosError(e) ? e.response?.data?.error : null
+      setError(message ?? 'Something went wrong')
+    } finally {
+      setIsAdding(false)
+    }
+  }
+
+  return (
+    <Paper sx={{ p: '1rem', mt: '1rem' }}>
+      <Typography variant="h6">Add course realisation</Typography>
+      <Typography variant="body2" sx={{ mb: '1rem' }}>
+        Adds a course realisation from Sisu whose realisation type doesn&apos;t otherwise get a feedback target (e.g. an
+        exam) and creates a feedback target for it. Inactive realisation types are enabled from the list below instead.
+        The course realisation is kept up to date by the Updater and listed below as enabled. The course unit and
+        organisation summaries are updated during the next nightly summary update.
+      </Typography>
+      <Box component="form" onSubmit={handleSubmit} display="flex" gap="1rem" alignItems="center">
+        <TextField
+          sx={{ width: '50ch' }}
+          label="Course realisation id"
+          variant="outlined"
+          size="small"
+          value={curId}
+          onChange={({ target }) => setCurId(target.value)}
+          disabled={isAdding}
+        />
+        <Button type="submit" variant="contained" disabled={isAdding || !curId.trim()}>
+          Add and create feedback target
+        </Button>
+      </Box>
+      {isAdding && <LinearProgress sx={{ mt: '1rem' }} />}
+      {error && (
+        <Alert severity="error" sx={{ mt: '1rem' }}>
+          {error}
+        </Alert>
+      )}
+      {result && (
+        <Alert severity="success" sx={{ mt: '1rem' }}>
+          Course realisation {result.curId} added.
+          {!result.data.enrolmentsUpdated && ' No enrolments were found yet, they will be synced by the Updater.'}{' '}
+          <Link component={RouterLink} to={`/targets/${result.data.feedbackTargetId}`}>
+            Open feedback target
+          </Link>
+        </Alert>
+      )}
+    </Paper>
+  )
+}
+
 const CourseList = React.memo(({ courses }: { courses: InactiveCourseRealisation[] }) =>
   courses.map(cur => <CourseAccordion key={cur.id} cur={cur} />)
 )
@@ -110,6 +186,7 @@ const EnableCourses = () => {
 
   return (
     <Box mt="1rem">
+      <AddCourseRealisation />
       <Box my="2rem" display="flex" flexDirection="row" gap="1rem" alignItems="center">
         <TextField
           sx={{ width: '50ch' }}

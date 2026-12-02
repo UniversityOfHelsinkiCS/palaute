@@ -1,4 +1,5 @@
 import type {
+  AddCourseRealisationResponse,
   GetInactiveCourseRealisationsResponse,
   GetUpdaterStatusesResponse,
   GetEmailsToBeSentResponse,
@@ -6,6 +7,7 @@ import type {
 import type { GetBannersResponse } from '@common/types/banner'
 
 import { LocalizedString } from '@common/types/common'
+import { isAxiosError } from 'axios'
 import { format, subMonths } from 'date-fns'
 import Router, { Response } from 'express'
 import _ from 'lodash'
@@ -44,12 +46,25 @@ const runUpdater = async (req: AuthenticatedRequest, res: Response) => {
   res.send({})
 }
 
-const runUpdaterForEnrolmentsOfCourse = async (req: AuthenticatedRequest, res: Response) => {
-  const curId = req.params?.courseRealisationId
-  if (!curId) {
-    res.sendStatus(400)
-    return
+// The updater has already written the changes, so a failed count refresh shouldn't fail the request
+const refreshStudentCounts = async (courseRealisationId: string) => {
+  try {
+    await updateSummaryStudentCountsOfCourseRealisation(courseRealisationId)
+  } catch (error) {
+    logger.error(`Failed to update summary student counts of ${courseRealisationId}: ${error.message}`)
   }
+}
+
+const courseRealisationIdSchema = z
+  .string()
+  .trim()
+  // Dot-only ids would be resolved as path segments ("..") and hit another updater route
+  .regex(/^(?!\.+$)[\w.:-]{1,128}$/, 'Invalid course realisation id')
+
+const runUpdaterForEnrolmentsOfCourse = async (req: AuthenticatedRequest, res: Response) => {
+  const parsedId = courseRealisationIdSchema.safeParse(req.params?.courseRealisationId)
+  if (!parsedId.success) throw ApplicationError.BadRequest('Invalid course realisation id')
+  const curId = parsedId.data
 
   try {
     await updaterClient.updateEnrolments(curId)
@@ -59,7 +74,7 @@ const runUpdaterForEnrolmentsOfCourse = async (req: AuthenticatedRequest, res: R
     return
   }
 
-  await updateSummaryStudentCountsOfCourseRealisation(curId)
+  await refreshStudentCounts(curId)
 
   res.send({})
 }
@@ -658,6 +673,38 @@ const updateInactiveCourseRealisation = async (req: AuthenticatedRequest, res: R
   res.send(inactiveCourse)
 }
 
+/**
+ * Adds a course realisation whose realisation type is neither valid nor inactive (e.g. an exam)
+ * and creates a feedback target for it.
+ * The realisation is marked manually enabled, so the nightly updater keeps it up to date.
+ */
+const addCourseRealisation = async (req: AuthenticatedRequest, res: Response<AddCourseRealisationResponse>) => {
+  const parsedId = courseRealisationIdSchema.safeParse(req.params.id)
+  if (!parsedId.success) throw ApplicationError.BadRequest('Invalid course realisation id')
+  const id = parsedId.data
+
+  let result: AddCourseRealisationResponse
+  try {
+    result = await updaterClient.addCourse(id)
+  } catch (error) {
+    if (!isAxiosError(error) || !error.response) {
+      throw new ApplicationError('Could not connect to updater, try again later', 502)
+    }
+    const { status, data } = error.response
+    if (status >= 400 && status < 500 && data?.message) {
+      throw new ApplicationError(data.message, status)
+    }
+    logger.error(`Updater failed to add course realisation ${id}: ${status} ${data?.message}`)
+    throw new ApplicationError('Updater failed to add the course realisation', 502)
+  }
+
+  logger.info(`Admin added course realisation ${id}`)
+
+  await refreshStudentCounts(id)
+
+  res.send(result)
+}
+
 const getNodeConfigEnv = (_req: AuthenticatedRequest, res: Response) => {
   const { NODE_CONFIG_ENV } = process.env
   res.send({ NODE_CONFIG_ENV })
@@ -739,6 +786,7 @@ router.put('/resend-response', resendFeedbackResponseEmail)
 router.get('/feedback-correspondents', getFeedbackCorrespondents)
 router.get('/inactive-course-realisations', getInactiveCourseRealisations)
 router.put('/inactive-course-realisations/:id', updateInactiveCourseRealisation)
+router.post('/course-realisations/:id', addCourseRealisation)
 router.post('/banners', createBanner)
 router.put('/banners/:id', updateBanner)
 router.delete('/banners/:id', deleteBanner)

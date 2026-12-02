@@ -1,5 +1,6 @@
 import { FeedbackTarget, Summary, UserFeedbackTarget } from '../../models'
 import feedbackTargetCache from '../feedbackTargets/feedbackTargetCache'
+import { getOrCreateSummary } from './getOrCreateSummary'
 
 /**
  * Refreshes the student counts of a course realisation's feedback targets after its enrolments change.
@@ -14,16 +15,15 @@ export const updateSummaryStudentCountsOfCourseRealisation = async (courseRealis
   for (const { id: feedbackTargetId } of feedbackTargets) {
     const summary = await Summary.findOne({ where: { feedbackTargetId } })
 
-    // A missing summary is created with a fresh count when it is first needed
-    if (summary?.data) {
+    if (!summary) {
+      await getOrCreateSummary(feedbackTargetId)
+    } else if (summary.data) {
       const studentCount = await UserFeedbackTarget.count({
         where: { feedbackTargetId, accessStatus: 'STUDENT' },
       })
-      // Sequelize doesn't notice changes inside a JSONB field, so update it with a new object
       await Summary.update({ data: { ...summary.data, studentCount } }, { where: { feedbackTargetId } })
     }
 
-    // Group student counts are cached too, so drop the whole entry instead of patching it
     await feedbackTargetCache.invalidate(feedbackTargetId)
   }
 }

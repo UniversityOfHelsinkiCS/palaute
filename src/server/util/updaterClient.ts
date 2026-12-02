@@ -1,3 +1,5 @@
+import type { AddCourseRealisationResponse } from '@common/types/admin'
+
 import axios from 'axios'
 
 import { UPDATER_URL } from './config'
@@ -15,13 +17,18 @@ const run = async () => {
 }
 
 const updateEnrolments = async (id: string) => {
-  await updaterClient0.post(`/enrolments/${id}`)
+  await updaterClient0.post(`/enrolments/${encodeURIComponent(id)}`)
 }
 
 const deleteCourse = async (id: string) => {
-  await updaterClient0.delete(`/courses/${id}`)
+  await updaterClient0.delete(`/courses/${encodeURIComponent(id)}`)
 }
 
-const updaterClient = { ping, run, updateEnrolments, deleteCourse }
+const addCourse = async (id: string) => {
+  const { data } = await updaterClient0.post<AddCourseRealisationResponse>(`/courses/${encodeURIComponent(id)}`)
+  return data
+}
+
+const updaterClient = { ping, run, updateEnrolments, deleteCourse, addCourse }
 
 export default updaterClient

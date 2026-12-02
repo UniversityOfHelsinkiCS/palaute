@@ -11,6 +11,12 @@ export type InactiveCourseRealisation = {
 // GET /admin/inactive-course-realisations
 export type GetInactiveCourseRealisationsResponse = InactiveCourseRealisation[]
 
+// POST /admin/course-realisations/:id
+export type AddCourseRealisationResponse = {
+  feedbackTargetId: number
+  enrolmentsUpdated: boolean
+}
+
 export type UpdaterStatus = {
   startedAt: string
   finishedAt: string | null
