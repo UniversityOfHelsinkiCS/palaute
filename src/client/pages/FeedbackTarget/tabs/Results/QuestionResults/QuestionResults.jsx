@@ -97,6 +97,8 @@ const QuestionResults = React.memo(
             sx={{
               display: 'flex',
               flexWrap: 'wrap',
+              // The cards per row follow the space the results have, not the screen width
+              containerType: 'inline-size',
               '@media print': {
                 mt: '1rem',
               },
@@ -105,27 +107,18 @@ const QuestionResults = React.memo(
             {notOpenQuestions.map(q => (
               <Box
                 key={q.id}
-                sx={theme => ({
-                  width: '25%',
+                sx={{
+                  width: '100%',
                   padding: '0.5rem',
-                  [theme.breakpoints.down('xl')]: {
-                    width: '33%',
-                  },
-                  [theme.breakpoints.down('lg')]: {
-                    width: '50%',
-                  },
-                  [theme.breakpoints.down('md')]: {
-                    width: '50%',
-                  },
-                  [theme.breakpoints.down('sm')]: {
-                    width: '100%',
-                  },
+                  '@container (min-width: 560px)': { width: '50%' },
+                  '@container (min-width: 940px)': { width: '33%' },
+                  '@container (min-width: 1100px)': { width: '25%' },
                   '@media print': {
                     width: showTable ? '50%' : '33%',
                     pageBreakInside: 'avoid',
                     display: 'inline-block',
                   },
-                })}
+                }}
               >
                 <QuestionItem
                   question={q}
