@@ -484,6 +484,11 @@ const findEmailsForToday = async (req: AuthenticatedRequest, res: Response<GetEm
   })
 }
 
+const sendTestTeacherReminderEmail = async (_req: AuthenticatedRequest, res: Response) => {
+  const emails = await mailer.sendTestEmailReminderAboutSurveyOpeningToTeachers()
+  res.send({ count: emails.length, to: emails[0]?.to })
+}
+
 const getNorppaStatistics = async (req: AuthenticatedRequest, res: Response) => {
   const { opensAt, closesAt } = req.query
 
@@ -779,6 +784,7 @@ router.post('/run-updater/enrolments/:courseRealisationId', runUpdaterForEnrolme
 router.get('/updater-status', getUpdaterStatuses)
 router.post('/run-pate', runPate)
 router.get('/emails', findEmailsForToday)
+router.post('/emails/test-teacher-reminder', sendTestTeacherReminderEmail)
 router.get('/norppa-statistics', getNorppaStatistics)
 router.get('/feedback-targets', findFeedbackTargets)
 router.get('/organisation-surveys', findOrganisationSurveys)

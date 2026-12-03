@@ -12,8 +12,12 @@ import {
   TableRow,
   TableCell,
 } from '@mui/material'
+import { useSnackbar } from 'notistack'
+import { useState } from 'react'
 
+import { NorButton } from '../../../../components/common/NorButton'
 import useEmailsToBeSent from '../../../../hooks/useEmailsToBeSent'
+import apiClient from '../../../../util/apiClient'
 
 const styles = {
   details: {
@@ -39,6 +43,21 @@ const EmailAccordion = () => {
 
   const { emails, studentEmails, teacherEmails, teacherEmailCounts, studentEmailCounts } = emailData
 
+  const { enqueueSnackbar } = useSnackbar()
+  const [sendingTestEmail, setSendingTestEmail] = useState(false)
+
+  const sendTestTeacherReminder = async () => {
+    setSendingTestEmail(true)
+    try {
+      const { data } = await apiClient.post('/admin/emails/test-teacher-reminder')
+      enqueueSnackbar(`Sent ${data.count} test emails to ${data.to}`, { variant: 'success' })
+    } catch {
+      enqueueSnackbar('Failed to send test email', { variant: 'error' })
+    } finally {
+      setSendingTestEmail(false)
+    }
+  }
+
   return (
     <Box mb={2} mt={2}>
       <Accordion>
@@ -51,6 +70,11 @@ const EmailAccordion = () => {
           <Typography>Email statistics</Typography>
         </AccordionSummary>
         <AccordionDetails sx={styles.details}>
+          <Box mb={2}>
+            <NorButton color="secondary" onClick={sendTestTeacherReminder} disabled={sendingTestEmail}>
+              Send teacher survey opening reminder to grp-toska@helsinki.fi
+            </NorButton>
+          </Box>
           <div style={styles.emailCounts}>
             <Typography sx={styles.count}>Student emails TODAY: {studentEmails}</Typography>
             <Typography sx={styles.count}>Teacher emails TODAY: {teacherEmails}</Typography>
