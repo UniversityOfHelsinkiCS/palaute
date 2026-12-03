@@ -8,9 +8,8 @@ import { useTranslation } from 'react-i18next'
 import type { TextQuestion } from './blocks'
 
 import Markdown from '../../../../../components/common/Markdown'
-import { NorButton } from '../../../../../components/common/NorButton'
-import { keepInPlace } from '../../../../../util/keepInPlace'
 import { getLanguageValue } from '../../../../../util/languageUtils'
+import ExpandButton from './ExpandButton'
 
 const COLLAPSED_HEIGHT = 112
 const COLLAPSE_SLACK = 40
@@ -91,19 +90,9 @@ const TextSection = ({ question }: { question: TextQuestion }) => {
         </Box>
       </Box>
       {isLong && (
-        <NorButton
-          color="empty"
-          size="small"
-          onClick={event => {
-            if (expanded) keepInPlace(event.currentTarget, () => setExpanded(false))
-            else setExpanded(true)
-          }}
-          aria-expanded={expanded}
-          aria-controls={contentId}
-          sx={{ ml: -0.5, '@media print': { display: 'none' } }}
-        >
+        <ExpandButton expanded={expanded} setExpanded={setExpanded} controls={contentId}>
           {expanded ? t('questionResults:showLessText') : t('questionResults:showFullText')}
-        </NorButton>
+        </ExpandButton>
       )}
     </Box>
   )

@@ -3,7 +3,7 @@ import { alpha } from '@mui/material/styles'
 import { Fragment } from 'react'
 
 import { formatPercent } from './counts'
-import { COUNT_GRID_SX } from './layout'
+import { ANSWER_GRID_SX, NUMBER_SX } from './layout'
 
 export type BarRow = {
   id: string | number
@@ -11,13 +11,13 @@ export type BarRow = {
   count: number
 }
 
-const numberSx = { m: 0, textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }
+const numberSx = { ...NUMBER_SX, m: 0 }
 
 const BarRows = ({ rows, feedbackCount }: { rows: BarRow[]; feedbackCount: number }) => (
   <Box
     component="dl"
     sx={{
-      ...COUNT_GRID_SX,
+      ...ANSWER_GRID_SX,
       m: 0,
       rowGap: 0.5,
       alignItems: 'center',

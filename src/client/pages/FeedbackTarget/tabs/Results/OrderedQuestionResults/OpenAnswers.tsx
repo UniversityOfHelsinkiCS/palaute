@@ -7,11 +7,10 @@ import type { GroupedAnswer } from '../QuestionResults/getAnswersByQuestionId'
 import type { ResultQuestion } from './blocks'
 
 import Markdown from '../../../../../components/common/Markdown'
-import { NorButton } from '../../../../../components/common/NorButton'
 import { focusIndicatorStyle } from '../../../../../util/accessibility'
-import { keepInPlace } from '../../../../../util/keepInPlace'
 import { useTranslationContext } from '../../../../../util/translationContext'
-import { COUNT_GRID_SX } from './layout'
+import ExpandButton from './ExpandButton'
+import { ANSWER_GRID_SX } from './layout'
 
 const INITIAL_ANSWER_COUNT = 4
 
@@ -23,7 +22,7 @@ export type OpenAnswerActions = {
 }
 
 const answerSx = {
-  ...COUNT_GRID_SX,
+  ...ANSWER_GRID_SX,
   alignItems: 'start',
   py: 0.75,
   borderTop: '1px solid',
@@ -155,21 +154,11 @@ const OpenAnswers = ({ question, openAnswerActions, peek = true }: OpenAnswersPr
         })}
       </Box>
       {isLong && (
-        <NorButton
-          color="empty"
-          size="small"
-          onClick={event => {
-            if (expanded) keepInPlace(event.currentTarget, () => setExpanded(false))
-            else setExpanded(true)
-          }}
-          aria-expanded={expanded}
-          aria-controls={listId}
-          sx={{ ml: -0.5, mt: 0.5, '@media print': { display: 'none' } }}
-        >
+        <ExpandButton expanded={expanded} setExpanded={setExpanded} controls={listId} sx={{ mt: 0.5 }}>
           {expanded
             ? t('questionResults:showFewerAnswers')
             : t('questionResults:showAllAnswers', { count: answers.length })}
-        </NorButton>
+        </ExpandButton>
       )}
     </Box>
   )

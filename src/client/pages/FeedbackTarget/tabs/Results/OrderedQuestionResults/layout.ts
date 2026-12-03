@@ -21,18 +21,19 @@ export const QUESTION_ROW_SX = {
 const ANSWER_MAX_WIDTH = `calc(${MAX_WIDTH}px - min(${MAX_WIDTH * QUESTION_SHARE}px, ${QUESTION_MAX}) - ${SECTION_GAP * 8}px)`
 export const ANSWER_SX = { minWidth: 0, maxWidth: ANSWER_MAX_WIDTH }
 
-const COUNT_COLUMN_WIDTHS = ['2.5rem', '3rem']
-// An answer and its two numbers, or the actions on an open answer
-export const COUNT_GRID_SX = {
+// Answers end at one line, their numbers or actions going right of it
+const NUMBER_COLUMN_WIDTHS = ['2.5rem', '3rem']
+export const ANSWER_COLUMNS = `minmax(0, 1fr) ${NUMBER_COLUMN_WIDTHS.join(' ')}`
+// On narrow screens the number columns fit their content, so rows of separate grids line up only if their numbers do
+export const ANSWER_GRID_SX = {
   display: 'grid',
-  gridTemplateColumns: { xs: 'minmax(0, 1fr) auto auto', md: `minmax(0, 1fr) ${COUNT_COLUMN_WIDTHS.join(' ')}` },
+  gridTemplateColumns: { xs: 'minmax(0, 1fr) auto auto', md: ANSWER_COLUMNS },
   columnGap: COLUMN_GAP,
 }
-// COLUMN_GAP is in theme spacing units of 8px
-export const NUMBERS_WIDTH = `calc(${COUNT_COLUMN_WIDTHS.join(' + ')} + ${COLUMN_GAP * 8}px)`
+export const NUMBER_SX = { textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }
 
-// Ends a chart where the option bars of choice questions do
-export const CHART_END = `calc(${NUMBERS_WIDTH} + ${COLUMN_GAP * 8}px)`
+// From the right edge to the line, COLUMN_GAP being in theme spacing units of 8px
+export const CHART_END = `calc(${NUMBER_COLUMN_WIDTHS.join(' + ')} + ${COLUMN_GAP * 2 * 8}px)`
 // On narrow screens the chart has no room beside it, but stays as wide as it is with it
 export const CHART_SX = {
   pr: { md: CHART_END },
