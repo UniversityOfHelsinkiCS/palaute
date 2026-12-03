@@ -10,17 +10,16 @@ import type { ResultQuestion } from './blocks'
 import { getLanguageValue } from '../../../../../util/languageUtils'
 import { getTableAriaDescriptionKey } from '../QuestionResults/AccessibleChartTable'
 import { formatPercent } from './counts'
-import { COLUMN_GAP } from './layout'
+import { ANSWER_COLUMNS, COLUMN_GAP, NUMBER_SX } from './layout'
 
 const rowSx = {
   display: 'grid',
-  gridTemplateColumns: { xs: 'minmax(0, 1fr) 3rem 3.5rem', sm: 'minmax(0, 1fr) 4rem 5rem' },
+  gridTemplateColumns: ANSWER_COLUMNS,
   columnGap: COLUMN_GAP,
   alignItems: 'baseline',
   py: 0.75,
 }
 const headerSx = { typography: 'caption', color: 'text.secondary', fontWeight: 'medium' }
-const numberSx = { textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }
 
 type AnswerTableProps = {
   question: ResultQuestion
@@ -51,10 +50,10 @@ const AnswerTable = ({ question, rows, feedbackCount, mean }: AnswerTableProps) 
       >
         <Box role="row" sx={[rowSx, headerSx, { pt: 0 }]}>
           <Box role="columnheader">{t('feedbackView:option')}</Box>
-          <Box role="columnheader" sx={numberSx}>
+          <Box role="columnheader" sx={NUMBER_SX}>
             {t('feedbackView:count')}
           </Box>
-          <Box role="columnheader" sx={numberSx}>
+          <Box role="columnheader" sx={NUMBER_SX}>
             {t('feedbackView:percentage')}
           </Box>
         </Box>
@@ -63,10 +62,10 @@ const AnswerTable = ({ question, rows, feedbackCount, mean }: AnswerTableProps) 
             <Typography role="rowheader" sx={{ overflowWrap: 'anywhere' }}>
               {row.label}
             </Typography>
-            <Typography role="cell" sx={numberSx}>
+            <Typography role="cell" sx={NUMBER_SX}>
               {row.count}
             </Typography>
-            <Typography role="cell" color="textSecondary" sx={numberSx}>
+            <Typography role="cell" color="textSecondary" sx={NUMBER_SX}>
               {formatPercent(row.count, feedbackCount)}
             </Typography>
           </Box>

@@ -188,7 +188,7 @@
     "dataTableCaption": "The distribution of the responses",
     "option": "Option",
     "count": "Count",
-    "percentage": "Percentage",
+    "percentage": "Share",
     "required": "Required"
   },
   "teacherView": {
