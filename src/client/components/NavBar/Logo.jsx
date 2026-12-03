@@ -12,7 +12,6 @@ import { NavLabel } from './themes'
 
 const styles = {
   focusTarget: {
-    display: 'block',
     padding: '7px 12px',
     paddingLeft: '4px',
     marginRight: 4,
