@@ -6,6 +6,8 @@ import { handleTabKeyDown } from '../../components/common/utils'
 
 const stripSearch = path => path.split('?')[0]
 
+const TAB_RADIUS = '0.6rem'
+
 export const FeedbackTargetTab = ({
   icon,
   label,
@@ -60,7 +62,7 @@ export const FeedbackTargetTab = ({
         onFocus?.(event)
       }}
       sx={theme => ({
-        borderRadius: '0.6rem',
+        borderRadius: TAB_RADIUS,
         transition: theme.transitions.create('background-color'),
         opacity: 1,
         p: '16px',
@@ -97,7 +99,7 @@ export const FeedbackTargetTabDivider = () => (
     orientation="vertical"
     flexItem
     aria-hidden
-    sx={{ my: 1, mx: 1, borderRightWidth: 1.5, borderColor: 'lightgray' }}
+    sx={{ my: 0.5, mx: 0.5, borderRightWidth: 1.5, borderColor: 'lightgray' }}
   />
 )
 
@@ -122,31 +124,33 @@ const useSelectedTab = children => {
   }, [validChildren, path])
 }
 
-const indicatorStyles = {
-  '& .MuiTabs-indicatorSpan': {
-    mt: '-0.25rem',
-    mb: '0.05rem',
-    width: '86%',
-    backgroundColor: theme => theme.palette.primary.main,
-    transition: 'none',
+const indicatorSlotProps = { children: <span className="MuiTabs-indicatorSpan" /> }
+
+const tabBarStyles = {
+  '& .MuiTabs-flexContainer': {
+    alignItems: 'stretch',
+    ml: 0,
+    // The indicator fills this bottom gap
+    pb: 0.5,
   },
   '& .MuiTabs-indicator': {
     display: 'flex',
-    justifyContent: 'center',
+    height: theme => theme.spacing(0.5),
     backgroundColor: 'transparent',
     transition: 'none',
   },
-}
-
-const indicatorSlotProps = { children: <span className="MuiTabs-indicatorSpan" /> }
-
-const scrollButtonStyles = {
+  // Spans only the flat part of the highlight's bottom edge
+  '& .MuiTabs-indicatorSpan': {
+    flexGrow: 1,
+    mx: TAB_RADIUS,
+    backgroundColor: theme => theme.palette.primary.main,
+  },
   '& .MuiTabs-scrollButtons': {
     width: '28px',
   },
 }
 
-export const FeedbackTargetInnerTabsContainer = ({ children, ...props }) => {
+const TabBar = ({ children, sx, ...props }) => {
   const { currentValue, childrenWithValue } = useSelectedTab(children)
 
   return (
@@ -155,7 +159,7 @@ export const FeedbackTargetInnerTabsContainer = ({ children, ...props }) => {
       variant="scrollable"
       scrollButtons="auto"
       allowScrollButtonsMobile
-      sx={{ mb: 3, borderBottom: 1, borderColor: 'divider', ...indicatorStyles, ...scrollButtonStyles }}
+      sx={[tabBarStyles, sx]}
       slotProps={{ indicator: indicatorSlotProps, scroller: { tabIndex: -1 } }}
       {...props}
     >
@@ -164,43 +168,21 @@ export const FeedbackTargetInnerTabsContainer = ({ children, ...props }) => {
   )
 }
 
-export const FeedbackTargetTabsContainer = ({ children, ...props }) => {
-  const { currentValue, childrenWithValue } = useSelectedTab(children)
+export const FeedbackTargetInnerTabsContainer = props => (
+  <TabBar sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }} {...props} />
+)
 
-  return (
-    <Box
-      sx={{
-        '@media print': { display: 'none' },
-        mb: '1rem',
-        borderRadius: '0.8rem',
-        boxShadow: 2,
-      }}
-    >
-      <Paper sx={{ p: 0 }}>
-        <Tabs
-          value={currentValue}
-          variant="scrollable"
-          scrollButtons="auto"
-          allowScrollButtonsMobile
-          sx={{
-            pt: 0.5,
-            px: 1,
-            '& .MuiTabs-flexContainer': {
-              alignItems: 'stretch',
-              ml: 0,
-            },
-            ...indicatorStyles,
-            ...scrollButtonStyles,
-          }}
-          slotProps={{
-            indicator: indicatorSlotProps,
-            scroller: { tabIndex: -1 },
-          }}
-          {...props}
-        >
-          {childrenWithValue}
-        </Tabs>
-      </Paper>
-    </Box>
-  )
-}
+export const FeedbackTargetTabsContainer = props => (
+  <Box
+    sx={{
+      '@media print': { display: 'none' },
+      mb: '1rem',
+      borderRadius: '0.8rem',
+      boxShadow: 2,
+    }}
+  >
+    <Paper sx={{ p: 0 }}>
+      <TabBar sx={{ pt: 0.5, px: 0.5 }} {...props} />
+    </Paper>
+  </Box>
+)
