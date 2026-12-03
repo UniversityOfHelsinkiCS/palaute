@@ -166,44 +166,6 @@ export const emailReminderAboutSurveyOpeningToTeachers = (
   return email
 }
 
-export const TEST_EMAIL_RECIPIENT = 'grp-toska@helsinki.fi'
-
-/**
- * Sends the teacher survey opening reminder to TEST_EMAIL_RECIPIENT, once per language,
- * using a placeholder course. Does not touch any feedback targets.
- */
-export const sendTestEmailReminderAboutSurveyOpeningToTeachers = async () => {
-  const languages: LanguageId[] = ['fi', 'sv', 'en']
-  const opensAt = addDays(new Date(), TEACHER_REMINDER_DAYS_TO_OPEN)
-  const closesAt = addDays(opensAt, 14)
-
-  const emailsToBeSent = languages.map(language =>
-    emailReminderAboutSurveyOpeningToTeachers(TEST_EMAIL_RECIPIENT, [
-      {
-        id: 0,
-        userFeedbackTargetId: 0,
-        name: { fi: 'Testikurssi', sv: 'Testkurs', en: 'Test course' },
-        opensAt,
-        closesAt,
-        language,
-        noAdUser: false,
-        possiblyNoAdUser: false,
-        userId: '',
-        username: '',
-        courseUnit: { courseCode: 'TEST-001' } as CourseUnit,
-        teacherQuestions: [],
-        summary: { data: { studentCount: FEEDBACK_HIDDEN_STUDENT_COUNT } } as OpeningEmailInfo['summary'],
-        userIsNewTeacher: false,
-        userIsAdministrativePerson: false,
-      },
-    ])
-  )
-
-  await pate.send(emailsToBeSent, 'Test: remind teachers about feedback opening')
-
-  return emailsToBeSent
-}
-
 export const sendEmailReminderAboutSurveyOpeningToTeachers = async () => {
   const feedbackTargets = await getFeedbackTargetsAboutToOpenForTeachers()
 

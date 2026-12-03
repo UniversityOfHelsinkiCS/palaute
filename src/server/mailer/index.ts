@@ -4,7 +4,6 @@ import {
   sendAutomaticReminderOnFeedbackToStudents,
   sendEmailReminderAboutFeedbackResponseToTeachers,
   sendEmailReminderAboutSurveyOpeningToTeachers,
-  sendTestEmailReminderAboutSurveyOpeningToTeachers,
   sendEmailAboutSurveyOpeningToStudents,
   sendEmailToStudentsWhenOpeningImmediately,
 } from './mails'
@@ -15,7 +14,6 @@ export const mailer = {
   sendEmailAboutSurveyOpeningToStudents,
   sendEmailToStudentsWhenOpeningImmediately,
   sendEmailReminderAboutSurveyOpeningToTeachers,
-  sendTestEmailReminderAboutSurveyOpeningToTeachers,
   sendEmailReminderAboutFeedbackResponseToTeachers,
   sendAutomaticReminderOnFeedbackToStudents,
   sendFeedbackSummaryReminderToStudents,
