@@ -306,6 +306,7 @@ const QuestionEditor = ({
   teacherQuestionIds,
   userCreated,
   curStartDate,
+  actions,
   ...formProps
 }) => {
   const saving = useQuestionSaving({ initialValues, questionsVersion, saveQuestions })
@@ -322,13 +323,15 @@ const QuestionEditor = ({
           {...formProps}
           saveChanges={handleSubmit}
           actions={
-            copyFromCourseDialog && (
+            copyFromCourseDialog ? (
               <QuestionEditorActions
                 onSubmit={handleSubmit}
                 copyUniversityQuestionsButton={userCreated}
                 deletableQuestionIds={teacherQuestionIds}
                 curStartDate={curStartDate}
               />
+            ) : (
+              actions
             )
           }
         />
