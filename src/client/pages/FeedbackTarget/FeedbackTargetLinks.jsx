@@ -62,7 +62,7 @@ const FeedbackTargetLinks = ({ isInterimFeedback = false }) => {
           {t('feedbackTargetView:copyLink')}
         </NorButton>
       )}
-      <Stack direction="column" spacing={1} sx={{ alignItems: 'baseline' }}>
+      <Stack direction="column" spacing={1} sx={{ alignItems: 'baseline', '& .MuiButton-root': { textAlign: 'left' } }}>
         {organisation && (
           <LinkButton
             data-cy={`${dataCyPrefix}feedback-target-organisation-link`}

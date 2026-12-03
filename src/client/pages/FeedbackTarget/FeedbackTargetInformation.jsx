@@ -128,7 +128,7 @@ const FeedbackTargetInformation = () => {
             )}
           </Stack>
         </Grid>
-        <Grid container size={{ xs: 12, md: 'auto' }} sx={{ paddingRight: '1rem' }}>
+        <Grid container size={{ xs: 12, md: 'auto' }} sx={{ paddingRight: '1rem', maxWidth: { md: '22rem' } }}>
           <FeedbackTargetLinks isInterimFeedback={isInterimFeedback} />
         </Grid>
       </Grid>

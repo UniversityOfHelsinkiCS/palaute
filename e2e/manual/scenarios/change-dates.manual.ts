@@ -34,7 +34,7 @@ manualTest(
 
     await caption({
       fi: 'Päivämääriä muutetaan Palaute käynnissä -kohdan Muokkaa-painikkeella.',
-      sv: 'Datumen ändras med knappen Redigera vid Responsgivningen öppen.',
+      sv: 'Datumen ändras med knappen Redigera vid Respons öppen.',
       en: 'The dates are changed with the Edit button next to Feedback open.',
     })
     await click(byDataCy(page, 'feedback-target-edit-period'))
