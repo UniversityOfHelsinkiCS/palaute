@@ -18,12 +18,11 @@ import ExportFeedbacksMenu from './ExportFeedbacksMenu'
 import FeedbackResponse from './FeedbackResponse'
 import GroupSelector from './GroupSelector'
 import OrderedQuestionResults from './OrderedQuestionResults'
-import { MAX_WIDTH } from './OrderedQuestionResults/layout'
 import QuestionResults from './QuestionResults'
 import FeedbackChart from './QuestionResults/FeedbackChart'
 import useChartConfig from './QuestionResults/useChartConfig'
 import ResultsButtons from './ResultsButtons'
-import ResultsLayoutSwitch from './ResultsLayoutSwitch'
+import ResultsLayoutSwitch, { useOrderedLayout } from './ResultsLayoutSwitch'
 import { getCourseStartDate } from './utils'
 
 const NotEnoughFeedbacks = ({ t }) => (
@@ -132,13 +131,14 @@ const FilterSection = ({ groupId, setGroupId, groups, groupsAvailable, studentCo
   )
 }
 
-const Results = ({ ordered, setOrdered }) => {
+const Results = () => {
   const id = useFeedbackTargetId()
 
   const { t } = useTranslation()
   const exportRef = useRef(null)
   const [groupId, setGroupId] = React.useState('ALL')
   const [showTable, setShowTable] = useShowTable()
+  const [ordered, setOrdered] = useOrderedLayout()
 
   useChartConfig()
 
@@ -221,7 +221,7 @@ const Results = ({ ordered, setOrdered }) => {
   )
 
   return (
-    <Box id="feedback-target-tab-content" sx={ordered ? { maxWidth: MAX_WIDTH } : undefined}>
+    <Box id="feedback-target-tab-content">
       <TabHeading actions={toolbar}>{t('feedbackTargetView:feedbacksTab')}</TabHeading>
 
       {showFeedback && (isTeacher || isOrganisationReader) && (

@@ -9,7 +9,7 @@ import useAuthorizedUser from '../../../../hooks/useAuthorizedUser'
 import useFeedbackTarget from '../../../../hooks/useFeedbackTarget'
 import useOrganisations from '../../../../hooks/useOrganisations'
 // eslint-disable-next-line import/no-cycle
-import FeedbackTargetContent from '../../FeedbackTargetContent'
+import FeedbackTargetContent, { CONTENT_MAX_WIDTH } from '../../FeedbackTargetContent'
 import { FeedbackTargetContextProvider } from '../../FeedbackTargetContext'
 
 const InterimFeedbackModal = () => {
@@ -40,7 +40,8 @@ const InterimFeedbackModal = () => {
     <Dialog
       fullScreen={fullScreen}
       fullWidth
-      maxWidth="xl"
+      maxWidth={false}
+      slotProps={{ paper: { sx: { maxWidth: CONTENT_MAX_WIDTH + 64 } } }}
       scroll="paper"
       open={showInterimFeedback}
       onClose={handleClose}

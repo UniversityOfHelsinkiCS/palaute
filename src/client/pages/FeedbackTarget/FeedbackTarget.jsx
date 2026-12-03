@@ -1,4 +1,3 @@
-import { Box } from '@mui/material'
 import { useParams } from 'react-router'
 
 import { LoadingProgress } from '../../components/common/LoadingProgress'
@@ -8,7 +7,6 @@ import useOrganisations from '../../hooks/useOrganisations'
 import Error from './Error'
 import FeedbackTargetContent from './FeedbackTargetContent'
 import { FeedbackTargetContextProvider } from './FeedbackTargetContext'
-import { MAX_WIDTH } from './tabs/Results/OrderedQuestionResults/layout'
 
 const FeedbackTarget = () => {
   const { id } = useParams()
@@ -55,10 +53,7 @@ const FeedbackTarget = () => {
       feedbackTarget={feedbackTarget}
       organisation={organisation}
     >
-      {/* As wide as the results card, whose padding on both sides is 64px */}
-      <Box sx={{ maxWidth: MAX_WIDTH + 64, mx: 'auto' }}>
-        <FeedbackTargetContent />
-      </Box>
+      <FeedbackTargetContent />
     </FeedbackTargetContextProvider>
   )
 }
