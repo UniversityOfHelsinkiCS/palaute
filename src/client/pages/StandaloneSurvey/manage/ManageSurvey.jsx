@@ -27,6 +27,7 @@ import { copyLink } from '../../FeedbackTarget/utils'
 import { useManagedSurvey, useSurveyLogs } from '../api'
 import { getAnswerPath } from '../paths'
 import SurveyHeader from '../SurveyHeader'
+import { PAGE_MAX_WIDTH } from '../SurveyResults'
 import EditQuestions from './EditQuestions'
 import ManageResults from './ManageResults'
 import Settings from './Settings'
@@ -116,49 +117,55 @@ const ManageSurvey = () => {
 
   return (
     <TranslationContextProvider value="standalone">
-      <SurveyHeader survey={survey}>
-        <Box>
-          <NorButton color="secondary" component={Link} to={getAnswerPath(survey)}>
-            {t('standaloneSurvey:openAnswerPage')}
-          </NorButton>
-        </Box>
-      </SurveyHeader>
+      <Box sx={{ maxWidth: PAGE_MAX_WIDTH, mx: 'auto' }}>
+        <SurveyHeader survey={survey}>
+          <Box>
+            <NorButton color="secondary" component={Link} to={getAnswerPath(survey)}>
+              {t('standaloneSurvey:openAnswerPage')}
+            </NorButton>
+          </Box>
+        </SurveyHeader>
 
-      <FeedbackTargetTabsContainer>
-        <FeedbackTargetTab label={t('common:preview')} to={basePath} icon={<VisibilityOutlined />} />
-        <FeedbackTargetTab
-          label={t('feedbackTargetView:surveyQuestionsTab')}
-          to={`${basePath}/edit`}
-          disabled={questionsLocked}
-          disabledTooltip={t('standaloneSurvey:questionsLockedTooltip')}
-          icon={<EditOutlined />}
-        />
-        <FeedbackTargetTab
-          label={t('feedbackTargetView:feedbacksTab')}
-          to={`${basePath}/results`}
-          icon={<PollOutlined />}
-        />
-        <FeedbackTargetTab
-          label={t('standaloneSurvey:settingsTab')}
-          to={`${basePath}/settings`}
-          icon={<SettingsOutlined />}
-        />
-        <FeedbackTargetTab label={t('feedbackTargetView:shareTab')} to={`${basePath}/share`} icon={<ShareOutlined />} />
-        <FeedbackTargetTab label={t('standaloneSurvey:logsTab')} to={`${basePath}/logs`} icon={<ListOutlined />} />
-      </FeedbackTargetTabsContainer>
+        <FeedbackTargetTabsContainer>
+          <FeedbackTargetTab label={t('common:preview')} to={basePath} icon={<VisibilityOutlined />} />
+          <FeedbackTargetTab
+            label={t('feedbackTargetView:surveyQuestionsTab')}
+            to={`${basePath}/edit`}
+            disabled={questionsLocked}
+            disabledTooltip={t('standaloneSurvey:questionsLockedTooltip')}
+            icon={<EditOutlined />}
+          />
+          <FeedbackTargetTab
+            label={t('feedbackTargetView:feedbacksTab')}
+            to={`${basePath}/results`}
+            icon={<PollOutlined />}
+          />
+          <FeedbackTargetTab
+            label={t('standaloneSurvey:settingsTab')}
+            to={`${basePath}/settings`}
+            icon={<SettingsOutlined />}
+          />
+          <FeedbackTargetTab
+            label={t('feedbackTargetView:shareTab')}
+            to={`${basePath}/share`}
+            icon={<ShareOutlined />}
+          />
+          <FeedbackTargetTab label={t('standaloneSurvey:logsTab')} to={`${basePath}/logs`} icon={<ListOutlined />} />
+        </FeedbackTargetTabsContainer>
 
-      <Routes>
-        <Route path="/" element={<Preview survey={survey} />} />
-        <Route
-          path="/edit"
-          element={questionsLocked ? <Navigate to={basePath} replace /> : <EditQuestions survey={survey} />}
-        />
-        <Route path="/results" element={<ManageResults survey={survey} isOpen={isOpen} />} />
-        <Route path="/settings" element={<Settings survey={survey} isOpen={isOpen} isOver={isOver} />} />
-        <Route path="/share" element={<Share survey={survey} />} />
-        <Route path="/logs" element={<Logs survey={survey} />} />
-        <Route path="*" element={<Navigate to={basePath} replace />} />
-      </Routes>
+        <Routes>
+          <Route path="/" element={<Preview survey={survey} />} />
+          <Route
+            path="/edit"
+            element={questionsLocked ? <Navigate to={basePath} replace /> : <EditQuestions survey={survey} />}
+          />
+          <Route path="/results" element={<ManageResults survey={survey} isOpen={isOpen} />} />
+          <Route path="/settings" element={<Settings survey={survey} isOpen={isOpen} isOver={isOver} />} />
+          <Route path="/share" element={<Share survey={survey} />} />
+          <Route path="/logs" element={<Logs survey={survey} />} />
+          <Route path="*" element={<Navigate to={basePath} replace />} />
+        </Routes>
+      </Box>
     </TranslationContextProvider>
   )
 }

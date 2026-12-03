@@ -25,7 +25,7 @@ import {
 import { toFeedbackData, useAnswerResults, useAnswerSurvey, useDeleteResponse, useSaveResponse } from './api'
 import { getAnswerPath, toSlug } from './paths'
 import SurveyHeader from './SurveyHeader'
-import SurveyResults from './SurveyResults'
+import SurveyResults, { PAGE_MAX_WIDTH } from './SurveyResults'
 
 const isBlank = answer => (Array.isArray(answer) ? answer.length === 0 : !String(answer ?? '').trim())
 
@@ -145,51 +145,53 @@ const AnswerSurvey = () => {
 
   return (
     <TranslationContextProvider value="standalone">
-      <SurveyHeader survey={survey}>
-        {survey.id && (
-          <Box>
-            <NorButton color="secondary" component={Link} to={`/standalone-surveys/${survey.id}`}>
-              {t('standaloneSurvey:manage')}
-            </NorButton>
-          </Box>
+      <Box sx={{ maxWidth: PAGE_MAX_WIDTH, mx: 'auto' }}>
+        <SurveyHeader survey={survey}>
+          {survey.id && (
+            <Box>
+              <NorButton color="secondary" component={Link} to={`/standalone-surveys/${survey.id}`}>
+                {t('standaloneSurvey:manage')}
+              </NorButton>
+            </Box>
+          )}
+        </SurveyHeader>
+
+        {survey.resultsVisible && (
+          <FeedbackTargetTabsContainer>
+            <FeedbackTargetTab
+              label={isOpen ? t('standaloneSurvey:editAnswerTab') : t('feedbackTargetView:surveyTab')}
+              to={basePath}
+              icon={isOpen ? <EditOutlined /> : <LiveHelpOutlined />}
+            />
+            <FeedbackTargetTab
+              label={t('feedbackTargetView:feedbacksTab')}
+              to={`${basePath}/results`}
+              icon={<PollOutlined />}
+            />
+          </FeedbackTargetTabsContainer>
         )}
-      </SurveyHeader>
 
-      {survey.resultsVisible && (
-        <FeedbackTargetTabsContainer>
-          <FeedbackTargetTab
-            label={isOpen ? t('standaloneSurvey:editAnswerTab') : t('feedbackTargetView:surveyTab')}
-            to={basePath}
-            icon={isOpen ? <EditOutlined /> : <LiveHelpOutlined />}
+        <Routes>
+          <Route path="/" element={<AnswerForm survey={survey} token={token} basePath={basePath} />} />
+          <Route
+            path="/results"
+            element={
+              survey.resultsVisible ? (
+                <SurveyResults
+                  questions={survey.questions}
+                  publicQuestionIds={survey.publicQuestionIds}
+                  results={results.data}
+                  isLoading={results.isLoading}
+                  isOpen={isOpen}
+                />
+              ) : (
+                <Navigate to={basePath} replace />
+              )
+            }
           />
-          <FeedbackTargetTab
-            label={t('feedbackTargetView:feedbacksTab')}
-            to={`${basePath}/results`}
-            icon={<PollOutlined />}
-          />
-        </FeedbackTargetTabsContainer>
-      )}
-
-      <Routes>
-        <Route path="/" element={<AnswerForm survey={survey} token={token} basePath={basePath} />} />
-        <Route
-          path="/results"
-          element={
-            survey.resultsVisible ? (
-              <SurveyResults
-                questions={survey.questions}
-                publicQuestionIds={survey.publicQuestionIds}
-                results={results.data}
-                isLoading={results.isLoading}
-                isOpen={isOpen}
-              />
-            ) : (
-              <Navigate to={basePath} replace />
-            )
-          }
-        />
-        <Route path="*" element={<Navigate to={basePath} replace />} />
-      </Routes>
+          <Route path="*" element={<Navigate to={basePath} replace />} />
+        </Routes>
+      </Box>
     </TranslationContextProvider>
   )
 }

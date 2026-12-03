@@ -8,6 +8,9 @@ import OrderedQuestionResults from '../FeedbackTarget/tabs/Results/OrderedQuesti
 import { MAX_WIDTH } from '../FeedbackTarget/tabs/Results/OrderedQuestionResults/layout'
 import ResultsButtons from '../FeedbackTarget/tabs/Results/ResultsButtons'
 
+// 48px is the padding of CardContent on both sides
+export const PAGE_MAX_WIDTH = MAX_WIDTH + 48
+
 const SurveyResults = ({
   questions,
   publicQuestionIds,
@@ -28,49 +31,47 @@ const SurveyResults = ({
   const responseCount = results?.responseCount ?? 0
 
   return (
-    <Card id="feedback-target-tab-content" sx={boxPrintStyle}>
+    <Card id="feedback-target-tab-content" sx={{ ...boxPrintStyle, maxWidth: PAGE_MAX_WIDTH }}>
       <CardContent sx={{ px: { md: 3 }, pt: { md: 3 } }}>
-        <Box sx={{ maxWidth: MAX_WIDTH }}>
-          {groupSelector && <Box sx={{ mb: 2 }}>{groupSelector}</Box>}
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mr: 'auto' }}>
-              <Typography>{t('feedbackTargetView:respondents')}:</Typography>
-              <Chip
-                label={responseCount}
-                color={responseCount ? 'primary' : 'default'}
-                variant={responseCount ? 'filled' : 'outlined'}
-                sx={{ px: '6px' }}
-              />
-            </Box>
-            <ResultsButtons>
-              {responseCount > 0 && (
-                <ChartTableToggle showTable={showTable} setShowTable={setShowTable} color="secondary" />
-              )}
-              {exportMenu}
-            </ResultsButtons>
-          </Box>
-          {responseCount === 0 ? (
-            <Alert severity="info" sx={{ mt: 2 }}>
-              {t('standaloneSurvey:noAnswersYet')}
-            </Alert>
-          ) : (
-            <OrderedQuestionResults
-              publicityConfigurableQuestionIds={
-                isResponsibleUser ? questions.filter(q => q.secondaryType !== 'GROUPING').map(q => q.id) : []
-              }
-              publicQuestionIds={publicQuestionIds}
-              questions={questions}
-              feedbacks={results.feedbacks}
-              isResponsibleTeacher={isResponsibleUser}
-              isOrganisationUser={false}
-              isOpen={isOpen}
-              feedbackCount={responseCount}
-              setQuestionPublicity={setQuestionPublicity}
-              openAnswerActions={openAnswerActions}
-              showTable={showTable}
+        {groupSelector && <Box sx={{ mb: 2 }}>{groupSelector}</Box>}
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mr: 'auto' }}>
+            <Typography>{t('feedbackTargetView:respondents')}:</Typography>
+            <Chip
+              label={responseCount}
+              color={responseCount ? 'primary' : 'default'}
+              variant={responseCount ? 'filled' : 'outlined'}
+              sx={{ px: '6px' }}
             />
-          )}
+          </Box>
+          <ResultsButtons>
+            {responseCount > 0 && (
+              <ChartTableToggle showTable={showTable} setShowTable={setShowTable} color="secondary" />
+            )}
+            {exportMenu}
+          </ResultsButtons>
         </Box>
+        {responseCount === 0 ? (
+          <Alert severity="info" sx={{ mt: 2 }}>
+            {t('standaloneSurvey:noAnswersYet')}
+          </Alert>
+        ) : (
+          <OrderedQuestionResults
+            publicityConfigurableQuestionIds={
+              isResponsibleUser ? questions.filter(q => q.secondaryType !== 'GROUPING').map(q => q.id) : []
+            }
+            publicQuestionIds={publicQuestionIds}
+            questions={questions}
+            feedbacks={results.feedbacks}
+            isResponsibleTeacher={isResponsibleUser}
+            isOrganisationUser={false}
+            isOpen={isOpen}
+            feedbackCount={responseCount}
+            setQuestionPublicity={setQuestionPublicity}
+            openAnswerActions={openAnswerActions}
+            showTable={showTable}
+          />
+        )}
       </CardContent>
     </Card>
   )
