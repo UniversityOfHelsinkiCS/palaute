@@ -1,4 +1,4 @@
-import { Typography, Box, Card, CardContent, Alert, Stack } from '@mui/material'
+import { Typography, Box, Card, CardContent, Alert, Stack, Divider } from '@mui/material'
 import { Formik, Form, useFormikContext } from 'formik'
 import { useSnackbar } from 'notistack'
 import { useEffect, useRef, useState } from 'react'
@@ -71,6 +71,7 @@ const FormContainer = ({
   isEdit = false,
   inTabPanel = false,
   draftKey = null,
+  intro = null,
 }) => {
   const { t } = useTranslation()
   const context = useTranslationContext()
@@ -175,6 +176,12 @@ const FormContainer = ({
 
         const formContent = (
           <>
+            {intro && (
+              <>
+                {intro}
+                <Divider sx={{ my: 4 }} />
+              </>
+            )}
             <Stack spacing={2} sx={{ mb: 4 }}>
               <Alert severity="info">
                 {t('feedbackView:feedbackInfo', { context })}

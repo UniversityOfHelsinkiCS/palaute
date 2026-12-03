@@ -98,12 +98,6 @@ const AnswerForm = ({ survey, token, basePath }) => {
         </Alert>
       )}
 
-      {description && (
-        <Box sx={{ mb: 4 }} data-cy="standalone-survey-description">
-          <Markdown>{description}</Markdown>
-        </Box>
-      )}
-
       <FormContainer
         key={survey.response ? 'edit' : 'new'}
         initialValues={getInitialValues(survey.questions, survey.response)}
@@ -114,6 +108,13 @@ const AnswerForm = ({ survey, token, basePath }) => {
         questions={survey.questions}
         isEdit={Boolean(survey.response)}
         draftKey={formDraftKey}
+        intro={
+          description && (
+            <Box data-cy="standalone-survey-description">
+              <Markdown>{description}</Markdown>
+            </Box>
+          )
+        }
       />
 
       {canAnswer && survey.response && (

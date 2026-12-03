@@ -1,17 +1,11 @@
-import {
-  EditOutlined,
-  ListOutlined,
-  PollOutlined,
-  SettingsOutlined,
-  ShareOutlined,
-  VisibilityOutlined,
-} from '@mui/icons-material'
+import { EditOutlined, ListOutlined, PollOutlined, ShareOutlined, VisibilityOutlined } from '@mui/icons-material'
 import { Alert, Box } from '@mui/material'
 import { useSnackbar } from 'notistack'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom'
 
 import { LoadingProgress } from '../../../components/common/LoadingProgress'
+import Markdown from '../../../components/common/Markdown'
 import { NorButton } from '../../../components/common/NorButton'
 import { LogItem } from '../../../components/Logs/LogItem'
 import feedbackTargetIsEnded from '../../../util/feedbackTargetIsEnded'
@@ -29,20 +23,26 @@ import { getAnswerPath } from '../paths'
 import SurveyHeader from '../SurveyHeader'
 import { PAGE_MAX_WIDTH } from '../SurveyResults'
 import EditQuestions from './EditQuestions'
+import EditSurvey from './EditSurvey'
 import ManageResults from './ManageResults'
-import Settings from './Settings'
 
-const Preview = ({ survey }) => (
-  <Box id="feedback-target-tab-content">
-    <FormContainer
-      initialValues={getInitialValues(survey.questions, null)}
-      onSubmit={() => {}}
-      disabled
-      showSubmitButton={false}
-      questions={survey.questions}
-    />
-  </Box>
-)
+const Preview = ({ survey }) => {
+  const { i18n } = useTranslation()
+  const description = getLanguageValue(survey.description, i18n.language)?.trim()
+
+  return (
+    <Box id="feedback-target-tab-content">
+      <FormContainer
+        initialValues={getInitialValues(survey.questions, null)}
+        onSubmit={() => {}}
+        disabled
+        showSubmitButton={false}
+        questions={survey.questions}
+        intro={description && <Markdown>{description}</Markdown>}
+      />
+    </Box>
+  )
+}
 
 const Share = ({ survey }) => {
   const { t } = useTranslation()
@@ -119,7 +119,8 @@ const ManageSurvey = () => {
     <TranslationContextProvider value="standalone">
       <Box sx={{ maxWidth: PAGE_MAX_WIDTH, mx: 'auto' }}>
         <SurveyHeader survey={survey}>
-          <Box>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+            <EditSurvey survey={survey} isOpen={isOpen} isOver={isOver} />
             <NorButton color="secondary" component={Link} to={getAnswerPath(survey)}>
               {t('standaloneSurvey:openAnswerPage')}
             </NorButton>
@@ -141,11 +142,6 @@ const ManageSurvey = () => {
             icon={<PollOutlined />}
           />
           <FeedbackTargetTab
-            label={t('standaloneSurvey:settingsTab')}
-            to={`${basePath}/settings`}
-            icon={<SettingsOutlined />}
-          />
-          <FeedbackTargetTab
             label={t('feedbackTargetView:shareTab')}
             to={`${basePath}/share`}
             icon={<ShareOutlined />}
@@ -160,7 +156,6 @@ const ManageSurvey = () => {
             element={questionsLocked ? <Navigate to={basePath} replace /> : <EditQuestions survey={survey} />}
           />
           <Route path="/results" element={<ManageResults survey={survey} isOpen={isOpen} />} />
-          <Route path="/settings" element={<Settings survey={survey} isOpen={isOpen} isOver={isOver} />} />
           <Route path="/share" element={<Share survey={survey} />} />
           <Route path="/logs" element={<Logs survey={survey} />} />
           <Route path="*" element={<Navigate to={basePath} replace />} />

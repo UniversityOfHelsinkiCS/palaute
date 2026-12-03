@@ -29,7 +29,12 @@ const FormikLocalesFieldEditor = ({
         const t = i18n.getFixedT(language)
 
         return (
-          <Grid size={{ xs: 12, sm: 12, md: 4 }} key={language}>
+          // Multiline fields in a row stretch to the tallest one
+          <Grid
+            size={{ xs: 12, sm: 12, md: 4 }}
+            key={language}
+            sx={multiline ? { display: 'flex', flexDirection: 'column' } : undefined}
+          >
             {showLanguageHeading && (
               <Box mb={2}>
                 <Typography variant="h6" component="h2">
@@ -37,7 +42,7 @@ const FormikLocalesFieldEditor = ({
                 </Typography>
               </Box>
             )}
-            <Box mb={gutterBottom ? 2 : 0}>
+            <Box mb={gutterBottom ? 2 : 0} sx={multiline ? { flexGrow: 1 } : undefined}>
               <FormikTextField
                 data-cy={`formik-locales-field-${language}-${name}`}
                 id={`locales-field-${language}-${name}`}
@@ -46,6 +51,12 @@ const FormikLocalesFieldEditor = ({
                 fullWidth
                 multiline={multiline}
                 minRows={multiline ? 4 : undefined}
+                maxRows={multiline ? 12 : undefined}
+                sx={
+                  multiline
+                    ? { height: '100%', '& .MuiInputBase-root': { flexGrow: 1, alignItems: 'flex-start' } }
+                    : undefined
+                }
               />
             </Box>
           </Grid>

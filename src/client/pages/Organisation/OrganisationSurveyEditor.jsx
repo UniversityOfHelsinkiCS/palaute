@@ -35,9 +35,11 @@ export const ResponsibleTeachersSelector = ({ name, title, ...props }) => {
 
   return (
     <Box>
-      <Typography variant="body1" mb={2}>
-        {title}
-      </Typography>
+      {title && (
+        <Typography variant="body1" mb={2}>
+          {title}
+        </Typography>
+      )}
 
       <Autocomplete
         {...props}

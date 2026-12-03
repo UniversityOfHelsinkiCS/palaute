@@ -244,15 +244,16 @@ test.describe('Standalone surveys', () => {
     expect((await surveys.setPublicity(id, openId, true)).status).toBe(200)
   })
 
-  test('a closed survey can be renamed from the settings', async ({ page, loginAs, request }) => {
+  test('a closed survey can be renamed', async ({ page, loginAs, request }) => {
     const surveys = api(request)
     const { id } = await setupSurvey(request)
     await surveys.update(id, { opensAt: subDays(new Date(), 3), closesAt: subDays(new Date(), 1) })
 
     await loginAs(teacher)
-    await page.goto(`/standalone-surveys/${id}/settings`)
+    await page.goto(`/standalone-surveys/${id}`)
+    await byDataCy(page, 'standalone-survey-edit').click()
     await textField(page, 'formik-locales-field-en-name').fill('Staff survey 2026')
-    await page.locator('form').first().locator('button[type="submit"]').click()
+    await page.getByRole('dialog').locator('button[type="submit"]').click()
 
     await expect.poll(async () => (await surveys.get(id)).body.name.en).toBe('Staff survey 2026')
   })
@@ -261,9 +262,10 @@ test.describe('Standalone surveys', () => {
     const { id, token } = await setupSurvey(request)
 
     await loginAs(teacher)
-    await page.goto(`/standalone-surveys/${id}/settings`)
+    await page.goto(`/standalone-surveys/${id}`)
+    await byDataCy(page, 'standalone-survey-edit').click()
     await textField(page, 'formik-locales-field-en-description').fill('Answer by **Friday**')
-    await page.locator('form').first().locator('button[type="submit"]').click()
+    await page.getByRole('dialog').locator('button[type="submit"]').click()
     await expect.poll(async () => (await api(request).get(id)).body.description.en).toBe('Answer by **Friday**')
 
     await loginAs(student)
