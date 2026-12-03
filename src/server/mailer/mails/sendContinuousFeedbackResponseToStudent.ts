@@ -59,6 +59,7 @@ const emailContinuousFeedbackResponseToStudent = (continuousFeedback: Continuous
     subject: t('mails:continuousFeedbackResponse:subject', {
       courseName: getLanguageValue(name, language),
       courseCode,
+      interpolation: { escapeValue: false },
     }),
     text: t('mails:continuousFeedbackResponse:text', {
       courseName: getLanguageValue(name, language),

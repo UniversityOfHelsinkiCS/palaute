@@ -144,7 +144,7 @@ const emailContinuousFeedbackDigestToTeachers = (
   const t = i18n.getFixedT(language)
   const subject = hasMultipleFeedbackTargets
     ? t('mails:continuousFeedbackDigest:subjectMultiple')
-    : t('mails:continuousFeedbackDigest:subject', { courseName, courseCode })
+    : t('mails:continuousFeedbackDigest:subject', { courseName, courseCode, interpolation: { escapeValue: false } })
 
   const email = {
     to: teacherEmail,

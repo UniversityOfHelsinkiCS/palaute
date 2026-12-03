@@ -84,7 +84,7 @@ export const notificationAboutSurveyOpeningToStudents = (emailAddress: string, e
 
   const subject = hasMultipleFeedbackTargets
     ? t('mails:surveyOpeningEmailToStudents:subjectMultiple')
-    : t('mails:surveyOpeningEmailToStudents:subject', { courseName, courseCode })
+    : t('mails:surveyOpeningEmailToStudents:subject', { courseName, courseCode, interpolation: { escapeValue: false } })
 
   const email = {
     to: emailAddress,

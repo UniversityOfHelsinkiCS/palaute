@@ -29,6 +29,7 @@ const sendNotificationAboutFeedbackResponseToStudents = async (
       subject: t(`mails:counterFeedbackNotificationToStudents:${userCreated ? 'customSubject' : 'subject'}`, {
         courseName: courseNameWithUserLanguage,
         courseCode,
+        interpolation: { escapeValue: false },
       }),
       text: t(`mails:counterFeedbackNotificationToStudents:${userCreated ? 'customText' : 'text'}`, {
         courseName: courseNameWithUserLanguage,

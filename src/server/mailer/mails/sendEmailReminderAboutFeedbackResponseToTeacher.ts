@@ -100,6 +100,7 @@ export const emailReminderAboutFeedbackResponseToTeachers = (
     subject: t(`mails:counterFeedbackReminder:${userCreated ? 'customSubject' : 'subject'}`, {
       courseName,
       courseCode,
+      interpolation: { escapeValue: false },
     }),
     text: t(`mails:counterFeedbackReminder:${userCreated ? 'customText' : 'text'}`, {
       courseNamesAndUrls,

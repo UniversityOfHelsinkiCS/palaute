@@ -151,7 +151,11 @@ export const emailReminderAboutSurveyOpeningToTeachers = (
 
   const subject = hasMultipleFeedbackTargets
     ? t('mails:reminderAboutSurveyOpeningToTeachers:subjectMultiple')
-    : t('mails:reminderAboutSurveyOpeningToTeachers:subject', { courseName, courseCode })
+    : t('mails:reminderAboutSurveyOpeningToTeachers:subject', {
+        courseName,
+        courseCode,
+        interpolation: { escapeValue: false },
+      })
 
   const email = {
     to: emailAddress,
