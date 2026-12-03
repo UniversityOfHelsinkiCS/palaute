@@ -6,6 +6,7 @@ import z from 'zod/v4'
 import { adminAccess } from '../../middleware/adminAccess'
 import { QuestionPublicityBodySchema, QuestionsBodySchema } from '../../services/questions/saveQuestions'
 import { assertCanManage, getAccess } from '../../services/standaloneSurveys/access'
+import { copyQuestions, getCopySources } from '../../services/standaloneSurveys/copyQuestions'
 import {
   getPublicQuestionIds,
   getQuestions,
@@ -66,6 +67,8 @@ const ResponseBodySchema = z.object({
     .refine(answers => new Set(answers.map(a => a.questionId)).size === answers.length, 'Duplicate question'),
 })
 
+const CopyQuestionsBodySchema = z.object({ sourceSurveyId: z.number().int() })
+
 const ResultsQuerySchema = z.object({ groupId: z.string().optional() })
 
 const OpenAnswerBodySchema = z.object({ questionId: z.number().int(), feedbackContent: z.string() })
@@ -105,6 +108,10 @@ router.get('/', async (req: AuthenticatedRequest, res: Response) => {
 
 router.get('/all', adminAccess, async (_req: AuthenticatedRequest, res: Response) => {
   res.send(await getAllSurveys())
+})
+
+router.get('/copy-sources', async (req: AuthenticatedRequest, res: Response) => {
+  res.send(await getCopySources(req.user))
 })
 
 router.post('/', adminAccess, async (req: AuthenticatedRequest, res: Response) => {
@@ -177,6 +184,15 @@ router.put('/:id/questions', async (req: AuthenticatedRequest, res: Response) =>
   const { createdIds } = await updateQuestions(survey, questions, questionsVersion, req.user)
   const updated = await getSurveyById(survey.id)
   res.send({ ...toManagementJson(updated, getAccess(updated, req.user)), createdIds })
+})
+
+router.post('/:id/copy-questions', async (req: AuthenticatedRequest, res: Response) => {
+  const { sourceSurveyId } = parseInput(CopyQuestionsBodySchema, req.body)
+  const { survey } = await getManagedSurvey(req)
+  if (sourceSurveyId === survey.id) throw ApplicationError.BadRequest('Cannot copy a survey into itself')
+  await copyQuestions(survey, await getSurveyById(sourceSurveyId), req.user)
+  const updated = await getSurveyById(survey.id)
+  res.send(toManagementJson(updated, getAccess(updated, req.user)))
 })
 
 router.put('/:id/question-publicity', async (req: AuthenticatedRequest, res: Response) => {
