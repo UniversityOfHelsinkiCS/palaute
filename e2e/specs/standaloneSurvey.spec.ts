@@ -42,6 +42,9 @@ const api = (request: APIRequestContext) => {
       send('GET', `/${id}/results${groupId ? `?groupId=${groupId}` : ''}`, user),
     hideAnswer: (id: number, questionId: number, content: string, user: TestUser = teacher) =>
       send('PUT', `/${id}/hide-answer`, user, { questionId, feedbackContent: content, hidden: true }),
+    copySources: (user: TestUser) => send('GET', '/copy-sources', user),
+    copyQuestions: (id: number, sourceSurveyId: number, user: TestUser = teacher) =>
+      send('POST', `/${id}/copy-questions`, user, { sourceSurveyId }),
   }
 }
 
@@ -314,5 +317,51 @@ test.describe('Standalone surveys', () => {
     })
     expect(stale.status).toBe(409)
     expect((await surveys.get(id)).body.questions).toHaveLength(2)
+  })
+
+  test('questions are copied only into an empty survey from a survey the user manages', async ({ request }) => {
+    const surveys = api(request)
+    const { id: sourceId, likertId, openId } = await setupSurvey(request)
+    await surveys.update(sourceId, { opensAt: subDays(new Date(), 3), closesAt: subDays(new Date(), 1) })
+    await surveys.setPublicity(sourceId, openId, true)
+    const targetId = await surveys.create({ opensAt: addDays(new Date(), 1) })
+    const othersId = await surveys.create({ responsibleUserIds: [admin.hyPersonSisuId] })
+    await surveys.setQuestions(othersId, [likert])
+
+    const sourceIds = (await surveys.copySources(teacher)).body.map((s: { id: number }) => s.id)
+    expect(sourceIds).toContain(sourceId)
+    expect(sourceIds).not.toContain(targetId)
+    expect(sourceIds).not.toContain(othersId)
+    expect((await surveys.copyQuestions(targetId, othersId)).status).toBe(403)
+
+    const { status, body } = await surveys.copyQuestions(targetId, sourceId)
+    expect(status).toBe(200)
+    expect(body.questions.map((q: { data: { label: { en: string } } }) => q.data.label.en)).toEqual([
+      'I like my job',
+      'Anything else?',
+    ])
+    expect(body.questions.map((q: { id: number }) => q.id)).not.toContain(likertId)
+    expect(body.publicQuestionIds).toEqual([body.questions[0].id])
+
+    expect((await surveys.copyQuestions(targetId, sourceId)).status).toBe(409)
+    expect((await surveys.get(sourceId)).body.publicQuestionIds).toEqual([likertId, openId])
+  })
+
+  test('a responsible person copies questions in the editor', async ({ page, loginAs, request }) => {
+    const surveys = api(request)
+    const sourceId = await surveys.create({ name: { en: 'Staff survey 2025' } })
+    await surveys.setQuestions(sourceId, [likert, open])
+    const targetId = await surveys.create({ opensAt: addDays(new Date(), 1) })
+
+    await loginAs(teacher)
+    await page.goto(`/standalone-surveys/${targetId}/edit`)
+    await contains(page, 'Copy questions from another survey', 'button').click()
+    await page.getByRole('combobox', { name: 'Survey' }).fill('2025')
+    await contains(page, 'Staff survey 2025', '.MuiAutocomplete-popper [role="option"]').click()
+    await expect(contains(page, 'Anything else?', '[role="dialog"]')).toBeVisible()
+    await contains(page, 'Copy 2 questions', 'button').click()
+
+    await expect(contains(page, 'I like my job')).toBeVisible()
+    await expect(contains(page, 'Copy questions from another survey', 'button')).toBeHidden()
   })
 })

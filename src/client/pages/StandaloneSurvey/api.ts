@@ -52,6 +52,14 @@ export type ManagedSurvey = {
   }
 }
 
+export type CopySource = {
+  id: number
+  name: LocalizedString
+  opensAt: string
+  closesAt: string
+  questionCount: number
+}
+
 export type SurveyListItem = {
   id: number
   name: LocalizedString
@@ -113,9 +121,13 @@ export const useManagedResults = (id: number | string, groupId: string) =>
 export const useSurveyLogs = (id: number | string) =>
   useGet<any[]>(['standaloneSurveyLogs', String(id)], `/standalone-surveys/${id}/logs`)
 
-const useSurveyUpdate = <T, R extends ManagedSurvey = ManagedSurvey>(id: number | string, path: string) =>
+const useSurveyUpdate = <T, R extends ManagedSurvey = ManagedSurvey>(
+  id: number | string,
+  path: string,
+  method: 'put' | 'post' = 'put'
+) =>
   useMutation({
-    mutationFn: async (body: T) => (await apiClient.put<R>(`/standalone-surveys/${id}${path}`, body)).data,
+    mutationFn: async (body: T) => (await apiClient[method]<R>(`/standalone-surveys/${id}${path}`, body)).data,
     onSuccess: async survey => {
       queryClient.setQueryData(surveyKey(id), survey)
       await queryClient.invalidateQueries({ queryKey: ['standaloneSurveyLogs', String(id)] })
@@ -135,6 +147,12 @@ export const useUpdateQuestions = (id: number | string) =>
 
 export const useSetQuestionPublicity = (id: number | string) =>
   useSurveyUpdate<{ questionId: number; isPublic: boolean }>(id, '/question-publicity')
+
+export const useCopyQuestions = (id: number | string) =>
+  useSurveyUpdate<{ sourceSurveyId: number }>(id, '/copy-questions', 'post')
+
+export const useCopySources = () =>
+  useGet<CopySource[]>(['standaloneSurveyCopySources'], '/standalone-surveys/copy-sources')
 
 export const useUpdateResponsibleUsers = (id: number | string) =>
   useSurveyUpdate<{ userIds: string[] }>(id, '/responsible-users')

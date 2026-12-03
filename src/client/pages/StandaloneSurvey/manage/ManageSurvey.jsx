@@ -75,6 +75,10 @@ const parseLogMessage = data => {
   if (data.created) messages.push('Created survey')
   if (data.name) messages.push(`Set name to '${getLanguageValue(data.name, 'fi')}'`)
   if (data.description) messages.push('Changed description')
+  if (data.copiedQuestions) {
+    const { count, from } = data.copiedQuestions
+    messages.push(`Copied ${count} questions from '${getLanguageValue(from.name, 'fi')}'`)
+  }
   if (data.addedResponsibleUsers) messages.push(`Added responsible persons ${getUserNames(data.addedResponsibleUsers)}`)
   if (data.removedResponsibleUsers)
     messages.push(`Removed responsible persons ${getUserNames(data.removedResponsibleUsers)}`)

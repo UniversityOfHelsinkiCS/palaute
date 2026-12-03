@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import QuestionEditor from '../../../components/QuestionEditor/QuestionEditor'
@@ -6,6 +6,7 @@ import { SaveRejected } from '../../../components/QuestionEditor/useQuestionSavi
 import { validateQuestions } from '../../../components/QuestionEditor/utils'
 import useInteractiveMutation from '../../../hooks/useInteractiveMutation'
 import { useSetQuestionPublicity, useUpdateQuestions } from '../api'
+import CopyQuestionsButton from './CopyQuestionsButton'
 
 const withPublicity = (survey, publicQuestionIds) =>
   survey.questions.map(q => ({ ...q, public: publicQuestionIds.includes(q.id) }))
@@ -15,6 +16,8 @@ const EditQuestions = ({ survey }) => {
   const updateQuestions = useUpdateQuestions(survey.id)
   const setPublicity = useSetQuestionPublicity(survey.id)
   const savePublicity = useInteractiveMutation(publicity => setPublicity.mutateAsync(publicity))
+  // The editor reads its initial values once, so it's remounted to show copied questions
+  const [copyCount, setCopyCount] = useState(0)
 
   const initialValues = useMemo(
     () => ({
@@ -37,7 +40,7 @@ const EditQuestions = ({ survey }) => {
 
   return (
     <QuestionEditor
-      key={survey.id}
+      key={`${survey.id}-${copyCount}`}
       initialValues={initialValues}
       questionsVersion={survey.questionsVersion}
       saveQuestions={saveQuestions}
@@ -45,6 +48,7 @@ const EditQuestions = ({ survey }) => {
       groupingQuestionSettings
       movableGroupingQuestion
       groups={[]}
+      actions={<CopyQuestionsButton surveyId={survey.id} onCopied={() => setCopyCount(count => count + 1)} />}
     />
   )
 }

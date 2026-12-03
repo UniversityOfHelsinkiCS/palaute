@@ -966,6 +966,14 @@
     "logsTab": "Lokit",
     "groupTitle": "Muut kyselyt",
     "noAnswersYet": "Tuloksia ei näytetä, koska kukaan ei ole vielä vastannut.",
-    "questionsLockedTooltip": "Kysymykset-välilehti ei käytössä: Kyselyä ei voi enää muokata sen avauduttua."
+    "questionsLockedTooltip": "Kysymykset-välilehti ei käytössä: Kyselyä ei voi enää muokata sen avauduttua.",
+    "copyQuestions": "Kopioi kysymykset toisesta kyselystä",
+    "copyQuestionsInfo": "Kysymykset kopioidaan julkisuusasetuksineen, mutta avoimet kysymykset ovat aluksi yksityisiä.",
+    "copyQuestionsSource": "Kysely",
+    "copyQuestionsNoSources": "Sinulla ei ole kyselyitä, joista voisi kopioida kysymyksiä.",
+    "copyQuestionsConfirmNoSelection": "Kopioi",
+    "copyQuestionsConfirm_one": "Kopioi {{count}} kysymys",
+    "copyQuestionsConfirm_other": "Kopioi {{count}} kysymystä",
+    "copyQuestionsDone": "Kysymykset kopioitiin"
   }
 }
