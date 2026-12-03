@@ -80,7 +80,7 @@ const FeedbackTargetInformation = () => {
       <Grid container spacing={4} size={{ xs: 12, md: 4 }} sx={{ marginTop: '2rem', marginBottom: '2rem' }}>
         <Grid
           container
-          size={{ xs: 12, md: 4 }}
+          size={{ xs: 12, md: 'grow' }}
           sx={{
             '--Grid-borderWidth': { xs: '0px', md: '1px' },
             borderRight: 'var(--Grid-borderWidth) solid',
@@ -95,7 +95,7 @@ const FeedbackTargetInformation = () => {
         </Grid>
         <Grid
           container
-          size={{ xs: 12, md: 4 }}
+          size={{ xs: 12, md: 'auto' }}
           sx={{
             '--Grid-borderWidth': { xs: '0px', md: '1px' },
             borderRight: 'var(--Grid-borderWidth) solid',
@@ -128,7 +128,7 @@ const FeedbackTargetInformation = () => {
             )}
           </Stack>
         </Grid>
-        <Grid container size={{ xs: 12, md: 4 }} sx={{ paddingRight: '1rem' }}>
+        <Grid container size={{ xs: 12, md: 'auto' }} sx={{ paddingRight: '1rem' }}>
           <FeedbackTargetLinks isInterimFeedback={isInterimFeedback} />
         </Grid>
       </Grid>

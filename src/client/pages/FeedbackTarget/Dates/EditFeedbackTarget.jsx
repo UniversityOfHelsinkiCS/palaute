@@ -30,6 +30,7 @@ const EditFeedbackTargetDates = () => {
         aria-haspopup="dialog"
         onClick={() => setDialogOpen(true)}
         color="primary"
+        size="small"
         icon={<SettingsOutlined />}
       >
         {t('common:edit')}

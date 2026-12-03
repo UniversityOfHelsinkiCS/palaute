@@ -33,7 +33,7 @@ const FeedbackTargetDatesAndCounts = ({ isCourseFeedback, dataCyPrefix = '' }) =
             <Typography>{coursePeriod}</Typography>
           </Box>
         )}
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: '1rem', rowGap: '0.3rem', alignItems: 'center' }}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: '0.75rem', rowGap: '0.3rem', alignItems: 'center' }}>
           <Typography>{t('feedbackTargetView:feedbackPeriod')}:</Typography>
           <Typography>{feedbackPeriod}</Typography>
           {isTeacher && isCourseFeedback && <EditFeedbackTargetDates />}
