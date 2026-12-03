@@ -11,6 +11,7 @@ import { NorButton } from '../../../../../components/common/NorButton'
 import { focusIndicatorStyle } from '../../../../../util/accessibility'
 import { keepInPlace } from '../../../../../util/keepInPlace'
 import { useTranslationContext } from '../../../../../util/translationContext'
+import { COUNT_GRID_SX } from './layout'
 
 const INITIAL_ANSWER_COUNT = 4
 
@@ -22,9 +23,8 @@ export type OpenAnswerActions = {
 }
 
 const answerSx = {
-  display: 'flex',
-  alignItems: 'flex-start',
-  columnGap: 1,
+  ...COUNT_GRID_SX,
+  alignItems: 'start',
   py: 0.75,
   borderTop: '1px solid',
   borderColor: 'divider',
@@ -32,7 +32,7 @@ const answerSx = {
 }
 
 // Collapsed answers stay in the DOM so that printing and the PDF export include them
-const collapsedAnswerSx = { display: 'none', '@media print': { display: 'flex' } }
+const collapsedAnswerSx = { display: 'none', '@media print': { display: 'grid' } }
 
 const peekAnswerSx = {
   maxHeight: '2.25rem',
@@ -42,7 +42,17 @@ const peekAnswerSx = {
   '@media print': { maxHeight: 'none', maskImage: 'none' },
 }
 
-const actionSx = { mt: -0.5, '@media print': { display: 'none' }, ...focusIndicatorStyle() }
+// In the columns of the numbers of choice questions, the icons rather than the buttons ending where the numbers do
+const actionsSx = {
+  gridColumn: '2 / -1',
+  display: 'flex',
+  justifyContent: 'flex-end',
+  mt: -0.5,
+  mr: '-5px',
+  '@media print': { display: 'none' },
+}
+
+const actionSx = focusIndicatorStyle()
 
 type OpenAnswersProps = {
   question: ResultQuestion
@@ -106,7 +116,7 @@ const OpenAnswers = ({ question, openAnswerActions, peek = true }: OpenAnswersPr
             >
               <Box
                 sx={{
-                  flex: 1,
+                  gridColumn: canHide ? 1 : '1 / -1',
                   minWidth: 0,
                   overflowWrap: 'anywhere',
                   color: answer.hidden ? 'text.secondary' : undefined,
@@ -121,22 +131,24 @@ const OpenAnswers = ({ question, openAnswerActions, peek = true }: OpenAnswersPr
                 )}
               </Box>
               {canHide && (
-                <Tooltip title={hideLabel}>
-                  <IconButton size="small" onClick={() => toggleVisibility?.(answer)} sx={actionSx} disableRipple>
-                    {answer.hidden ? (
-                      <VisibilityOffOutlined fontSize="small" />
-                    ) : (
-                      <VisibilityOutlined fontSize="small" />
-                    )}
-                  </IconButton>
-                </Tooltip>
-              )}
-              {canHide && canDelete && (
-                <Tooltip title={t('feedbackTargetResults:deletePermanently')}>
-                  <IconButton size="small" onClick={() => deleteAnswer?.(answer)} sx={actionSx} disableRipple>
-                    <DeleteOutlined fontSize="small" />
-                  </IconButton>
-                </Tooltip>
+                <Box sx={actionsSx}>
+                  <Tooltip title={hideLabel}>
+                    <IconButton size="small" onClick={() => toggleVisibility?.(answer)} sx={actionSx} disableRipple>
+                      {answer.hidden ? (
+                        <VisibilityOffOutlined fontSize="small" />
+                      ) : (
+                        <VisibilityOutlined fontSize="small" />
+                      )}
+                    </IconButton>
+                  </Tooltip>
+                  {canDelete && (
+                    <Tooltip title={t('feedbackTargetResults:deletePermanently')}>
+                      <IconButton size="small" onClick={() => deleteAnswer?.(answer)} sx={actionSx} disableRipple>
+                        <DeleteOutlined fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                </Box>
               )}
             </Box>
           )

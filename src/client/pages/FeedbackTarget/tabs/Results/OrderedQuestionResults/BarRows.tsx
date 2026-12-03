@@ -3,7 +3,7 @@ import { alpha } from '@mui/material/styles'
 import { Fragment } from 'react'
 
 import { formatPercent } from './counts'
-import { COLUMN_GAP, COUNT_COLUMNS } from './layout'
+import { COUNT_GRID_SX } from './layout'
 
 export type BarRow = {
   id: string | number
@@ -17,10 +17,8 @@ const BarRows = ({ rows, feedbackCount }: { rows: BarRow[]; feedbackCount: numbe
   <Box
     component="dl"
     sx={{
+      ...COUNT_GRID_SX,
       m: 0,
-      display: 'grid',
-      gridTemplateColumns: { xs: 'minmax(0, 1fr) auto auto', md: `minmax(0, 1fr) ${COUNT_COLUMNS}` },
-      columnGap: COLUMN_GAP,
       rowGap: 0.5,
       alignItems: 'center',
       '@media print': { breakInside: 'avoid' },

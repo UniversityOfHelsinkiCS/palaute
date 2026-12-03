@@ -22,7 +22,12 @@ const ANSWER_MAX_WIDTH = `calc(${MAX_WIDTH}px - min(${MAX_WIDTH * QUESTION_SHARE
 export const ANSWER_SX = { minWidth: 0, maxWidth: ANSWER_MAX_WIDTH }
 
 const COUNT_COLUMN_WIDTHS = ['2.5rem', '3rem']
-export const COUNT_COLUMNS = COUNT_COLUMN_WIDTHS.join(' ')
+// An answer and its two numbers, or the actions on an open answer
+export const COUNT_GRID_SX = {
+  display: 'grid',
+  gridTemplateColumns: { xs: 'minmax(0, 1fr) auto auto', md: `minmax(0, 1fr) ${COUNT_COLUMN_WIDTHS.join(' ')}` },
+  columnGap: COLUMN_GAP,
+}
 // COLUMN_GAP is in theme spacing units of 8px
 export const NUMBERS_WIDTH = `calc(${COUNT_COLUMN_WIDTHS.join(' + ')} + ${COLUMN_GAP * 8}px)`
 
