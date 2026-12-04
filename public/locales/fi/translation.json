@@ -504,6 +504,7 @@
   },
   "feedbackTargetSettings": {
     "editPeriodTitle": "Muokkaa palautteen käynnissäoloaikaa",
+    "editTimingButton": "Muokkaa ajoitusta",
     "cannotCloseImmediately": "Palaute ei vielä ole käynnissä",
     "cannotCloseImmediatelyWhenOpen": "Palaute on sulkeutunut tai sulkeutuu päivän kuluttua",
     "cannotOpenImmediately": "Palaute on jo käynnissä tai loppunut."

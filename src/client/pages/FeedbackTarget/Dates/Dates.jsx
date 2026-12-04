@@ -26,23 +26,35 @@ const FeedbackTargetDatesAndCounts = ({ isCourseFeedback, dataCyPrefix = '' }) =
 
   return (
     <Stack direction="column" spacing={2}>
-      <Box data-cy={`${dataCyPrefix}feedback-target-feedback-dates`}>
+      <Box
+        data-cy={`${dataCyPrefix}feedback-target-feedback-dates`}
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: 'auto auto',
+          justifyContent: 'start',
+          columnGap: '0.75rem',
+          rowGap: '0.5rem',
+          alignItems: 'center',
+        }}
+      >
         {!userCreated && (
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: '1rem', rowGap: '0.3rem', mb: 2 }}>
-            <Typography>{t('feedbackTargetView:coursePeriod')}:</Typography>
-            <Typography>{coursePeriod}</Typography>
+          <>
+            <Typography sx={{ mb: '0.5rem' }}>{t('feedbackTargetView:coursePeriod')}:</Typography>
+            <Typography sx={{ mb: '0.5rem' }}>{coursePeriod}</Typography>
+          </>
+        )}
+        <Typography>{t('feedbackTargetView:feedbackPeriod')}:</Typography>
+        <Typography>{feedbackPeriod}</Typography>
+        {isTeacher && isCourseFeedback && (
+          <Box sx={{ gridColumn: 2 }}>
+            <EditFeedbackTargetDates />
           </Box>
         )}
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: '0.75rem', rowGap: '0.3rem', alignItems: 'center' }}>
-          <Typography>{t('feedbackTargetView:feedbackPeriod')}:</Typography>
-          <Typography>{feedbackPeriod}</Typography>
-          {isTeacher && isCourseFeedback && <EditFeedbackTargetDates />}
-        </Box>
         {isStudent && continuousFeedbackEnabled && (
-          <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', columnGap: '1rem', rowGap: '0.3rem' }}>
-            <Typography>{t('feedbackTargetView:continuousFeedbackTab')}:</Typography>
-            <Typography>{coursePeriod}</Typography>
-          </Box>
+          <>
+            <Typography sx={{ mt: '0.5rem' }}>{t('feedbackTargetView:continuousFeedbackTab')}:</Typography>
+            <Typography sx={{ mt: '0.5rem' }}>{coursePeriod}</Typography>
+          </>
         )}
       </Box>
       {isTeacher && (

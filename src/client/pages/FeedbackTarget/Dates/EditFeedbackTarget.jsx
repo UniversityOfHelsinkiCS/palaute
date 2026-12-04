@@ -1,4 +1,4 @@
-import { SettingsOutlined } from '@mui/icons-material'
+import { EditOutlined } from '@mui/icons-material'
 import { Dialog, DialogTitle } from '@mui/material'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
@@ -26,14 +26,13 @@ const EditFeedbackTargetDates = () => {
         ref={editButtonRef}
         sx={{ textAlign: 'center', justifyContent: 'center', maxWidth: 'fit-content' }}
         data-cy="feedback-target-edit-period"
-        aria-label={t('feedbackTargetSettings:editPeriodTitle')}
         aria-haspopup="dialog"
         onClick={() => setDialogOpen(true)}
         color="primary"
         size="small"
-        icon={<SettingsOutlined />}
+        icon={<EditOutlined />}
       >
-        {t('common:edit')}
+        {t('feedbackTargetSettings:editTimingButton')}
       </NorButton>
 
       {/* Focus is moved on entered rather than with autoFocus: focusing while the dialog is still

@@ -33,9 +33,9 @@ manualTest(
     })
 
     await caption({
-      fi: 'Päivämääriä muutetaan Palaute käynnissä -kohdan Muokkaa-painikkeella.',
-      sv: 'Datumen ändras med knappen Redigera vid Respons öppen.',
-      en: 'The dates are changed with the Edit button next to Feedback open.',
+      fi: 'Päivämääriä muutetaan Palaute käynnissä -kohdan alla olevalla Muokkaa ajoitusta -painikkeella.',
+      sv: 'Datumen ändras med knappen Redigera tidsplan under Respons öppen.',
+      en: 'The dates are changed with the Edit timing button under Feedback open.',
     })
     await click(byDataCy(page, 'feedback-target-edit-period'))
     const dialog = page.getByRole('dialog', { name: t('feedbackTargetSettings:editPeriodTitle') })

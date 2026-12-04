@@ -247,7 +247,7 @@ Each of these gives the user an error when they try the action.
 | Create interim feedback              | responsible teachers, org admins | responsible teachers             | `FeedbackTargetContent.jsx:121-122`, `interimFeedbacks.ts:169`  |
 | Edit interim feedback name and dates | all teachers                     | responsible teachers             | `FeedbackTargetInformation.jsx:34`, `interimFeedbacks.ts:199`   |
 
-The reverse also happens: organisation admins who don't teach the course can change the feedback period on the server, but the Edit button is only shown to teachers of the course (`Dates/Dates.jsx:39`).
+The reverse also happens: organisation admins who don't teach the course can change the feedback period on the server, but the Edit button is only shown to teachers of the course (`Dates/Dates.jsx`).
 
 ## Texts
 
