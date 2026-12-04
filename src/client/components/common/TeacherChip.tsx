@@ -37,7 +37,17 @@ const TeacherChip = ({ user, onDelete, tooltip, outlined, sx, tooltipPlacement }
         component="a"
         href={user.email ? `mailto:${user.email}` : undefined}
         size="small"
-        sx={mergeSx({ margin: '1px', fontWeight: 'normal' }, sx, focusIndicatorStyle())}
+        sx={mergeSx(
+          {
+            margin: '1px',
+            fontWeight: 'normal',
+            height: 'auto',
+            minHeight: '24px',
+            '& .MuiChip-label': { whiteSpace: 'normal', py: '2px', ...(onDelete && { paddingLeft: '6px' }) },
+          },
+          sx,
+          focusIndicatorStyle()
+        )}
       />
     </Tooltip>
   )

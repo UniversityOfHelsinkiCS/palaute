@@ -56,6 +56,7 @@ const TeacherList = ({ teachers, title, open, ...rest }) => {
             m: 0,
             p: 0,
           },
+          '& .MuiAccordionSummary-expandIconWrapper': { mr: '-6px' },
           '&.Mui-expanded': { minHeight: 'unset' },
           '& .MuiAccordionSummary-content.Mui-expanded': { margin: 0 },
           ...focusIndicatorStyle(),
@@ -65,11 +66,15 @@ const TeacherList = ({ teachers, title, open, ...rest }) => {
           {title} ({teachers.length})
         </Typography>
       </AccordionSummary>
-      <AccordionDetails sx={{ m: 0, py: 0 }}>
+      <AccordionDetails sx={{ m: 0, py: 0, px: 1 }}>
         <List sx={{ mt: '0.5rem' }}>
           {teachers.map(teacher => (
             <ListItem key={teacher.id} disablePadding>
-              <TeacherChip user={teacher} onDelete={isAdmin ? () => handleDeleteTeacher(teacher) : undefined} />
+              <TeacherChip
+                user={teacher}
+                sx={{ maxWidth: '18rem' }}
+                onDelete={isAdmin ? () => handleDeleteTeacher(teacher) : undefined}
+              />
             </ListItem>
           ))}
         </List>

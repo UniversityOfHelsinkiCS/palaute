@@ -100,7 +100,7 @@ const FeedbackTargetInformation = () => {
             '--Grid-borderWidth': { xs: '0px', md: '1px' },
             borderRight: 'var(--Grid-borderWidth) solid',
             borderColor: 'lightGray',
-            paddingRight: '1rem',
+            paddingRight: { xs: 0, md: '2rem' },
           }}
         >
           <Stack direction="column" spacing={3}>
