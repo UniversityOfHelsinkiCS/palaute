@@ -11,7 +11,6 @@ import {
   DialogTitle,
   List,
   ListItem,
-  ListItemButton,
   ListItemText,
   Paper,
   Skeleton,
@@ -148,6 +147,15 @@ const CopyQuestionsDialog = ({ surveyId, sources, initialSource, onClose, onCopi
   )
 }
 
+const StartCard = ({ title, children }: { title: string; children: ReactNode }) => (
+  <Paper variant="outlined" sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
+    <Typography variant="h6" component="h3">
+      {title}
+    </Typography>
+    {children}
+  </Paper>
+)
+
 type StartScreenProps = {
   surveyId: number
   addButtons: ReactNode
@@ -165,43 +173,62 @@ const StartScreen = ({ surveyId, addButtons, onCopied }: StartScreenProps) => {
   const listed = sources.slice(0, LISTED_SOURCES)
 
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 2, sm: 4 }, display: 'flex', flexDirection: 'column', gap: 3 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <Typography variant="h5" component="h2">
         {t('standaloneSurvey:startTitle')}
       </Typography>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>{addButtons}</Box>
-      {showCopy && (
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, maxWidth: '40rem' }}>
-          <Typography variant="h6" component="h3">
-            {t('standaloneSurvey:startCopy')}
-          </Typography>
-          <List disablePadding>
-            {isLoading
-              ? Array.from({ length: LISTED_SOURCES }, (_, index) => (
-                  <Skeleton key={index} variant="rounded" height={56} sx={{ my: 1 }} />
-                ))
-              : listed.map((source, index) => (
-                  <ListItem key={source.id} disablePadding>
-                    <ListItemButton
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            md: showCopy ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 28rem)',
+          },
+          gap: 3,
+          alignItems: 'start',
+        }}
+      >
+        {showCopy && (
+          <StartCard title={t('standaloneSurvey:startCopy')}>
+            <List disablePadding>
+              {isLoading
+                ? Array.from({ length: LISTED_SOURCES }, (_, index) => (
+                    <Skeleton key={index} variant="rounded" height={56} sx={{ my: 1 }} />
+                  ))
+                : listed.map((source, index) => (
+                    <ListItem
+                      key={source.id}
+                      disableGutters
                       divider={index < listed.length - 1}
-                      onClick={() => setDialogSource(source)}
-                      sx={{ gap: 2 }}
+                      sx={{ gap: 2, flexWrap: 'wrap' }}
                     >
-                      <ListItemText primary={getName(source)} secondary={getDates(source)} />
-                      <Typography variant="body2" sx={{ whiteSpace: 'nowrap' }}>
-                        {t('standaloneSurvey:questionCount', { count: source.questionCount })}
-                      </Typography>
-                    </ListItemButton>
-                  </ListItem>
-                ))}
-          </List>
-          {sources.length > LISTED_SOURCES && (
-            <NorButton color="empty" onClick={() => setDialogSource(null)} sx={{ alignSelf: 'flex-start' }}>
-              {t('standaloneSurvey:startShowAll', { count: sources.length })}
-            </NorButton>
-          )}
-        </Box>
-      )}
+                      <ListItemText
+                        primary={getName(source)}
+                        secondary={`${getDates(source)} · ${t('standaloneSurvey:questionCount', { count: source.questionCount })}`}
+                        slotProps={{ primary: { id: `copy-source-${source.id}` } }}
+                      />
+                      <NorButton
+                        color="secondary"
+                        icon={<FileCopyOutlined />}
+                        aria-describedby={`copy-source-${source.id}`}
+                        onClick={() => setDialogSource(source)}
+                      >
+                        {t('standaloneSurvey:startCopySource')}
+                      </NorButton>
+                    </ListItem>
+                  ))}
+            </List>
+            {sources.length > LISTED_SOURCES && (
+              <NorButton color="empty" onClick={() => setDialogSource(null)} sx={{ alignSelf: 'flex-start' }}>
+                {t('standaloneSurvey:startShowAll', { count: sources.length })}
+              </NorButton>
+            )}
+          </StartCard>
+        )}
+        <StartCard title={t('standaloneSurvey:startFromScratch')}>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>{addButtons}</Box>
+        </StartCard>
+      </Box>
       {dialogSource !== undefined && (
         <CopyQuestionsDialog
           surveyId={surveyId}
@@ -211,7 +238,7 @@ const StartScreen = ({ surveyId, addButtons, onCopied }: StartScreenProps) => {
           onCopied={onCopied}
         />
       )}
-    </Paper>
+    </Box>
   )
 }
 
