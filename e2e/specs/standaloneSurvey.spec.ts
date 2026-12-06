@@ -364,7 +364,7 @@ test.describe('Standalone surveys', () => {
     await contains(page, 'Copy 2 questions', 'button').click()
 
     await expect(contains(page, 'I like my job')).toBeVisible()
-    await expect(contains(page, 'This survey has no questions yet')).toBeHidden()
+    await expect(contains(page, 'How would you like to start?')).toBeHidden()
   })
 
   test('without earlier surveys the start screen only offers starting from scratch', async ({
@@ -380,6 +380,6 @@ test.describe('Standalone surveys', () => {
     await expect(contains(page, 'Copy the questions from an earlier survey')).toBeHidden()
 
     await contains(page, 'Add textual content', 'button').click()
-    await expect(contains(page, 'This survey has no questions yet')).toBeHidden()
+    await expect(contains(page, 'How would you like to start?')).toBeHidden()
   })
 })

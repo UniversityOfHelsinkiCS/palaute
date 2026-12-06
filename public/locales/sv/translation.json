@@ -965,7 +965,7 @@
     "copyQuestionsConfirm_one": "Kopiera {{count}} fråga",
     "copyQuestionsConfirm_other": "Kopiera {{count}} frågor",
     "copyQuestionsDone": "Frågorna kopierades",
-    "startTitle": "Enkäten har inga frågor ännu",
+    "startTitle": "Hur vill du börja?",
     "startCopy": "Kopiera frågorna från en tidigare enkät",
     "startFromScratch": "Börja från början",
     "startShowAll": "Visa alla dina enkäter ({{count}})",

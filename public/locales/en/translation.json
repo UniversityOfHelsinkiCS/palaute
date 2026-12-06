@@ -978,7 +978,7 @@
     "copyQuestionsConfirm_one": "Copy {{count}} question",
     "copyQuestionsConfirm_other": "Copy {{count}} questions",
     "copyQuestionsDone": "The questions were copied",
-    "startTitle": "This survey has no questions yet",
+    "startTitle": "How would you like to start?",
     "startCopy": "Copy the questions from an earlier survey",
     "startFromScratch": "Start from scratch",
     "startShowAll": "Show all your surveys ({{count}})",

@@ -974,7 +974,7 @@
     "copyQuestionsConfirm_one": "Kopioi {{count}} kysymys",
     "copyQuestionsConfirm_other": "Kopioi {{count}} kysymystä",
     "copyQuestionsDone": "Kysymykset kopioitiin",
-    "startTitle": "Kyselyssä ei ole vielä kysymyksiä",
+    "startTitle": "Miten haluat aloittaa?",
     "startCopy": "Kopioi kysymykset aiemmasta kyselystä",
     "startFromScratch": "Aloita tyhjästä",
     "startShowAll": "Näytä kaikki kyselysi ({{count}})",
