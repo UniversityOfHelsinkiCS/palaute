@@ -152,7 +152,8 @@ export const useCopyQuestions = (id: number | string) =>
   useSurveyUpdate<{ sourceSurveyId: number }>(id, '/copy-questions', 'post')
 
 export const useCopySources = () =>
-  useGet<CopySource[]>(['standaloneSurveyCopySources'], '/standalone-surveys/copy-sources')
+  // Not cached, so question counts are current each time the dialog opens
+  useGet<CopySource[]>(['standaloneSurveyCopySources'], '/standalone-surveys/copy-sources', { gcTime: 0 })
 
 export const useUpdateResponsibleUsers = (id: number | string) =>
   useSurveyUpdate<{ userIds: string[] }>(id, '/responsible-users')

@@ -25,7 +25,7 @@ import { LoadingProgress } from '../../../components/common/LoadingProgress'
 import { NorButton } from '../../../components/common/NorButton'
 import { getLanguageValue } from '../../../util/languageUtils'
 import { formatDate } from '../../FeedbackTarget/tabs/FeedbackView/utils'
-import { type CopySource, useCopyQuestions, useCopySources, useManagedSurvey } from '../api'
+import { type CopySource, type ManagedSurvey, useCopyQuestions, useCopySources, useManagedSurvey } from '../api'
 
 const TYPE_KEYS = {
   LIKERT: 'questionEditor:likertQuestion',
@@ -37,9 +37,10 @@ const TYPE_KEYS = {
 
 const QuestionPreview = ({ sourceId }: { sourceId: number }) => {
   const { t, i18n } = useTranslation()
-  const { data: source, isLoading } = useManagedSurvey(sourceId)
+  const { data: source, isError } = useManagedSurvey(sourceId)
 
-  if (isLoading || !source) return <LoadingProgress />
+  if (isError) return <Alert severity="error">{t('common:unknownError')}</Alert>
+  if (!source) return <LoadingProgress />
 
   return (
     <List component="ol" dense>
@@ -65,13 +66,13 @@ const QuestionPreview = ({ sourceId }: { sourceId: number }) => {
 type CopyQuestionsDialogProps = {
   surveyId: number
   onClose: () => void
-  onCopied: () => void
+  onCopied: (survey: ManagedSurvey) => void
 }
 
 const CopyQuestionsDialog = ({ surveyId, onClose, onCopied }: CopyQuestionsDialogProps) => {
   const { t, i18n } = useTranslation()
   const { enqueueSnackbar } = useSnackbar()
-  const { data: sources, isLoading } = useCopySources()
+  const { data: sources, isLoading, isError } = useCopySources()
   const copyQuestions = useCopyQuestions(surveyId)
   const [selected, setSelected] = useState<CopySource | null>(null)
 
@@ -85,9 +86,9 @@ const CopyQuestionsDialog = ({ surveyId, onClose, onCopied }: CopyQuestionsDialo
   const handleCopy = async () => {
     if (!selected) return
     try {
-      await copyQuestions.mutateAsync({ sourceSurveyId: selected.id })
+      const survey = await copyQuestions.mutateAsync({ sourceSurveyId: selected.id })
       enqueueSnackbar(t('standaloneSurvey:copyQuestionsDone'), { variant: 'success' })
-      onCopied()
+      onCopied(survey)
     } catch (error) {
       const conflict = isAxiosError(error) && error.response?.status === 409
       enqueueSnackbar(t(conflict ? 'questionEditor:changedElsewhere' : 'common:unknownError'), { variant: 'error' })
@@ -99,6 +100,7 @@ const CopyQuestionsDialog = ({ surveyId, onClose, onCopied }: CopyQuestionsDialo
       <DialogTitle>{t('standaloneSurvey:copyQuestions')}</DialogTitle>
       <DialogContent>
         {isLoading && <LoadingProgress />}
+        {isError && <Alert severity="error">{t('common:unknownError')}</Alert>}
         {sources?.length === 0 && <Typography>{t('standaloneSurvey:copyQuestionsNoSources')}</Typography>}
         {!!sources?.length && (
           <Box display="flex" flexDirection="column" gap={2} pt={1}>
@@ -108,6 +110,7 @@ const CopyQuestionsDialog = ({ surveyId, onClose, onCopied }: CopyQuestionsDialo
               onChange={(_event, value) => setSelected(value)}
               options={sources}
               getOptionLabel={getName}
+              getOptionKey={option => option.id}
               isOptionEqualToValue={(option, value) => option.id === value.id}
               renderOption={({ key, ...props }, option) => (
                 <li key={key} {...props}>
@@ -141,7 +144,7 @@ const CopyQuestionsDialog = ({ surveyId, onClose, onCopied }: CopyQuestionsDialo
 
 type CopyQuestionsButtonProps = {
   surveyId: number
-  onCopied: () => void
+  onCopied: (survey: ManagedSurvey) => void
   disabled?: boolean
 }
 

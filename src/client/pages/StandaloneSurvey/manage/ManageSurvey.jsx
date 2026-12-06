@@ -77,7 +77,7 @@ const parseLogMessage = data => {
   if (data.description) messages.push('Changed description')
   if (data.copiedQuestions) {
     const { count, from } = data.copiedQuestions
-    messages.push(`Copied ${count} questions from '${getLanguageValue(from.name, 'fi')}'`)
+    messages.push(`Copied ${count} question${count === 1 ? '' : 's'} from '${getLanguageValue(from.name, 'fi')}'`)
   }
   if (data.addedResponsibleUsers) messages.push(`Added responsible persons ${getUserNames(data.addedResponsibleUsers)}`)
   if (data.removedResponsibleUsers)

@@ -17,7 +17,7 @@ const EditQuestions = ({ survey }) => {
   const setPublicity = useSetQuestionPublicity(survey.id)
   const savePublicity = useInteractiveMutation(publicity => setPublicity.mutateAsync(publicity))
   // The editor reads its initial values once, so it's remounted to show copied questions
-  const [copyCount, setCopyCount] = useState(0)
+  const [copiedVersion, setCopiedVersion] = useState(0)
 
   const initialValues = useMemo(
     () => ({
@@ -31,6 +31,9 @@ const EditQuestions = ({ survey }) => {
     [survey]
   )
 
+  // The copied survey reaches this page a moment after the copy resolves
+  if (survey.questionsVersion < copiedVersion) return null
+
   const saveQuestions = (payload, values) => {
     if (!validateQuestions(values)) throw new SaveRejected(t('common:choiceQuestionError'))
     return updateQuestions.mutateAsync(payload)
@@ -40,7 +43,7 @@ const EditQuestions = ({ survey }) => {
 
   return (
     <QuestionEditor
-      key={`${survey.id}-${copyCount}`}
+      key={`${survey.id}-${copiedVersion}`}
       initialValues={initialValues}
       questionsVersion={survey.questionsVersion}
       saveQuestions={saveQuestions}
@@ -48,7 +51,9 @@ const EditQuestions = ({ survey }) => {
       groupingQuestionSettings
       movableGroupingQuestion
       groups={[]}
-      actions={<CopyQuestionsButton surveyId={survey.id} onCopied={() => setCopyCount(count => count + 1)} />}
+      actions={
+        <CopyQuestionsButton surveyId={survey.id} onCopied={copied => setCopiedVersion(copied.questionsVersion)} />
+      }
     />
   )
 }
