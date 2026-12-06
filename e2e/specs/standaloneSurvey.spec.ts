@@ -355,13 +355,27 @@ test.describe('Standalone surveys', () => {
 
     await loginAs(teacher)
     await page.goto(`/standalone-surveys/${targetId}/edit`)
-    await contains(page, 'Copy questions from another survey', 'button').click()
-    await page.getByRole('combobox', { name: 'Survey' }).fill('2025')
-    await contains(page, 'Staff survey 2025', '.MuiAutocomplete-popper [role="option"]').click()
+    await contains(page, 'Staff survey 2025', 'button').click()
     await expect(contains(page, 'Anything else?', '[role="dialog"]')).toBeVisible()
     await contains(page, 'Copy 2 questions', 'button').click()
 
     await expect(contains(page, 'I like my job')).toBeVisible()
-    await expect(contains(page, 'Copy questions from another survey', 'button')).toBeHidden()
+    await expect(contains(page, 'This survey has no questions yet')).toBeHidden()
+  })
+
+  test('without earlier surveys the start screen only offers starting from scratch', async ({
+    page,
+    loginAs,
+    request,
+  }) => {
+    const targetId = await api(request).create({ opensAt: addDays(new Date(), 1) })
+
+    await loginAs(teacher)
+    await page.goto(`/standalone-surveys/${targetId}/edit`)
+    await expect(contains(page, 'Start from scratch')).toBeVisible()
+    await expect(contains(page, 'Copy from an earlier survey')).toBeHidden()
+
+    await contains(page, 'Add textual content', 'button').click()
+    await expect(contains(page, 'This survey has no questions yet')).toBeHidden()
   })
 })

@@ -71,6 +71,7 @@ const QuestionEditorForm = ({
   groups,
   editorLevel,
   movableGroupingQuestion = false,
+  renderEmptyState,
 }) => {
   const addButtonRef = useRef()
   const textContentButtonRef = useRef()
@@ -148,10 +149,46 @@ const QuestionEditorForm = ({
     />
   )
 
+  const addButtons = (
+    <>
+      <NorButton
+        data-cy="question-editor-add-question"
+        id={addButtonId}
+        aria-haspopup="true"
+        aria-expanded={menuOpen}
+        aria-controls={menuOpen ? typeMenuId : undefined}
+        icon={<Add />}
+        color="primary"
+        onClick={() => {
+          setMenuOpen(true)
+          handleStopEditing()
+        }}
+        ref={addButtonRef}
+      >
+        {t('questionEditor:addQuestion')}
+      </NorButton>
+      <NorButton
+        icon={<Add />}
+        color="primary"
+        onClick={() => {
+          const textContent = createQuestion({ type: 'TEXT' })
+          questionsHelpers.setValue([...questionsField.value, textContent])
+          startEditingNew(textContent)
+        }}
+        ref={textContentButtonRef}
+      >
+        {t('questionEditor:addTextualContent')}
+      </NorButton>
+    </>
+  )
+
+  const showEmptyState = renderEmptyState && questionsField.value.length === 0
+
   return (
     <Form>
       <Box display="flex" flexDirection="column" gap="1.5rem">
-        {groupingQuestionSettings &&
+        {!showEmptyState &&
+          groupingQuestionSettings &&
           !(movableGroupingQuestion && groupingQuestion) &&
           renderGroupingQuestionSettings({ name: 'groupingQuestion' })}
         <FieldArray
@@ -250,45 +287,22 @@ const QuestionEditorForm = ({
                 language={i18n.language}
               />
 
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexDirection: { xs: 'column', sm: 'row' },
-                  flexWrap: 'wrap',
-                  gap: 2,
-                  '& button': { width: { xs: '100%', sm: 'auto' } },
-                }}
-              >
-                <NorButton
-                  data-cy="question-editor-add-question"
-                  id={addButtonId}
-                  aria-haspopup="true"
-                  aria-expanded={menuOpen}
-                  aria-controls={menuOpen ? typeMenuId : undefined}
-                  icon={<Add />}
-                  color="primary"
-                  onClick={() => {
-                    setMenuOpen(true)
-                    handleStopEditing()
+              {showEmptyState ? (
+                renderEmptyState(addButtons)
+              ) : (
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexDirection: { xs: 'column', sm: 'row' },
+                    flexWrap: 'wrap',
+                    gap: 2,
+                    '& button': { width: { xs: '100%', sm: 'auto' } },
                   }}
-                  ref={addButtonRef}
                 >
-                  {t('questionEditor:addQuestion')}
-                </NorButton>
-                <NorButton
-                  icon={<Add />}
-                  color="primary"
-                  onClick={() => {
-                    const textContent = createQuestion({ type: 'TEXT' })
-                    arrayHelpers.push(textContent)
-                    startEditingNew(textContent)
-                  }}
-                  ref={textContentButtonRef}
-                >
-                  {t('questionEditor:addTextualContent')}
-                </NorButton>
-                {actions && React.cloneElement(actions, { disabled: Boolean(editingQuestionId) })}
-              </Box>
+                  {addButtons}
+                  {actions && React.cloneElement(actions, { disabled: Boolean(editingQuestionId) })}
+                </Box>
+              )}
             </>
           )}
         />
@@ -306,7 +320,6 @@ const QuestionEditor = ({
   teacherQuestionIds,
   userCreated,
   curStartDate,
-  actions,
   ...formProps
 }) => {
   const saving = useQuestionSaving({ initialValues, questionsVersion, saveQuestions })
@@ -323,15 +336,13 @@ const QuestionEditor = ({
           {...formProps}
           saveChanges={handleSubmit}
           actions={
-            copyFromCourseDialog ? (
+            copyFromCourseDialog && (
               <QuestionEditorActions
                 onSubmit={handleSubmit}
                 copyUniversityQuestionsButton={userCreated}
                 deletableQuestionIds={teacherQuestionIds}
                 curStartDate={curStartDate}
               />
-            ) : (
-              actions
             )
           }
         />

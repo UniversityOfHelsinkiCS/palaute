@@ -970,10 +970,17 @@
     "copyQuestions": "Kopioi kysymykset toisesta kyselystä",
     "copyQuestionsInfo": "Kysymykset kopioidaan julkisuusasetuksineen, mutta avoimet kysymykset ovat aluksi yksityisiä.",
     "copyQuestionsSource": "Kysely",
-    "copyQuestionsNoSources": "Sinulla ei ole kyselyitä, joista voisi kopioida kysymyksiä.",
     "copyQuestionsConfirmNoSelection": "Kopioi",
     "copyQuestionsConfirm_one": "Kopioi {{count}} kysymys",
     "copyQuestionsConfirm_other": "Kopioi {{count}} kysymystä",
-    "copyQuestionsDone": "Kysymykset kopioitiin"
+    "copyQuestionsDone": "Kysymykset kopioitiin",
+    "startTitle": "Kyselyssä ei ole vielä kysymyksiä",
+    "startCopy": "Kopioi aiemmasta kyselystä",
+    "startCopyInfo": "Kaikki sen kysymykset kopioidaan. Voit muokata niitä jälkeenpäin.",
+    "startFromScratch": "Aloita tyhjästä",
+    "startFromScratchInfo": "Lisää kysymykset yksi kerrallaan.",
+    "startSearchAll": "Hae kaikista kyselyistäsi ({{count}})",
+    "questionCount_one": "{{count}} kysymys",
+    "questionCount_other": "{{count}} kysymystä"
   }
 }

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { Box } from '@mui/material'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import QuestionEditor from '../../../components/QuestionEditor/QuestionEditor'
@@ -6,7 +7,7 @@ import { SaveRejected } from '../../../components/QuestionEditor/useQuestionSavi
 import { validateQuestions } from '../../../components/QuestionEditor/utils'
 import useInteractiveMutation from '../../../hooks/useInteractiveMutation'
 import { useSetQuestionPublicity, useUpdateQuestions } from '../api'
-import CopyQuestionsButton from './CopyQuestionsButton'
+import StartScreen from './StartScreen'
 
 const withPublicity = (survey, publicQuestionIds) =>
   survey.questions.map(q => ({ ...q, public: publicQuestionIds.includes(q.id) }))
@@ -30,6 +31,13 @@ const EditQuestions = ({ survey }) => {
     }),
     [survey]
   )
+  // Focus would be lost with the closed copy dialog
+  const focusAfterCopy = useCallback(
+    node => {
+      if (copiedVersion) node?.focus()
+    },
+    [copiedVersion]
+  )
 
   // The copied survey reaches this page a moment after the copy resolves
   if (survey.questionsVersion < copiedVersion) return null
@@ -42,19 +50,24 @@ const EditQuestions = ({ survey }) => {
   const handlePublicityToggle = (question, isPublic) => savePublicity({ questionId: question.id, isPublic })
 
   return (
-    <QuestionEditor
-      key={`${survey.id}-${copiedVersion}`}
-      initialValues={initialValues}
-      questionsVersion={survey.questionsVersion}
-      saveQuestions={saveQuestions}
-      handlePublicityToggle={handlePublicityToggle}
-      groupingQuestionSettings
-      movableGroupingQuestion
-      groups={[]}
-      actions={
-        <CopyQuestionsButton surveyId={survey.id} onCopied={copied => setCopiedVersion(copied.questionsVersion)} />
-      }
-    />
+    <Box key={`${survey.id}-${copiedVersion}`} ref={focusAfterCopy} tabIndex={-1}>
+      <QuestionEditor
+        initialValues={initialValues}
+        questionsVersion={survey.questionsVersion}
+        saveQuestions={saveQuestions}
+        handlePublicityToggle={handlePublicityToggle}
+        groupingQuestionSettings
+        movableGroupingQuestion
+        groups={[]}
+        renderEmptyState={addButtons => (
+          <StartScreen
+            surveyId={survey.id}
+            addButtons={addButtons}
+            onCopied={copied => setCopiedVersion(copied.questionsVersion)}
+          />
+        )}
+      />
+    </Box>
   )
 }
 
