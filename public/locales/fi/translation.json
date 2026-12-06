@@ -975,11 +975,8 @@
     "copyQuestionsConfirm_other": "Kopioi {{count}} kysymystä",
     "copyQuestionsDone": "Kysymykset kopioitiin",
     "startTitle": "Kyselyssä ei ole vielä kysymyksiä",
-    "startCopy": "Kopioi aiemmasta kyselystä",
-    "startCopyInfo": "Kaikki sen kysymykset kopioidaan. Voit muokata niitä jälkeenpäin.",
-    "startFromScratch": "Aloita tyhjästä",
-    "startFromScratchInfo": "Lisää kysymykset yksi kerrallaan.",
-    "startSearchAll": "Hae kaikista kyselyistäsi ({{count}})",
+    "startCopy": "Tai kopioi kysymykset aiemmasta kyselystä",
+    "startShowAll": "Näytä kaikki kyselysi ({{count}})",
     "questionCount_one": "{{count}} kysymys",
     "questionCount_other": "{{count}} kysymystä"
   }

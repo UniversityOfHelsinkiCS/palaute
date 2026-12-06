@@ -363,17 +363,13 @@ test.describe('Standalone surveys', () => {
     await expect(contains(page, 'This survey has no questions yet')).toBeHidden()
   })
 
-  test('without earlier surveys the start screen only offers starting from scratch', async ({
-    page,
-    loginAs,
-    request,
-  }) => {
+  test('without earlier surveys the start screen only offers adding questions', async ({ page, loginAs, request }) => {
     const targetId = await api(request).create({ opensAt: addDays(new Date(), 1) })
 
     await loginAs(teacher)
     await page.goto(`/standalone-surveys/${targetId}/edit`)
-    await expect(contains(page, 'Start from scratch')).toBeVisible()
-    await expect(contains(page, 'Copy from an earlier survey')).toBeHidden()
+    await expect(contains(page, 'This survey has no questions yet')).toBeVisible()
+    await expect(contains(page, 'Or copy the questions from an earlier survey')).toBeHidden()
 
     await contains(page, 'Add textual content', 'button').click()
     await expect(contains(page, 'This survey has no questions yet')).toBeHidden()

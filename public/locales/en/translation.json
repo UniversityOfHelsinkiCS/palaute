@@ -979,11 +979,8 @@
     "copyQuestionsConfirm_other": "Copy {{count}} questions",
     "copyQuestionsDone": "The questions were copied",
     "startTitle": "This survey has no questions yet",
-    "startCopy": "Copy from an earlier survey",
-    "startCopyInfo": "Copies all its questions. You can edit them afterwards.",
-    "startFromScratch": "Start from scratch",
-    "startFromScratchInfo": "Add questions one at a time.",
-    "startSearchAll": "Search all your surveys ({{count}})",
+    "startCopy": "Or copy the questions from an earlier survey",
+    "startShowAll": "Show all your surveys ({{count}})",
     "questionCount_one": "{{count}} question",
     "questionCount_other": "{{count}} questions"
   }
