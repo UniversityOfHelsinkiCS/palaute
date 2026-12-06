@@ -9,13 +9,17 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
   List,
   ListItem,
   ListItemText,
   Paper,
   Skeleton,
+  Stack,
   TextField,
+  type Theme,
   Typography,
+  useMediaQuery,
 } from '@mui/material'
 import { isAxiosError } from 'axios'
 import { useSnackbar } from 'notistack'
@@ -147,13 +151,13 @@ const CopyQuestionsDialog = ({ surveyId, sources, initialSource, onClose, onCopi
   )
 }
 
-const StartCard = ({ title, children }: { title: string; children: ReactNode }) => (
-  <Paper variant="outlined" sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
+const StartChoice = ({ title, children }: { title: string; children: ReactNode }) => (
+  <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
     <Typography variant="h6" component="h3">
       {title}
     </Typography>
     {children}
-  </Paper>
+  </Box>
 )
 
 type StartScreenProps = {
@@ -171,25 +175,20 @@ const StartScreen = ({ surveyId, addButtons, onCopied }: StartScreenProps) => {
   const [dialogSource, setDialogSource] = useState<CopySource | null>()
   const showCopy = isLoading || sources.length > 0
   const listed = sources.slice(0, LISTED_SOURCES)
+  const sideBySide = useMediaQuery<Theme>(theme => theme.breakpoints.up('md'))
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+    <Paper variant="outlined" sx={{ p: { xs: 2, sm: 4 }, display: 'flex', flexDirection: 'column', gap: 3 }}>
       <Typography variant="h5" component="h2">
         {t('standaloneSurvey:startTitle')}
       </Typography>
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: 'minmax(0, 1fr)',
-            md: showCopy ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 28rem)',
-          },
-          gap: 3,
-          alignItems: 'start',
-        }}
+      <Stack
+        direction={sideBySide ? 'row' : 'column'}
+        spacing={4}
+        divider={<Divider orientation={sideBySide ? 'vertical' : 'horizontal'} flexItem />}
       >
         {showCopy && (
-          <StartCard title={t('standaloneSurvey:startCopy')}>
+          <StartChoice title={t('standaloneSurvey:startCopy')}>
             <List disablePadding>
               {isLoading
                 ? Array.from({ length: LISTED_SOURCES }, (_, index) => (
@@ -223,12 +222,12 @@ const StartScreen = ({ surveyId, addButtons, onCopied }: StartScreenProps) => {
                 {t('standaloneSurvey:startShowAll', { count: sources.length })}
               </NorButton>
             )}
-          </StartCard>
+          </StartChoice>
         )}
-        <StartCard title={t('standaloneSurvey:startFromScratch')}>
+        <StartChoice title={t('standaloneSurvey:startFromScratch')}>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>{addButtons}</Box>
-        </StartCard>
-      </Box>
+        </StartChoice>
+      </Stack>
       {dialogSource !== undefined && (
         <CopyQuestionsDialog
           surveyId={surveyId}
@@ -238,7 +237,7 @@ const StartScreen = ({ surveyId, addButtons, onCopied }: StartScreenProps) => {
           onCopied={onCopied}
         />
       )}
-    </Box>
+    </Paper>
   )
 }
 
