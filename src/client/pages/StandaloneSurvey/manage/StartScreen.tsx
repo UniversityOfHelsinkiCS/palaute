@@ -13,6 +13,7 @@ import {
   ListItem,
   ListItemButton,
   ListItemText,
+  Paper,
   Skeleton,
   TextField,
   Typography,
@@ -164,7 +165,7 @@ const StartScreen = ({ surveyId, addButtons, onCopied }: StartScreenProps) => {
   const listed = sources.slice(0, LISTED_SOURCES)
 
   return (
-    <Box display="flex" flexDirection="column" gap={3}>
+    <Paper variant="outlined" sx={{ p: { xs: 2, sm: 4 }, display: 'flex', flexDirection: 'column', gap: 3 }}>
       <Typography variant="h5" component="h2">
         {t('standaloneSurvey:startTitle')}
       </Typography>
@@ -210,7 +211,7 @@ const StartScreen = ({ surveyId, addButtons, onCopied }: StartScreenProps) => {
           onCopied={onCopied}
         />
       )}
-    </Box>
+    </Paper>
   )
 }
 
