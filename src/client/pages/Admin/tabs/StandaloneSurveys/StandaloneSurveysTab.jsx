@@ -1,5 +1,15 @@
 import { Add, DeleteOutlined, FileCopyOutlined } from '@mui/icons-material'
-import { Box, IconButton, Link as MuiLink, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material'
+import {
+  Box,
+  IconButton,
+  Link as MuiLink,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  Tooltip,
+} from '@mui/material'
 import { addDays } from 'date-fns'
 import _ from 'lodash'
 import { useState } from 'react'
@@ -122,18 +132,22 @@ const StandaloneSurveysTab = () => {
                 <TableCell>{formatDate(new Date(survey.closesAt))}</TableCell>
                 <TableCell>{survey.responseCount}</TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                  <IconButton aria-label={`Duplicate ${name}`} onClick={() => setDuplicatingId(survey.id)}>
-                    <FileCopyOutlined />
-                  </IconButton>
-                  {survey.responseCount === 0 && (
-                    <IconButton
-                      aria-label={`Delete ${name}`}
-                      onClick={() => {
-                        if (window.confirm(`Delete "${name}"?`)) void remove(survey.id)
-                      }}
-                    >
-                      <DeleteOutlined />
+                  <Tooltip title="Duplicate">
+                    <IconButton aria-label={`Duplicate ${name}`} onClick={() => setDuplicatingId(survey.id)}>
+                      <FileCopyOutlined />
                     </IconButton>
+                  </Tooltip>
+                  {survey.responseCount === 0 && (
+                    <Tooltip title="Delete">
+                      <IconButton
+                        aria-label={`Delete ${name}`}
+                        onClick={() => {
+                          if (window.confirm(`Delete "${name}"?`)) void remove(survey.id)
+                        }}
+                      >
+                        <DeleteOutlined />
+                      </IconButton>
+                    </Tooltip>
                   )}
                 </TableCell>
               </TableRow>
