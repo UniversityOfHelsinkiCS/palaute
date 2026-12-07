@@ -960,8 +960,6 @@
     "questionsLockedTooltip": "Fliken Frågor är inaktiverad: Enkäten kan inte längre redigeras efter att den har öppnats.",
     "copyQuestions": "Kopiera frågor från en annan enkät",
     "copyQuestionsInfo": "Frågorna kopieras med sin synlighet, men öppna frågor är till en början privata.",
-    "copyQuestionsSource": "Enkät",
-    "copyQuestionsConfirmNoSelection": "Kopiera",
     "copyQuestionsConfirm_one": "Kopiera {{count}} fråga",
     "copyQuestionsConfirm_other": "Kopiera {{count}} frågor",
     "copyQuestionsDone": "Frågorna kopierades",

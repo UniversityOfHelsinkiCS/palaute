@@ -973,8 +973,6 @@
     "questionsLockedTooltip": "Questions tab disabled: The survey can no longer be edited after it has opened.",
     "copyQuestions": "Copy questions from another survey",
     "copyQuestionsInfo": "The questions are copied with their publicity, except that open questions start private.",
-    "copyQuestionsSource": "Survey",
-    "copyQuestionsConfirmNoSelection": "Copy",
     "copyQuestionsConfirm_one": "Copy {{count}} question",
     "copyQuestionsConfirm_other": "Copy {{count}} questions",
     "copyQuestionsDone": "The questions were copied",

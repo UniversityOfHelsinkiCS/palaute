@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { FileCopyOutlined } from '@mui/icons-material'
 import {
   Alert,
-  Autocomplete,
   Box,
   Dialog,
   DialogActions,
@@ -16,14 +15,13 @@ import {
   Paper,
   Skeleton,
   Stack,
-  TextField,
   type Theme,
   Typography,
   useMediaQuery,
 } from '@mui/material'
 import { isAxiosError } from 'axios'
 import { useSnackbar } from 'notistack'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LoadingProgress } from '../../../components/common/LoadingProgress'
@@ -84,23 +82,20 @@ const QuestionPreview = ({ sourceId }: { sourceId: number }) => {
 
 type CopyQuestionsDialogProps = {
   surveyId: number
-  sources: CopySource[]
-  initialSource: CopySource | null
+  source: CopySource
   onClose: () => void
   onCopied: (survey: ManagedSurvey) => void
 }
 
-const CopyQuestionsDialog = ({ surveyId, sources, initialSource, onClose, onCopied }: CopyQuestionsDialogProps) => {
+const CopyQuestionsDialog = ({ surveyId, source, onClose, onCopied }: CopyQuestionsDialogProps) => {
   const { t } = useTranslation()
   const { enqueueSnackbar } = useSnackbar()
   const { getName, getDates } = useSourceText()
   const copyQuestions = useCopyQuestions(surveyId)
-  const [selected, setSelected] = useState(initialSource)
 
   const handleCopy = async () => {
-    if (!selected) return
     try {
-      const survey = await copyQuestions.mutateAsync({ sourceSurveyId: selected.id })
+      const survey = await copyQuestions.mutateAsync({ sourceSurveyId: source.id })
       enqueueSnackbar(t('standaloneSurvey:copyQuestionsDone'), { variant: 'success' })
       onCopied(survey)
     } catch (error) {
@@ -113,38 +108,25 @@ const CopyQuestionsDialog = ({ surveyId, sources, initialSource, onClose, onCopi
     <Dialog open onClose={onClose} fullWidth>
       <DialogTitle>{t('standaloneSurvey:copyQuestions')}</DialogTitle>
       <DialogContent>
-        <Box display="flex" flexDirection="column" gap={2} pt={1}>
+        <Box display="flex" flexDirection="column" gap={2}>
           <Alert severity="info">{t('standaloneSurvey:copyQuestionsInfo')}</Alert>
-          <Autocomplete
-            value={selected}
-            onChange={(_event, value) => setSelected(value)}
-            options={sources}
-            getOptionLabel={getName}
-            getOptionKey={option => option.id}
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            renderOption={({ key, ...props }, option) => (
-              <li key={key} {...props}>
-                <ListItemText primary={getName(option)} secondary={getDates(option)} />
-              </li>
-            )}
-            renderInput={params => <TextField {...params} label={t('standaloneSurvey:copyQuestionsSource')} />}
-          />
-          {selected && <QuestionPreview sourceId={selected.id} />}
+          <Box>
+            <Typography variant="subtitle1" component="h3">
+              {getName(source)}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {getDates(source)}
+            </Typography>
+          </Box>
+          <QuestionPreview sourceId={source.id} />
         </Box>
       </DialogContent>
       <DialogActions>
         <NorButton color="secondary" onClick={onClose}>
           {t('common:cancel')}
         </NorButton>
-        <NorButton
-          color="primary"
-          icon={<FileCopyOutlined />}
-          onClick={handleCopy}
-          disabled={!selected || copyQuestions.isPending}
-        >
-          {selected
-            ? t('standaloneSurvey:copyQuestionsConfirm', { count: selected.questionCount })
-            : t('standaloneSurvey:copyQuestionsConfirmNoSelection')}
+        <NorButton color="primary" icon={<FileCopyOutlined />} onClick={handleCopy} disabled={copyQuestions.isPending}>
+          {t('standaloneSurvey:copyQuestionsConfirm', { count: source.questionCount })}
         </NorButton>
       </DialogActions>
     </Dialog>
@@ -171,10 +153,16 @@ const StartScreen = ({ surveyId, addButtons, onCopied }: StartScreenProps) => {
   const { t } = useTranslation()
   const { getName, getDates } = useSourceText()
   const { data: sources = [], isLoading } = useCopySources()
-  // undefined: closed, null: open without a chosen survey
-  const [dialogSource, setDialogSource] = useState<CopySource | null>()
+  const [dialogSource, setDialogSource] = useState<CopySource | null>(null)
+  const [showAll, setShowAll] = useState(false)
+  const firstRevealedRef = useRef<HTMLButtonElement>(null)
   const showCopy = isLoading || sources.length > 0
-  const listed = sources.slice(0, LISTED_SOURCES)
+  const listed = showAll ? sources : sources.slice(0, LISTED_SOURCES)
+  // The show all button disappears, so focus moves to the first revealed survey
+  useEffect(() => {
+    if (showAll) firstRevealedRef.current?.focus()
+  }, [showAll])
+
   const sideBySide = useMediaQuery<Theme>(theme => theme.breakpoints.up('md'))
 
   return (
@@ -213,6 +201,7 @@ const StartScreen = ({ surveyId, addButtons, onCopied }: StartScreenProps) => {
                         color="secondary"
                         icon={<FileCopyOutlined />}
                         aria-describedby={`copy-source-${source.id}`}
+                        ref={index === LISTED_SOURCES ? firstRevealedRef : undefined}
                         onClick={() => setDialogSource(source)}
                       >
                         {t('standaloneSurvey:startCopySource')}
@@ -220,20 +209,19 @@ const StartScreen = ({ surveyId, addButtons, onCopied }: StartScreenProps) => {
                     </ListItem>
                   ))}
             </List>
-            {sources.length > LISTED_SOURCES && (
-              <NorButton color="empty" onClick={() => setDialogSource(null)} sx={{ alignSelf: 'flex-start' }}>
+            {!showAll && sources.length > LISTED_SOURCES && (
+              <NorButton color="empty" onClick={() => setShowAll(true)} sx={{ alignSelf: 'flex-start' }}>
                 {t('standaloneSurvey:startShowAll', { count: sources.length })}
               </NorButton>
             )}
           </StartChoice>
         )}
       </Stack>
-      {dialogSource !== undefined && (
+      {dialogSource && (
         <CopyQuestionsDialog
           surveyId={surveyId}
-          sources={sources}
-          initialSource={dialogSource}
-          onClose={() => setDialogSource(undefined)}
+          source={dialogSource}
+          onClose={() => setDialogSource(null)}
           onCopied={onCopied}
         />
       )}

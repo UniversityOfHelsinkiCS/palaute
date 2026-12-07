@@ -969,8 +969,6 @@
     "questionsLockedTooltip": "Kysymykset-välilehti ei käytössä: Kyselyä ei voi enää muokata sen avauduttua.",
     "copyQuestions": "Kopioi kysymykset toisesta kyselystä",
     "copyQuestionsInfo": "Kysymykset kopioidaan julkisuusasetuksineen, mutta avoimet kysymykset ovat aluksi yksityisiä.",
-    "copyQuestionsSource": "Kysely",
-    "copyQuestionsConfirmNoSelection": "Kopioi",
     "copyQuestionsConfirm_one": "Kopioi {{count}} kysymys",
     "copyQuestionsConfirm_other": "Kopioi {{count}} kysymystä",
     "copyQuestionsDone": "Kysymykset kopioitiin",
