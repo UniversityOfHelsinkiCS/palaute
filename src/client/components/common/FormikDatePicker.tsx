@@ -30,17 +30,19 @@ const calendarFocusIndicatorStyle: SystemStyleObject<Theme> = {
 
 const FormikDatePicker = ({ name, ...props }: FormikDatePickerProps) => {
   const [field, meta] = useField(name)
-  const { setFieldValue } = useFormikContext()
+  const { setFieldValue, setFieldTouched } = useFormikContext()
   const { t } = useTranslation()
 
-  const showError = Boolean(meta.error)
+  // An empty date shows "required" only once it's been edited or the form submitted
+  const showError = Boolean(meta.error) && (meta.touched || Boolean(field.value))
 
   return (
     <DatePicker
       format="dd/MM/yyyy"
       value={field.value ? new Date(field.value) : null}
       onChange={value => {
-        setFieldValue(name, value, true)
+        void setFieldTouched(name, true, false)
+        void setFieldValue(name, value, true)
       }}
       slots={{
         textField: TextField,
@@ -50,7 +52,7 @@ const FormikDatePicker = ({ name, ...props }: FormikDatePickerProps) => {
           id: field.name,
           fullWidth: true,
           margin: 'normal',
-          helperText: t(meta.error),
+          helperText: showError ? t(meta.error) : undefined,
           error: showError,
           slotProps: {
             formHelperText: {
