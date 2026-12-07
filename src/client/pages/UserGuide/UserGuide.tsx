@@ -59,6 +59,7 @@ const GuideLayout = ({ pages, home, page, query, canEdit }: GuideLayoutProps) =>
         gap: { xs: 2, md: 6 },
         // The text's column is only as wide as its lines, so that the page's contents stay next to it
         gridTemplateColumns: { xs: '1fr', md: '16rem minmax(0, 1fr)', lg: `16rem minmax(0, ${TEXT_MEASURE}) 14rem` },
+        justifyContent: { lg: 'center' },
         alignItems: 'start',
       }}
     >
