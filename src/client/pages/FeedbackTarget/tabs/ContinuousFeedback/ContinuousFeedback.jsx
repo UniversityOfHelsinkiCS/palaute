@@ -13,7 +13,6 @@ import Markdown from '../../../../components/common/Markdown'
 import { NorButton } from '../../../../components/common/NorButton'
 import Section from '../../../../components/common/Section'
 import { OpenFeedbackContainer } from '../../../../components/OpenFeedback/OpenFeedback'
-import useAuthorizedUser from '../../../../hooks/useAuthorizedUser'
 import useFeedbackTargetContinuousFeedbacks from '../../../../hooks/useFeedbackTargetContinuousFeedbacks'
 import { focusIndicatorStyle } from '../../../../util/accessibility'
 import { FEEDBACK_HIDDEN_STUDENT_COUNT } from '../../../../util/common'
@@ -216,9 +215,7 @@ const ContinuousFeedbackList = ({ canRespond, canGiveFeedback, focusFeedbackId, 
   const { id } = useParams()
   const { continuousFeedbacks, isLoading, refetch } = useFeedbackTargetContinuousFeedbacks(id)
   const { canDelete, deleteAnswer } = useDeleteContinuousFeedback()
-  const { authorizedUser } = useAuthorizedUser()
-
-  const canEdit = feedback => canGiveFeedback && feedback.userId === authorizedUser?.id && !feedback.response
+  const canEdit = feedback => canGiveFeedback && feedback.isOwn && !feedback.response
 
   if (isLoading) {
     return <LoadingProgress />

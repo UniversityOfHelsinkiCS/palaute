@@ -175,19 +175,21 @@ User.hasMany(FeedbackTargetLog, { as: 'feedbackTargetLogs' })
 
 FeedbackTarget.hasMany(FeedbackTargetLog, { as: 'feedbackTargetLogs' })
 
+// The foreign keys name the model's own camelCase attributes. A snake_case or missing foreignKey
+// makes Sequelize add extra attributes (user_id, UserId) for the same column.
 ContinuousFeedback.belongsTo(FeedbackTarget, {
   as: 'feedbackTarget',
-  foreignKey: 'feedback_target_id',
+  foreignKey: 'feedbackTargetId',
 })
 
 ContinuousFeedback.belongsTo(User, {
   as: 'user',
-  foreignKey: 'user_id',
+  foreignKey: 'userId',
 })
 
-User.hasMany(ContinuousFeedback, { as: 'continuousFeedbacks' })
+User.hasMany(ContinuousFeedback, { as: 'continuousFeedbacks', foreignKey: 'userId' })
 
-FeedbackTarget.hasMany(ContinuousFeedback, { as: 'continuousFeedbacks' })
+FeedbackTarget.hasMany(ContinuousFeedback, { as: 'continuousFeedbacks', foreignKey: 'feedbackTargetId' })
 
 Organisation.belongsToMany(User, {
   through: OrganisationFeedbackCorrespondent,

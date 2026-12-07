@@ -187,7 +187,7 @@ export type GetNoadCoursesResponse = Array<{
 export type GetContinuousFeedbacksResponse = Array<{
   id: number
   data: Record<string, unknown>
-  userId: string
+  isOwn: boolean
   feedbackTargetId: number
   sendInDigestEmail: boolean
   response?: string | null

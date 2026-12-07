@@ -8,6 +8,14 @@ import { Access } from '../../services/feedbackTargets/Access'
 import { AuthenticatedRequest } from '../../types'
 import { ApplicationError } from '../../util/ApplicationError'
 
+// Continuous feedback is anonymous to teachers, so the author's id never leaves the server.
+// Students only ever get their own feedback, which isOwn marks for the client.
+const toAnonymousFeedback = (continuousFeedback: ContinuousFeedback, isOwn: boolean) => {
+  const { userId: _userId, ...feedback } = continuousFeedback.toJSON()
+
+  return { ...feedback, isOwn }
+}
+
 const getStudentContinuousFeedbacks = async (user: any, feedbackTargetId: number) => {
   const userFeedbackTarget = await UserFeedbackTarget.scope('students').findOne({
     where: {
@@ -41,7 +49,7 @@ const getFeedbacks = async (req: AuthenticatedRequest, res: Response) => {
   if (!access?.canSeeContinuousFeedbacks()) {
     const continuousFeedbacks = await getStudentContinuousFeedbacks(user, feedbackTargetId)
 
-    res.send(continuousFeedbacks)
+    res.send(continuousFeedbacks.map(feedback => toAnonymousFeedback(feedback, true)))
     return
   }
 
@@ -51,7 +59,7 @@ const getFeedbacks = async (req: AuthenticatedRequest, res: Response) => {
     },
   })
 
-  res.send(continuousFeedbacks)
+  res.send(continuousFeedbacks.map(feedback => toAnonymousFeedback(feedback, feedback.userId === user.id)))
 }
 
 const submitFeedback = async (req: AuthenticatedRequest, res: Response) => {
@@ -83,7 +91,7 @@ const submitFeedback = async (req: AuthenticatedRequest, res: Response) => {
     sendInDigestEmail,
   })
 
-  res.send(newFeedback)
+  res.send(toAnonymousFeedback(newFeedback, true))
 }
 
 const editFeedback = async (req: AuthenticatedRequest, res: Response) => {
@@ -125,7 +133,7 @@ const editFeedback = async (req: AuthenticatedRequest, res: Response) => {
   continuousFeedback.data = feedback
   await continuousFeedback.save()
 
-  res.send(continuousFeedback)
+  res.send(toAnonymousFeedback(continuousFeedback, true))
 }
 
 const respondToFeedback = async (req: AuthenticatedRequest, res: Response) => {
@@ -156,7 +164,7 @@ const respondToFeedback = async (req: AuthenticatedRequest, res: Response) => {
     sendEmailContinuousFeedbackResponseToStudent(id)
   }
 
-  res.send(continuousFeedback)
+  res.send(toAnonymousFeedback(continuousFeedback, continuousFeedback.userId === user.id))
 }
 
 const deleteFeedback = async (req: AuthenticatedRequest, res: Response) => {
@@ -176,7 +184,7 @@ const deleteFeedback = async (req: AuthenticatedRequest, res: Response) => {
 
   await continuousFeedback.destroy()
 
-  res.send(continuousFeedback)
+  res.send(toAnonymousFeedback(continuousFeedback, continuousFeedback.userId === user.id))
 }
 
 const router = Router()

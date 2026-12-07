@@ -14,14 +14,6 @@ On courses with fewer than five students, only the Results tab limits the answer
 
 Fix: store the consent with the answer, and check the role on the server.
 
-### Continuous feedback can be linked to students
-
-`src/server/routes/continuousFeedback/continuousFeedbackController.ts:48-54`
-
-Teachers and programme admins get the whole `ContinuousFeedback` rows, including `userId`. The UI shows no names, but the ids link one student's feedback together, and the student list (shown always at HY) returns user ids too.
-
-Fix: leave `userId` out of the response.
-
 ### A teacher can reply to any course's continuous feedback
 
 `src/server/routes/continuousFeedback/continuousFeedbackController.ts:88-115`
