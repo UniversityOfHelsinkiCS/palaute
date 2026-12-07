@@ -1,4 +1,7 @@
-export const MAX_WIDTH = 980
+import { PAGE_WIDTHS } from '../../../../../components/common/PageLayout'
+
+// Within the 32px padding on each side of the tab panels
+export const MAX_WIDTH = PAGE_WIDTHS.narrow - 64
 
 const QUESTION_SHARE = 0.32
 const QUESTION_MAX = '22rem'

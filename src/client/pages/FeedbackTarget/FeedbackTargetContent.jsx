@@ -49,14 +49,10 @@ import InterimFeedback from './tabs/InterimFeedback'
 import Links from './tabs/Links'
 import Logs from './tabs/Logs'
 import Results from './tabs/Results'
-import { MAX_WIDTH } from './tabs/Results/OrderedQuestionResults/layout'
 import Settings from './tabs/Settings'
 import Share from './tabs/Share'
 import StudentsWithFeedback from './tabs/StudentsWithFeedback'
 const generateTabpanelId = tabId => tabId.replace('-tab-', '-tabpanel-')
-
-// As wide as the results, plus the 32px of padding on each side of the tab panels
-export const CONTENT_MAX_WIDTH = MAX_WIDTH + 64
 
 const TabCard = ({ tabId, children }) => (
   <Card role="tabpanel" id={generateTabpanelId(tabId)} aria-labelledby={tabId} sx={{ overflow: 'visible' }}>
@@ -264,7 +260,7 @@ const FeedbackTargetContent = () => {
   }
 
   return (
-    <Box sx={{ maxWidth: CONTENT_MAX_WIDTH, mx: 'auto' }}>
+    <>
       <Title>{`${visibleCourseCode} ${courseName}`}</Title>
       <FeedbackTargetInformation />
 
@@ -484,7 +480,7 @@ const FeedbackTargetContent = () => {
 
         <Route path="*" element={<Navigate to={defaultPath} />} />
       </Routes>
-    </Box>
+    </>
   )
 }
 

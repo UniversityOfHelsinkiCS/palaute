@@ -5,11 +5,7 @@ import { LoadingProgress } from '../../components/common/LoadingProgress'
 import { boxPrintStyle } from '../../util/printStyle'
 import ChartTableToggle, { useShowTable } from '../FeedbackTarget/tabs/Results/ChartTableToggle'
 import OrderedQuestionResults from '../FeedbackTarget/tabs/Results/OrderedQuestionResults'
-import { MAX_WIDTH } from '../FeedbackTarget/tabs/Results/OrderedQuestionResults/layout'
 import ResultsButtons from '../FeedbackTarget/tabs/Results/ResultsButtons'
-
-// 48px is the padding of CardContent on both sides
-export const PAGE_MAX_WIDTH = MAX_WIDTH + 48
 
 const SurveyResults = ({
   questions,
@@ -32,8 +28,8 @@ const SurveyResults = ({
   const responseCount = results?.responseCount ?? 0
 
   return (
-    <Card id="feedback-target-tab-content" sx={{ ...boxPrintStyle, maxWidth: PAGE_MAX_WIDTH }}>
-      <CardContent sx={{ px: { md: 3 }, pt: { md: 3 } }}>
+    <Card id="feedback-target-tab-content" sx={boxPrintStyle}>
+      <CardContent sx={{ px: { md: 4 }, pt: { md: 3 } }}>
         {groupSelector && <Box sx={{ mb: 2, '@media print': { display: 'none' } }}>{groupSelector}</Box>}
         {selectedGroupName && (
           <Typography sx={{ display: 'none', mb: 2, '@media print': { display: 'block' } }}>

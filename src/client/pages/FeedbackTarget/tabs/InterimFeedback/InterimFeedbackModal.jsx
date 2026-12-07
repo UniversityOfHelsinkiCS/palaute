@@ -5,11 +5,12 @@ import useMediaQuery from '@mui/material/useMediaQuery'
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 
+import { PAGE_WIDTHS } from '../../../../components/common/PageLayout'
 import useAuthorizedUser from '../../../../hooks/useAuthorizedUser'
 import useFeedbackTarget from '../../../../hooks/useFeedbackTarget'
 import useOrganisations from '../../../../hooks/useOrganisations'
 // eslint-disable-next-line import/no-cycle
-import FeedbackTargetContent, { CONTENT_MAX_WIDTH } from '../../FeedbackTargetContent'
+import FeedbackTargetContent from '../../FeedbackTargetContent'
 import { FeedbackTargetContextProvider } from '../../FeedbackTargetContext'
 
 const InterimFeedbackModal = () => {
@@ -41,7 +42,7 @@ const InterimFeedbackModal = () => {
       fullScreen={fullScreen}
       fullWidth
       maxWidth={false}
-      slotProps={{ paper: { sx: { maxWidth: CONTENT_MAX_WIDTH + 64 } } }}
+      slotProps={{ paper: { sx: { maxWidth: PAGE_WIDTHS.narrow + 64 } } }}
       scroll="paper"
       open={showInterimFeedback}
       onClose={handleClose}
