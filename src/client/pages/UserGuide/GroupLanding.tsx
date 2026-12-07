@@ -2,6 +2,7 @@ import { Box } from '@mui/material'
 
 import type { GuidePage } from './content'
 
+import { TEXT_MEASURE } from '../../components/common/PageLayout'
 import GuideCard, { GuideCardList } from './GuideCard'
 import GuideMarkdown from './GuideMarkdown'
 
@@ -9,7 +10,7 @@ import GuideMarkdown from './GuideMarkdown'
 const GroupLanding = ({ landing, pages, editUrl }: { landing: GuidePage; pages: GuidePage[]; editUrl?: string }) => {
   return (
     <>
-      <Box sx={{ '& p': { maxWidth: '75ch' } }}>
+      <Box sx={{ '& p': { maxWidth: TEXT_MEASURE } }}>
         <GuideMarkdown page={landing} editUrl={editUrl} />
       </Box>
       <GuideCardList columns={2}>

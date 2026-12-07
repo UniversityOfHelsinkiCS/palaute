@@ -6,6 +6,7 @@ import { Navigate, useParams, useSearchParams } from 'react-router-dom'
 import type { GuidePage } from './content'
 
 import { LoadingProgress } from '../../components/common/LoadingProgress'
+import { TEXT_MEASURE } from '../../components/common/PageLayout'
 import Title from '../../components/common/Title'
 import useAuthorizedUser from '../../hooks/useAuthorizedUser'
 import { BELOW_HEADER } from '../../hooks/useHeaderHeight'
@@ -57,8 +58,7 @@ const GuideLayout = ({ pages, home, page, query, canEdit }: GuideLayoutProps) =>
         display: 'grid',
         gap: { xs: 2, md: 6 },
         // The text's column is only as wide as its lines, so that the page's contents stay next to it
-        gridTemplateColumns: { xs: '1fr', md: '16rem minmax(0, 1fr)', lg: '16rem minmax(0, 75ch) 14rem' },
-        justifyContent: { lg: 'center' },
+        gridTemplateColumns: { xs: '1fr', md: '16rem minmax(0, 1fr)', lg: `16rem minmax(0, ${TEXT_MEASURE}) 14rem` },
         alignItems: 'start',
       }}
     >
@@ -68,7 +68,7 @@ const GuideLayout = ({ pages, home, page, query, canEdit }: GuideLayoutProps) =>
       <GuideMenu pages={pages} current={page} query={query} />
       {page && !page.isLanding && (
         <>
-          <Box sx={{ maxWidth: '75ch', minWidth: 0 }}>
+          <Box sx={{ maxWidth: TEXT_MEASURE, minWidth: 0 }}>
             <Box component="article" ref={articleRef}>
               <GuideMarkdown page={page} editUrl={canEdit ? page.editUrl : undefined} />
             </Box>
@@ -89,7 +89,7 @@ const GuideLayout = ({ pages, home, page, query, canEdit }: GuideLayoutProps) =>
         </Box>
       )}
       {!page && query && (
-        <Box ref={articleRef} sx={{ maxWidth: '75ch', minWidth: 0 }}>
+        <Box ref={articleRef} sx={{ maxWidth: TEXT_MEASURE, minWidth: 0 }}>
           <SearchResults pages={pages} query={query} />
         </Box>
       )}
