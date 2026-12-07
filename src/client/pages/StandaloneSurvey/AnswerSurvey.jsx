@@ -23,7 +23,7 @@ import {
   makeValidate,
 } from '../FeedbackTarget/tabs/FeedbackView/utils'
 import { toFeedbackData, useAnswerResults, useAnswerSurvey, useDeleteResponse, useSaveResponse } from './api'
-import { getAnswerPath, toSlug } from './paths'
+import { getAnswerPath, getManagePath, toSlug } from './paths'
 import SurveyHeader from './SurveyHeader'
 import SurveyResults, { PAGE_MAX_WIDTH } from './SurveyResults'
 
@@ -150,7 +150,7 @@ const AnswerSurvey = () => {
         <SurveyHeader survey={survey}>
           {survey.id && (
             <Box>
-              <NorButton color="secondary" component={Link} to={`/standalone-surveys/${survey.id}`}>
+              <NorButton color="secondary" component={Link} to={getManagePath(survey)}>
                 {t('standaloneSurvey:manage')}
               </NorButton>
             </Box>

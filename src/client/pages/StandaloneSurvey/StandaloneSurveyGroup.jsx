@@ -8,6 +8,7 @@ import CourseUnitGroup from '../MyTeaching/CourseUnitGroup/CourseUnitGroup'
 import CourseUnitGroupTitle from '../MyTeaching/CourseUnitGroup/CourseUnitGroupTitle'
 import CourseUnitItemContainer from '../MyTeaching/CourseUnitGroup/CourseUnitItemContainer'
 import { useMySurveys } from './api'
+import { getManagePath } from './paths'
 
 const matchesStatus = (survey, status, now = new Date()) => {
   const opensAt = new Date(survey.opensAt)
@@ -39,7 +40,7 @@ const StandaloneSurveyGroup = ({ surveys }) => {
       {surveys.map(survey => (
         <CourseUnitItemContainer key={survey.id}>
           <Box sx={{ px: 2, py: 1.5 }}>
-            <MuiLink component={Link} to={`/standalone-surveys/${survey.id}`} sx={{ fontWeight: 'bold' }}>
+            <MuiLink component={Link} to={getManagePath(survey)} sx={{ fontWeight: 'bold' }}>
               {getLanguageValue(survey.name, i18n.language)}
             </MuiLink>
             <Typography variant="body2" color="textSecondary">
