@@ -2,10 +2,10 @@ import type { Theme } from '@mui/material'
 import type { ReactNode } from 'react'
 import type { IntersectionOptions } from 'react-intersection-observer'
 
-import { Box, Paper } from '@mui/material'
+import { Paper } from '@mui/material'
 import { useInView } from 'react-intersection-observer'
 
-import { PAGE_GUTTERS, PAGE_WIDTHS, usePageWidth } from './PageLayout'
+import { PageAligned, usePageWidth } from './PageLayout'
 
 const styles = {
   floatingWrapper: {
@@ -33,9 +33,7 @@ const FixedContainer = ({ children, intersectionObserverOptions = {} }: FixedCon
     <>
       {!inView && (
         <Paper sx={styles.floatingWrapper} elevation={3} square>
-          <Box sx={{ px: PAGE_GUTTERS }}>
-            <Box sx={{ maxWidth: PAGE_WIDTHS[pageWidth], mx: 'auto' }}>{children}</Box>
-          </Box>
+          <PageAligned width={pageWidth}>{children}</PageAligned>
         </Paper>
       )}
       <div ref={ref}>{children}</div>

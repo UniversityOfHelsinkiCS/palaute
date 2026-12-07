@@ -1,10 +1,11 @@
-import { Box, Container, Divider, Grid, Link, Typography } from '@mui/material'
+import { Box, Divider, Grid, Link, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
 
 import useGuideLink from '../hooks/useGuideLink'
 import { inProduction, inStaging } from '../util/common'
 import ExternalLink from './common/ExternalLink'
+import { PageAligned } from './common/PageLayout'
 
 const Footer = ({ user }) => {
   const { t } = useTranslation()
@@ -12,7 +13,7 @@ const Footer = ({ user }) => {
   return (
     <Box marginTop="auto" pt="1rem">
       <Divider />
-      <Container component="footer" maxWidth="xl">
+      <PageAligned width="wide" component="footer">
         {!inProduction && (
           <Box my={2}>
             <Box>
@@ -59,7 +60,7 @@ const Footer = ({ user }) => {
             </Grid>
           </Grid>
         </Box>
-      </Container>
+      </PageAligned>
     </Box>
   )
 }

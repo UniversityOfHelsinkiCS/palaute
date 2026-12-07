@@ -1,4 +1,4 @@
-import { Box, Container, Divider, Link, Typography } from '@mui/material'
+import { Box, Divider, Link, Typography } from '@mui/material'
 import { formatDistanceToNow } from 'date-fns/esm'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
@@ -7,6 +7,7 @@ import useGuideLink from '../hooks/useGuideLink'
 import { images, inProduction, inStaging } from '../util/common'
 import { localeForLanguage } from '../util/languageUtils'
 import ExternalLink from './common/ExternalLink'
+import { PageAligned } from './common/PageLayout'
 
 const styles = {
   logo: {
@@ -32,7 +33,7 @@ const Footer = ({ user }) => {
   return (
     <Box component="footer" role="contentinfo" marginTop="auto" pt="1rem">
       <Divider />
-      <Container maxWidth="xl">
+      <PageAligned width="wide">
         <Box my="2rem" display="flex" justifyContent="space-between" alignItems="center">
           {!inProduction && (
             <>
@@ -85,7 +86,7 @@ const Footer = ({ user }) => {
             <Typography fontSize={12}>{t('footer:client', { version: clientVersion })}</Typography>
           </Box>
         </Box>
-      </Container>
+      </PageAligned>
     </Box>
   )
 }

@@ -1,3 +1,5 @@
+import type { ElementType, ReactNode } from 'react'
+
 import { Box } from '@mui/material'
 import { createContext, useContext } from 'react'
 import { Outlet } from 'react-router-dom'
@@ -14,7 +16,21 @@ const PageWidthContext = createContext<PageWidth>('wide')
 
 export const usePageWidth = () => useContext(PageWidthContext)
 
-// A layout route: every tab of a page shares its width, so that switching tabs doesn't move the page
+export const PageAligned = ({
+  width,
+  component = 'div',
+  children,
+}: {
+  width: PageWidth
+  component?: ElementType
+  children: ReactNode
+}) => (
+  <Box component={component} sx={{ px: PAGE_GUTTERS }}>
+    <Box sx={{ maxWidth: PAGE_WIDTHS[width], mx: 'auto' }}>{children}</Box>
+  </Box>
+)
+
+// Per page, not per tab, so that switching tabs doesn't move the page
 const PageLayout = ({ width }: { width: PageWidth }) => (
   <PageWidthContext.Provider value={width}>
     <Box sx={{ maxWidth: PAGE_WIDTHS[width], mx: 'auto' }}>

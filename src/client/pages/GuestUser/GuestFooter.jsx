@@ -1,8 +1,9 @@
-import { Box, Container, Divider, Link, Typography } from '@mui/material'
+import { Box, Divider, Link, Typography } from '@mui/material'
 /** @jsxImportSource @emotion/react */
 import { useTranslation } from 'react-i18next'
 
 import ExternalLink from '../../components/common/ExternalLink'
+import { PageAligned } from '../../components/common/PageLayout'
 import { images } from '../../util/common'
 
 const styles = {
@@ -19,7 +20,7 @@ const GuestFooter = () => {
   return (
     <Box component="footer" role="contentinfo" marginTop="auto">
       <Divider />
-      <Container>
+      <PageAligned width="wide">
         <Box my={2} display="flex" justifyContent="space-between" alignItems="center">
           <div>
             <Typography>
@@ -38,7 +39,7 @@ const GuestFooter = () => {
             <img src={images.toska_color} style={styles.logo} alt={t('footer:toska')} />
           </Link>
         </Box>
-      </Container>
+      </PageAligned>
     </Box>
   )
 }
