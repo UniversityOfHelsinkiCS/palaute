@@ -1,17 +1,11 @@
-import { Container } from '@mui/material'
+import { Box } from '@mui/material'
 import { useMemo } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { Route, Routes, useLocation } from 'react-router-dom'
 
+import PageLayout, { PAGE_GUTTERS } from '../../components/common/PageLayout'
 import GuestCourses from './GuestCourses'
 import GuestFeedbackTargetView from './GuestFeedbackTargetView'
-
-const styles = {
-  container: {
-    paddingTop: theme => theme.spacing(2),
-    paddingBottom: theme => theme.spacing(2),
-  },
-}
 
 const useQuery = () => {
   const { search } = useLocation()
@@ -31,14 +25,16 @@ const ParseToken = () => {
 }
 
 const GuestRouter = () => (
-  <Container sx={styles.container}>
+  <Box sx={{ px: PAGE_GUTTERS, py: 2 }}>
     <Routes>
       <Route path="/" exact element={<Navigate to="/noad/feedbacks" />} />
       <Route path="/token/:token" element={<ParseToken />} />
-      <Route path="/feedbacks" element={<GuestCourses />} />
-      <Route path="/targets/:id/*" element={<GuestFeedbackTargetView />} />
+      <Route element={<PageLayout width="narrow" />}>
+        <Route path="/feedbacks" element={<GuestCourses />} />
+        <Route path="/targets/:id/*" element={<GuestFeedbackTargetView />} />
+      </Route>
     </Routes>
-  </Container>
+  </Box>
 )
 
 export default GuestRouter
