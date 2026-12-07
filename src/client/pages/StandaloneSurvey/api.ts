@@ -111,6 +111,12 @@ export const useDeleteResponse = (token: string) =>
 export const useManagedSurvey = (id: number | string) =>
   useGet<ManagedSurvey>(surveyKey(id), `/standalone-surveys/${id}`)
 
+export const fetchManagedSurvey = (id: number) =>
+  queryClient.fetchQuery({
+    queryKey: surveyKey(id),
+    queryFn: async () => (await apiClient.get<ManagedSurvey>(`/standalone-surveys/${id}`)).data,
+  })
+
 export const useManagedResults = (id: number | string, groupId: string) =>
   useGet<ResultsData>(
     ['standaloneSurveyResults', String(id), groupId],

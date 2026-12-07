@@ -12,6 +12,7 @@ import {
 } from '@mui/material'
 import { addDays } from 'date-fns'
 import _ from 'lodash'
+import { useSnackbar } from 'notistack'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
@@ -22,7 +23,7 @@ import useAuthorizedUser from '../../../../hooks/useAuthorizedUser'
 import useInteractiveMutation from '../../../../hooks/useInteractiveMutation'
 import { getLanguageValue } from '../../../../util/languageUtils'
 import { formatDate } from '../../../FeedbackTarget/tabs/FeedbackView/utils'
-import { useAllSurveys, useCreateSurvey, useDeleteSurvey, useManagedSurvey } from '../../../StandaloneSurvey/api'
+import { fetchManagedSurvey, useAllSurveys, useCreateSurvey, useDeleteSurvey } from '../../../StandaloneSurvey/api'
 import SurveyDialog, { toPeriod } from '../../../StandaloneSurvey/SurveyDialog'
 
 const EMPTY_TEXT = { fi: '', sv: '', en: '' }
@@ -45,16 +46,24 @@ const CreateDialog = ({ title, notice, initialValues, sourceSurveyId, onClose })
   })
 
   return (
-    <SurveyDialog title={title} notice={notice} initialValues={initialValues} onSubmit={create} onClose={onClose} />
+    <SurveyDialog
+      title={title}
+      notice={notice}
+      submitLabel={title}
+      initialValues={initialValues}
+      onSubmit={create}
+      onClose={onClose}
+    />
   )
 }
 
 const NewSurveyDialog = ({ onClose }) => {
+  const { t } = useTranslation()
   const { authorizedUser } = useAuthorizedUser()
 
   return (
     <CreateDialog
-      title="Create standalone survey"
+      title={t('standaloneSurvey:createSurvey')}
       initialValues={{
         name: EMPTY_TEXT,
         description: EMPTY_TEXT,
@@ -67,17 +76,13 @@ const NewSurveyDialog = ({ onClose }) => {
   )
 }
 
-const DuplicateDialog = ({ surveyId, onClose }) => {
-  const { i18n } = useTranslation()
-  const { data: source } = useManagedSurvey(surveyId)
-  if (!source) return null
-
-  const questionCount = source.questions.length
+const DuplicateDialog = ({ source, onClose }) => {
+  const { t } = useTranslation()
 
   return (
     <CreateDialog
-      title={`Duplicate ${getLanguageValue(source.name, i18n.language)}`}
-      notice={`The description, responsible persons and ${questionCount} question${questionCount === 1 ? '' : 's'} are copied. Answers, logs and the link are not. Open questions become not public.`}
+      title={t('standaloneSurvey:duplicateSurvey')}
+      notice={t('standaloneSurvey:duplicateInfo', { count: source.questions.length })}
       initialValues={{
         name: { ...EMPTY_TEXT, ...bumpYears(source.name) },
         description: { ...EMPTY_TEXT, ...source.description },
@@ -92,29 +97,39 @@ const DuplicateDialog = ({ surveyId, onClose }) => {
 }
 
 const StandaloneSurveysTab = () => {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const { enqueueSnackbar } = useSnackbar()
   const [creating, setCreating] = useState(false)
-  const [duplicatingId, setDuplicatingId] = useState(null)
+  const [duplicateSource, setDuplicateSource] = useState(null)
   const { data: surveys, isLoading } = useAllSurveys()
   const deleteSurvey = useDeleteSurvey()
   const remove = useInteractiveMutation(id => deleteSurvey.mutateAsync(id))
+
+  // Fetched on click, so the copied description and responsible persons are current
+  const openDuplicate = async id => {
+    try {
+      setDuplicateSource(await fetchManagedSurvey(id))
+    } catch {
+      enqueueSnackbar(t('common:unknownError'), { variant: 'error' })
+    }
+  }
 
   if (isLoading) return <LoadingProgress />
 
   return (
     <Box sx={{ mt: 3 }}>
       <NorButton color="primary" icon={<Add />} onClick={() => setCreating(true)}>
-        Create survey
+        {t('standaloneSurvey:createSurvey')}
       </NorButton>
       {creating && <NewSurveyDialog onClose={() => setCreating(false)} />}
-      {duplicatingId && <DuplicateDialog surveyId={duplicatingId} onClose={() => setDuplicatingId(null)} />}
+      {duplicateSource && <DuplicateDialog source={duplicateSource} onClose={() => setDuplicateSource(null)} />}
       <Table sx={{ mt: 3 }}>
         <TableHead>
           <TableRow>
-            <TableCell>Name</TableCell>
-            <TableCell>Opens</TableCell>
-            <TableCell>Closes</TableCell>
-            <TableCell>Answers</TableCell>
+            <TableCell>{t('standaloneSurvey:name')}</TableCell>
+            <TableCell>{t('editFeedbackTarget:opensAt')}</TableCell>
+            <TableCell>{t('editFeedbackTarget:closesAt')}</TableCell>
+            <TableCell>{t('standaloneSurvey:answers')}</TableCell>
             <TableCell />
           </TableRow>
         </TableHead>
@@ -132,17 +147,20 @@ const StandaloneSurveysTab = () => {
                 <TableCell>{formatDate(new Date(survey.closesAt))}</TableCell>
                 <TableCell>{survey.responseCount}</TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                  <Tooltip title="Duplicate">
-                    <IconButton aria-label={`Duplicate ${name}`} onClick={() => setDuplicatingId(survey.id)}>
+                  <Tooltip title={t('standaloneSurvey:duplicateSurvey')}>
+                    <IconButton
+                      aria-label={t('standaloneSurvey:duplicateLabel', { name })}
+                      onClick={() => openDuplicate(survey.id)}
+                    >
                       <FileCopyOutlined />
                     </IconButton>
                   </Tooltip>
                   {survey.responseCount === 0 && (
-                    <Tooltip title="Delete">
+                    <Tooltip title={t('standaloneSurvey:deleteSurvey')}>
                       <IconButton
-                        aria-label={`Delete ${name}`}
+                        aria-label={t('standaloneSurvey:deleteLabel', { name })}
                         onClick={() => {
-                          if (window.confirm(`Delete "${name}"?`)) void remove(survey.id)
+                          if (window.confirm(t('standaloneSurvey:deleteConfirm', { name }))) void remove(survey.id)
                         }}
                       >
                         <DeleteOutlined />

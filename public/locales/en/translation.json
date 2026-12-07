@@ -982,6 +982,15 @@
     "startShowAll": "Show all your surveys ({{count}})",
     "startCopySource": "Copy",
     "questionCount_one": "{{count}} question",
-    "questionCount_other": "{{count}} questions"
+    "questionCount_other": "{{count}} questions",
+    "answers": "Answers",
+    "createSurvey": "Create survey",
+    "duplicateSurvey": "Duplicate survey",
+    "duplicateLabel": "Duplicate {{name}}",
+    "duplicateInfo_one": "The description, the responsible persons and {{count}} question are copied. Open questions start private. Answers, logs and the link aren't copied.",
+    "duplicateInfo_other": "The description, the responsible persons and {{count}} questions are copied. Open questions start private. Answers, logs and the link aren't copied.",
+    "deleteSurvey": "Delete survey",
+    "deleteLabel": "Delete {{name}}",
+    "deleteConfirm": "Delete the survey {{name}}?"
   }
 }

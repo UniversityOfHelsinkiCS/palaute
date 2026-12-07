@@ -978,6 +978,15 @@
     "startShowAll": "Näytä kaikki kyselysi ({{count}})",
     "startCopySource": "Kopioi",
     "questionCount_one": "{{count}} kysymys",
-    "questionCount_other": "{{count}} kysymystä"
+    "questionCount_other": "{{count}} kysymystä",
+    "answers": "Vastauksia",
+    "createSurvey": "Luo kysely",
+    "duplicateSurvey": "Duplikoi kysely",
+    "duplicateLabel": "Duplikoi {{name}}",
+    "duplicateInfo_one": "Kuvaus, vastuuhenkilöt ja {{count}} kysymys kopioidaan. Avoimet kysymykset ovat aluksi yksityisiä. Vastauksia, lokeja ja linkkiä ei kopioida.",
+    "duplicateInfo_other": "Kuvaus, vastuuhenkilöt ja {{count}} kysymystä kopioidaan. Avoimet kysymykset ovat aluksi yksityisiä. Vastauksia, lokeja ja linkkiä ei kopioida.",
+    "deleteSurvey": "Poista kysely",
+    "deleteLabel": "Poista {{name}}",
+    "deleteConfirm": "Poistetaanko kysely {{name}}?"
   }
 }

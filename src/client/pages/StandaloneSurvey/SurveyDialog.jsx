@@ -19,6 +19,7 @@ export const toPeriod = ({ opensAt, closesAt }) => ({
 const SurveyDialog = ({
   title,
   notice,
+  submitLabel,
   initialValues,
   onSubmit,
   onClose,
@@ -107,7 +108,7 @@ const SurveyDialog = ({
             </DialogContent>
             <DialogActions sx={{ p: 3, pt: 1 }}>
               <NorButton color="primary" type="submit" disabled={isSubmitting || (requireChanges && !dirty)}>
-                {t('common:save')}
+                {submitLabel ?? t('common:save')}
               </NorButton>
               <NorButton color="cancel" type="button" disabled={isSubmitting} onClick={onClose}>
                 {t('common:cancel')}
