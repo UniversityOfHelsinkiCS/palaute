@@ -4,7 +4,7 @@ Surveys not tied to a course, as an alternative to E-lomake. Respondents get a s
 
 ## Behaviour
 
-- Admins create and delete surveys (not once answered) and pick the responsible persons (at least one). Responsible persons edit the survey, see all results and hide open answers. Their surveys are listed in Kyselyni.
+- Admins create and delete surveys (not once answered) and pick the responsible persons (at least one). Duplicating copies the name with its years bumped, the description, the responsible persons and the questions (open ones become private); dates start empty. Responsible persons edit the survey, see all results and hide open answers. Their surveys are listed in Kyselyni.
 - The link is `/survey/<token>/<slug>`. The token never changes; the slug comes from the Finnish name and is cosmetic, so a wrong one redirects.
 - Anyone who can log in with Shibboleth can answer. Users without Sisu data get a Norppa user on first login.
 - Answering is open between `opens_at` and `closes_at`. Once `opens_at` has passed, only admins can change it or the questions; responsible persons can still change question visibility.

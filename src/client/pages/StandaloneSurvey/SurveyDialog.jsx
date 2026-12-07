@@ -18,6 +18,7 @@ export const toPeriod = ({ opensAt, closesAt }) => ({
 
 const SurveyDialog = ({
   title,
+  notice,
   initialValues,
   onSubmit,
   onClose,
@@ -33,6 +34,8 @@ const SurveyDialog = ({
   const validate = values => {
     const closesAt = values.closesAt && endOfDay(values.closesAt)
     const errors = validateFeedbackPeriod(isOpen || isOver, isOver)({ ...values, closesAt })
+    if (!values.opensAt) errors.opensAt = 'validationErrors:required'
+    if (!values.closesAt) errors.closesAt = 'validationErrors:required'
     if (!Object.values(values.name ?? {}).some(value => value?.trim()))
       errors.name = { fi: 'validationErrors:required' }
     if (values.responsibleUsers.length === 0) errors.responsibleUsers = t('standaloneSurvey:responsibleUsersRequired')
@@ -61,6 +64,11 @@ const SurveyDialog = ({
             <DialogTitle id={titleId}>{title}</DialogTitle>
             <DialogContent>
               <Grid container spacing={3}>
+                {notice && (
+                  <Grid size={12}>
+                    <Alert severity="info">{notice}</Alert>
+                  </Grid>
+                )}
                 <FormikLocalesFieldEditor name="name" localesLabelString="standaloneSurvey:name" gutterBottom={false} />
                 <FormikLocalesFieldEditor
                   name="description"

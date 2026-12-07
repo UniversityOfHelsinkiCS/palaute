@@ -382,4 +382,30 @@ test.describe('Standalone surveys', () => {
     await contains(page, 'Add textual content', 'button').click()
     await expect(contains(page, 'How would you like to start?')).toBeHidden()
   })
+
+  test('a duplicated survey gets copies of the questions', async ({ request }) => {
+    const surveys = api(request)
+    const { id: sourceId, likertId } = await setupSurvey(request)
+    const duplicateId = await surveys.create({ opensAt: addDays(new Date(), 1), sourceSurveyId: sourceId })
+
+    const { body } = await surveys.get(duplicateId)
+    expect(body.questions.map((q: { data: { label: { en: string } } }) => q.data.label.en)).toEqual([
+      'I like my job',
+      'Anything else?',
+    ])
+    expect(body.questions.map((q: { id: number }) => q.id)).not.toContain(likertId)
+    expect(body.publicQuestionIds).toEqual([body.questions[0].id])
+  })
+
+  test('admin duplicates a survey with its year bumped', async ({ page, loginAs, request }) => {
+    const surveys = api(request)
+    const sourceId = await surveys.create({ name: { en: 'Staff survey 2025' } })
+    await surveys.setQuestions(sourceId, [likert, open])
+
+    await loginAs(admin)
+    await page.goto('/admin/standalone-surveys')
+    await page.getByRole('button', { name: 'Duplicate Staff survey 2025' }).first().click()
+    await expect(contains(page, '2 questions are copied', '[role="dialog"]')).toBeVisible()
+    await expect(textField(page, 'formik-locales-field-en-name')).toHaveValue('Staff survey 2026')
+  })
 })

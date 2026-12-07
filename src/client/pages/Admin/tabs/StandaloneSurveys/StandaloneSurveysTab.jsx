@@ -1,6 +1,7 @@
-import { Add, DeleteOutlined } from '@mui/icons-material'
+import { Add, DeleteOutlined, FileCopyOutlined } from '@mui/icons-material'
 import { Box, IconButton, Link as MuiLink, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material'
 import { addDays } from 'date-fns'
+import _ from 'lodash'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
@@ -11,12 +12,16 @@ import useAuthorizedUser from '../../../../hooks/useAuthorizedUser'
 import useInteractiveMutation from '../../../../hooks/useInteractiveMutation'
 import { getLanguageValue } from '../../../../util/languageUtils'
 import { formatDate } from '../../../FeedbackTarget/tabs/FeedbackView/utils'
-import { useAllSurveys, useCreateSurvey, useDeleteSurvey } from '../../../StandaloneSurvey/api'
+import { useAllSurveys, useCreateSurvey, useDeleteSurvey, useManagedSurvey } from '../../../StandaloneSurvey/api'
 import SurveyDialog, { toPeriod } from '../../../StandaloneSurvey/SurveyDialog'
 
-const CreateDialog = ({ onClose }) => {
+const EMPTY_TEXT = { fi: '', sv: '', en: '' }
+
+/** "Staff survey 2025" becomes "Staff survey 2026" */
+const bumpYears = name => _.mapValues(name, value => value?.replace(/\b20\d\d\b/g, year => Number(year) + 1))
+
+const CreateDialog = ({ title, notice, initialValues, sourceSurveyId, onClose }) => {
   const navigate = useNavigate()
-  const { authorizedUser } = useAuthorizedUser()
   const createSurvey = useCreateSurvey()
   const create = useInteractiveMutation(async values => {
     const { id } = await createSurvey.mutateAsync({
@@ -24,21 +29,53 @@ const CreateDialog = ({ onClose }) => {
       description: values.description,
       ...toPeriod(values),
       responsibleUserIds: values.responsibleUsers.map(u => u.id),
+      sourceSurveyId,
     })
     navigate(`/standalone-surveys/${id}/edit`)
   })
 
   return (
-    <SurveyDialog
+    <SurveyDialog title={title} notice={notice} initialValues={initialValues} onSubmit={create} onClose={onClose} />
+  )
+}
+
+const NewSurveyDialog = ({ onClose }) => {
+  const { authorizedUser } = useAuthorizedUser()
+
+  return (
+    <CreateDialog
       title="Create standalone survey"
       initialValues={{
-        name: { fi: '', sv: '', en: '' },
-        description: { fi: '', sv: '', en: '' },
+        name: EMPTY_TEXT,
+        description: EMPTY_TEXT,
         opensAt: addDays(new Date(), 1),
         closesAt: addDays(new Date(), 15),
         responsibleUsers: authorizedUser ? [authorizedUser] : [],
       }}
-      onSubmit={create}
+      onClose={onClose}
+    />
+  )
+}
+
+const DuplicateDialog = ({ surveyId, onClose }) => {
+  const { i18n } = useTranslation()
+  const { data: source } = useManagedSurvey(surveyId)
+  if (!source) return null
+
+  const questionCount = source.questions.length
+
+  return (
+    <CreateDialog
+      title={`Duplicate ${getLanguageValue(source.name, i18n.language)}`}
+      notice={`The description, responsible persons and ${questionCount} question${questionCount === 1 ? '' : 's'} are copied. Answers, logs and the link are not. Open questions become not public.`}
+      initialValues={{
+        name: { ...EMPTY_TEXT, ...bumpYears(source.name) },
+        description: { ...EMPTY_TEXT, ...source.description },
+        opensAt: null,
+        closesAt: null,
+        responsibleUsers: source.responsibleUsers,
+      }}
+      sourceSurveyId={source.id}
       onClose={onClose}
     />
   )
@@ -47,6 +84,7 @@ const CreateDialog = ({ onClose }) => {
 const StandaloneSurveysTab = () => {
   const { i18n } = useTranslation()
   const [creating, setCreating] = useState(false)
+  const [duplicatingId, setDuplicatingId] = useState(null)
   const { data: surveys, isLoading } = useAllSurveys()
   const deleteSurvey = useDeleteSurvey()
   const remove = useInteractiveMutation(id => deleteSurvey.mutateAsync(id))
@@ -58,7 +96,8 @@ const StandaloneSurveysTab = () => {
       <NorButton color="primary" icon={<Add />} onClick={() => setCreating(true)}>
         Create survey
       </NorButton>
-      {creating && <CreateDialog onClose={() => setCreating(false)} />}
+      {creating && <NewSurveyDialog onClose={() => setCreating(false)} />}
+      {duplicatingId && <DuplicateDialog surveyId={duplicatingId} onClose={() => setDuplicatingId(null)} />}
       <Table sx={{ mt: 3 }}>
         <TableHead>
           <TableRow>
@@ -82,7 +121,10 @@ const StandaloneSurveysTab = () => {
                 <TableCell>{formatDate(new Date(survey.opensAt))}</TableCell>
                 <TableCell>{formatDate(new Date(survey.closesAt))}</TableCell>
                 <TableCell>{survey.responseCount}</TableCell>
-                <TableCell>
+                <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                  <IconButton aria-label={`Duplicate ${name}`} onClick={() => setDuplicatingId(survey.id)}>
+                    <FileCopyOutlined />
+                  </IconButton>
                   {survey.responseCount === 0 && (
                     <IconButton
                       aria-label={`Delete ${name}`}

@@ -164,8 +164,14 @@ export const useAllSurveys = () => useGet<SurveyListItem[]>(['standaloneSurveysA
 
 export const useCreateSurvey = () =>
   useMutation({
-    mutationFn: async (body: { name: LocalizedString; opensAt: Date; closesAt: Date; responsibleUserIds: string[] }) =>
-      (await apiClient.post<{ id: number }>('/standalone-surveys', body)).data,
+    mutationFn: async (body: {
+      name: LocalizedString
+      description: LocalizedString
+      opensAt: Date
+      closesAt: Date
+      responsibleUserIds: string[]
+      sourceSurveyId?: number
+    }) => (await apiClient.post<{ id: number }>('/standalone-surveys', body)).data,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['standaloneSurveysAll'] })
       await queryClient.invalidateQueries({ queryKey: ['standaloneSurveys'] })

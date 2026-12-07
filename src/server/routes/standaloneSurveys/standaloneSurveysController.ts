@@ -50,6 +50,7 @@ const CreateBodySchema = z.object({
   opensAt: z.coerce.date(),
   closesAt: z.coerce.date(),
   responsibleUserIds: z.array(z.string()).min(1),
+  sourceSurveyId: z.number().int().optional(),
 })
 
 const UpdateBodySchema = z.object({
@@ -115,8 +116,9 @@ router.get('/copy-sources', async (req: AuthenticatedRequest, res: Response) => 
 })
 
 router.post('/', adminAccess, async (req: AuthenticatedRequest, res: Response) => {
-  const body = parseInput(CreateBodySchema, req.body)
-  const survey = await createSurvey({ ...body, user: req.user })
+  const { sourceSurveyId, ...body } = parseInput(CreateBodySchema, req.body)
+  const source = sourceSurveyId === undefined ? undefined : await getSurveyById(sourceSurveyId)
+  const survey = await createSurvey({ ...body, source, user: req.user })
   res.status(201).send({ id: survey.id })
 })
 

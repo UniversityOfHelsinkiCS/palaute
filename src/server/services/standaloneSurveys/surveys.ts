@@ -7,7 +7,8 @@ import { Op } from 'sequelize'
 import { sequelize } from '../../db/dbConnection'
 import { StandaloneSurvey, StandaloneSurveyResponse, StandaloneSurveyResponsibleUser, User } from '../../models'
 import { ApplicationError } from '../../util/ApplicationError'
-import { getAccess } from './access'
+import { assertCanManage, getAccess } from './access'
+import { getCopyLog, insertQuestionCopies } from './copyQuestions'
 import { createLog } from './logs'
 
 const generateToken = () => randomBytes(9).toString('base64url')
@@ -29,6 +30,8 @@ type CreateSurveyParams = {
   closesAt: Date
   responsibleUserIds: string[]
   user: User
+  /** Questions are copied from this survey */
+  source?: StandaloneSurvey
 }
 
 export const createSurvey = async ({
@@ -38,10 +41,12 @@ export const createSurvey = async ({
   closesAt,
   responsibleUserIds,
   user,
+  source,
 }: CreateSurveyParams) => {
   const userIds = _.uniq(responsibleUserIds)
   assertDates(opensAt, closesAt)
   await assertUsersExist(userIds)
+  if (source) assertCanManage(source, user)
 
   const survey = await sequelize.transaction(async transaction => {
     const created = await StandaloneSurvey.create(
@@ -52,10 +57,11 @@ export const createSurvey = async ({
       userIds.map(userId => ({ standaloneSurveyId: created.id, userId })),
       { transaction }
     )
+    if (source) await insertQuestionCopies(created.id, source, transaction)
     return created
   })
 
-  await createLog(survey.id, user, { created: true, opensAt, closesAt })
+  await createLog(survey.id, user, { created: true, opensAt, closesAt, ...(source && getCopyLog(source)) })
 
   return survey
 }

@@ -57,7 +57,7 @@ All three work the same way in the [[feedbackTargetView:surveyQuestionsTab]], [[
 
 **Other survey** ([[standaloneSurvey:groupTitle]]): a survey not tied to a course or programme, e.g. a staff survey. Elsewhere in this document, "all survey types" means the three above.
 
-- Only Norppa's admins create them and delete them while they have no answers (ask support); they choose its [[organisationSurveys:responsibleTeachers]]. Responsible persons can add and remove responsible persons; at least one must remain.
+- Only Norppa's admins create them, duplicate them (e.g. for next year, with all questions) and delete them while they have no answers (ask support); they choose its [[organisationSurveys:responsibleTeachers]]. Responsible persons can add and remove responsible persons; at least one must remain.
 - Anyone with its link who logs in can answer, students or staff. Norppa sends no emails and has no reminder; the responsible persons share the link from its [[feedbackTargetView:shareTab]] tab themselves. The link can't be changed.
 - One answer per person. While the survey is open, the respondent can edit it or remove it with [[standaloneSurvey:deleteAnswer]].
 - Responsible persons find it in [[navBar:myCourses]] under [[standaloneSurvey:groupTitle]], in the tab matching the survey's own dates. Its page has [[common:preview]], [[feedbackTargetView:surveyQuestionsTab]], [[feedbackTargetView:feedbacksTab]], [[feedbackTargetView:shareTab]] and [[standaloneSurvey:logsTab]] tabs, and an [[organisationSurveys:editSurvey]] button for the name, description, dates and responsible persons. Once it has opened, the questions and the opening date are locked; the closing date can still be changed.

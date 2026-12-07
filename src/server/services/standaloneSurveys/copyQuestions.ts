@@ -1,3 +1,5 @@
+import type { Transaction } from 'sequelize'
+
 import _ from 'lodash'
 
 import type { StandaloneQuestionVisibility } from '../../models/standaloneSurveyQuestion'
@@ -30,6 +32,28 @@ export const getCopySources = async (user: User) => {
     .map(s => ({ id: s.id, name: s.name, opensAt: s.opensAt, closesAt: s.closesAt, questionCount: counts[s.id] }))
 }
 
+/** Creates copies of the source's questions in a survey that has none */
+export const insertQuestionCopies = async (surveyId: number, source: StandaloneSurvey, transaction: Transaction) => {
+  for (const [position, { question: sourceQuestion, visibility }] of (source.surveyQuestions ?? []).entries()) {
+    const { type, secondaryType, required, data } = sourceQuestion!
+    const isGrouping = secondaryType === 'GROUPING'
+    const question = await Question.create(
+      { type, secondaryType: isGrouping ? 'GROUPING' : null, required, data: _.cloneDeep(data) },
+      { transaction }
+    )
+    // Open answers can be published only after closing
+    const copiedVisibility: StandaloneQuestionVisibility = type === 'OPEN' || isGrouping ? 'PRIVATE' : visibility
+    await StandaloneSurveyQuestion.create(
+      { standaloneSurveyId: surveyId, questionId: question.id, position, visibility: copiedVisibility },
+      { transaction }
+    )
+  }
+}
+
+export const getCopyLog = (source: StandaloneSurvey) => ({
+  copiedQuestions: { from: { id: source.id, name: source.name }, count: source.surveyQuestions?.length ?? 0 },
+})
+
 /** Copies the source's questions into a survey that has none */
 export const copyQuestions = async (survey: StandaloneSurvey, source: StandaloneSurvey, user: User) => {
   if (!getAccess(survey, user).canEditQuestions) {
@@ -50,28 +74,11 @@ export const copyQuestions = async (survey: StandaloneSurvey, source: Standalone
     })
     if (existingCount > 0) throw ApplicationError.Conflict('Questions can be copied only into a survey without any')
 
-    for (const [position, { question: sourceQuestion, visibility }] of sourceQuestions.entries()) {
-      const { type, secondaryType, required, data } = sourceQuestion!
-      const isGrouping = secondaryType === 'GROUPING'
-      const question = await Question.create(
-        { type, secondaryType: isGrouping ? 'GROUPING' : null, required, data: _.cloneDeep(data) },
-        { transaction }
-      )
-      // Open answers can be published only after closing
-      const copiedVisibility: StandaloneQuestionVisibility = type === 'OPEN' || isGrouping ? 'PRIVATE' : visibility
-      await StandaloneSurveyQuestion.create(
-        { standaloneSurveyId: survey.id, questionId: question.id, position, visibility: copiedVisibility },
-        { transaction }
-      )
-    }
+    await insertQuestionCopies(survey.id, source, transaction)
 
     locked.questionsVersion += 1
     await locked.save({ transaction })
   })
 
-  await logAfterSave(() =>
-    createLog(survey.id, user, {
-      copiedQuestions: { from: { id: source.id, name: source.name }, count: sourceQuestions.length },
-    })
-  )
+  await logAfterSave(() => createLog(survey.id, user, getCopyLog(source)))
 }
