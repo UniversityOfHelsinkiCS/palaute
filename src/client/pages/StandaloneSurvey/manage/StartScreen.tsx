@@ -186,22 +186,22 @@ const StartScreen = ({ surveyId, addButtons, onCopied }: StartScreenProps) => {
                     <Skeleton key={index} variant="rounded" height={56} sx={{ my: 1 }} />
                   ))
                 : listed.map((source, index) => (
-                    <ListItem
-                      key={source.id}
-                      disableGutters
-                      divider={index < listed.length - 1}
-                      sx={{ gap: 2, flexWrap: 'wrap' }}
-                    >
+                    <ListItem key={source.id} disableGutters divider={index < listed.length - 1} sx={{ gap: 2 }}>
                       <ListItemText
                         primary={getName(source)}
                         secondary={`${getDates(source)} · ${t('standaloneSurvey:questionCount', { count: source.questionCount })}`}
-                        slotProps={{ primary: { id: `copy-source-${source.id}` } }}
+                        sx={{ minWidth: 0 }}
+                        slotProps={{
+                          primary: { id: `copy-source-${source.id}`, noWrap: true, title: getName(source) },
+                          secondary: { noWrap: true },
+                        }}
                       />
                       <NorButton
                         color="secondary"
                         icon={<FileCopyOutlined />}
                         aria-describedby={`copy-source-${source.id}`}
                         ref={index === LISTED_SOURCES ? firstRevealedRef : undefined}
+                        sx={{ flexShrink: 0 }}
                         onClick={() => setDialogSource(source)}
                       >
                         {t('standaloneSurvey:startCopySource')}
