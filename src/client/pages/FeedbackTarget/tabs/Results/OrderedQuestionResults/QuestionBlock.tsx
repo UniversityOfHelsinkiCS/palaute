@@ -8,7 +8,7 @@ import type { PublicitySettings } from './QuestionPublicity'
 
 import { getLanguageValue } from '../../../../../util/languageUtils'
 import AnswerCount from './AnswerCount'
-import { ANSWER_SX, BLOCK_CLASS, QUESTION_ROW_SX } from './layout'
+import { ANSWER_SX, BLOCK_CLASS, KEEP_WITH_NEXT_SX, QUESTION_ROW_SX } from './layout'
 import QuestionLabel from './QuestionLabel'
 
 type QuestionBlockProps = {
@@ -37,7 +37,13 @@ const QuestionBlock = ({
       className={BLOCK_CLASS}
       aria-labelledby={`question-${question.id}-label`}
       aria-describedby={hasDescription ? `question-${question.id}-description` : undefined}
-      sx={QUESTION_ROW_SX}
+      sx={[
+        QUESTION_ROW_SX,
+        // Open answers can run for pages, so only their question is kept with the first ones
+        question.type === 'OPEN'
+          ? { '& > :first-of-type': KEEP_WITH_NEXT_SX }
+          : { '@media print': { breakInside: 'avoid' } },
+      ]}
     >
       <QuestionLabel question={question} headingLevel={headingLevel} isPublic={isPublic} publicity={publicity}>
         <AnswerCount question={question} feedbackCount={feedbackCount} />

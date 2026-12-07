@@ -10,6 +10,7 @@ import type { TextQuestion } from './blocks'
 import Markdown from '../../../../../components/common/Markdown'
 import { getLanguageValue } from '../../../../../util/languageUtils'
 import ExpandButton from './ExpandButton'
+import { KEEP_WITH_NEXT_SX } from './layout'
 
 const COLLAPSED_HEIGHT = 112
 const COLLAPSE_SLACK = 40
@@ -71,7 +72,9 @@ const TextSection = ({ question }: { question: TextQuestion }) => {
   const collapsed = isLong && !expanded
 
   return (
-    <Box sx={{ color: 'text.secondary', typography: 'body2', mt: 1, '& > *': { maxWidth: '46rem' } }}>
+    <Box
+      sx={{ color: 'text.secondary', typography: 'body2', mt: 1, '& > *': { maxWidth: '46rem' }, ...KEEP_WITH_NEXT_SX }}
+    >
       <Box
         id={contentId}
         sx={{

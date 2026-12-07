@@ -28,10 +28,17 @@ const answerSx = {
   borderTop: '1px solid',
   borderColor: 'divider',
   '&:first-of-type': { borderTop: 'none', pt: 0 },
+  // A grid would not split across pages in Firefox
+  '@media print': {
+    display: 'block',
+    breakInside: 'avoid',
+    // Else a long first answer would leave its question alone at the end of a page
+    '&:first-of-type': { breakInside: 'auto' },
+  },
 }
 
 // Collapsed answers stay in the DOM so that printing and the PDF export include them
-const collapsedAnswerSx = { display: 'none', '@media print': { display: 'grid' } }
+const collapsedAnswerSx = { display: 'none', '@media print': { display: 'block' } }
 
 const peekAnswerSx = {
   maxHeight: '2.25rem',

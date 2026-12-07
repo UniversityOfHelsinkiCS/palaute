@@ -114,6 +114,7 @@ const ExportFeedbacksMenu = ({ questions, feedbacks, filename, componentRef }) =
 
   const handlePrint = useReactToPrint({
     contentRef: componentRef,
+    documentTitle: filename,
     pageStyle: '',
   })
 

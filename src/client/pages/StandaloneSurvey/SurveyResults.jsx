@@ -33,7 +33,7 @@ const SurveyResults = ({
   return (
     <Card id="feedback-target-tab-content" sx={{ ...boxPrintStyle, maxWidth: PAGE_MAX_WIDTH }}>
       <CardContent sx={{ px: { md: 3 }, pt: { md: 3 } }}>
-        {groupSelector && <Box sx={{ mb: 2 }}>{groupSelector}</Box>}
+        {groupSelector && <Box sx={{ mb: 2, '@media print': { display: 'none' } }}>{groupSelector}</Box>}
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mr: 'auto' }}>
             <Typography>{t('feedbackTargetView:respondents')}:</Typography>

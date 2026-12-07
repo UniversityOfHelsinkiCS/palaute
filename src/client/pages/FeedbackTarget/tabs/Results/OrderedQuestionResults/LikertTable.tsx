@@ -37,7 +37,8 @@ const LikertTable = ({ questions, headingLevel, feedbackCount, publicQuestionIds
       className={BLOCK_CLASS}
       sx={{
         '& > [role="row"] + [role="row"]': { borderTop: '1px solid', borderColor: 'divider', mt: 3, pt: 3 },
-        '@media print': { breakInside: 'avoid' },
+        // Kept whole, a long table would leave most of a page empty before it
+        '@media print': { '& > [role="row"]': { breakInside: 'avoid' } },
       }}
     >
       {rows.map(({ question, counts }) => (

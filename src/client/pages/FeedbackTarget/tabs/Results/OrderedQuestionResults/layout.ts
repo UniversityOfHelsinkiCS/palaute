@@ -16,7 +16,16 @@ export const QUESTION_ROW_SX = {
     xs: 'minmax(0, 1fr)',
     md: `minmax(0, min(${QUESTION_SHARE * 100}%, ${QUESTION_MAX})) minmax(0, 1fr)`,
   },
+  // Firefox can't split a grid across pages, overflowing it onto what follows
+  '@media print': { display: 'block', '& > * + *': { mt: 1.5 } },
 }
+
+// Firefox ignores break-after: avoid, so the box takes along room for the start of what follows
+const KEPT_ROOM = '5rem'
+export const KEEP_WITH_NEXT_SX = {
+  '@media print': { breakInside: 'avoid', breakAfter: 'avoid', pb: KEPT_ROOM, mb: `-${KEPT_ROOM}` },
+}
+
 // As wide as beside the question at MAX_WIDTH, also when under it on narrow screens
 const ANSWER_MAX_WIDTH = `calc(${MAX_WIDTH}px - min(${MAX_WIDTH * QUESTION_SHARE}px, ${QUESTION_MAX}) - ${SECTION_GAP * 8}px)`
 export const ANSWER_SX = { minWidth: 0, maxWidth: ANSWER_MAX_WIDTH }

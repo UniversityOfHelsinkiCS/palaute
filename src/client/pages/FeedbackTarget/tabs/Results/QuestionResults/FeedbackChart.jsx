@@ -257,7 +257,14 @@ const FeedbackChart = ({
   return (
     <Box
       data-cy="feedback-target-results-feedback-chart"
-      sx={{ my: inTabPanel ? 3 : '3rem', display: 'flex', flexDirection: 'column', rowGap: '1rem' }}
+      sx={{
+        my: inTabPanel ? 3 : '3rem',
+        display: 'flex',
+        flexDirection: 'column',
+        rowGap: '1rem',
+        // The printed chart is a copy of the canvas, as wide as it is on the screen
+        '@media print': { breakInside: 'avoid', '& canvas': { width: '100% !important', height: 'auto !important' } },
+      }}
       component="section"
       aria-labelledby="feedback-count-heading"
     >
@@ -269,7 +276,15 @@ const FeedbackChart = ({
       >
         {t('courseSummary:feedbackCount')}
       </Typography>
-      <Box sx={{ display: showTable ? 'none' : 'flex', justifyContent: 'center', width: '100%', height: '20rem' }}>
+      <Box
+        sx={{
+          display: showTable ? 'none' : 'flex',
+          justifyContent: 'center',
+          width: '100%',
+          height: '20rem',
+          '@media print': { height: 'auto' },
+        }}
+      >
         <Box
           role="img"
           aria-label={t('feedbackTargetResults:feedbackCountChartAriaLabel')}
