@@ -12,7 +12,6 @@ import {
   Divider,
   ButtonBase,
   Box,
-  Container,
   Badge,
   GlobalStyles,
   Link as MuiLink,
@@ -32,6 +31,7 @@ import useNorppaFeedbackCount from '../../hooks/useNorppaFeedbackCount'
 import { focusIndicatorStyle, focusPageStart } from '../../util/accessibility'
 import { LANGUAGES, PUBLIC_COURSE_BROWSER_ENABLED } from '../../util/common'
 import Banner from '../common/Banner'
+import { PageAligned } from '../common/PageLayout'
 import Logo from './Logo'
 import { NavBarDecoration, navBarSx, NavLabel } from './themes'
 import UserPermissionsWindow from './UserPermissionsWindow'
@@ -423,13 +423,13 @@ const NavBar = ({ guest = false, reloadHome = false }) => {
           ]}
         >
           <NavBarDecoration />
-          <Container maxWidth={false}>
+          <PageAligned width="wide">
             <Toolbar sx={styles.toolbar} disableGutters>
               <Logo guest={guest} reloadHome={reloadHome} />
               {!isMobile && navBarLinks}
               {isMobile ? mobileMenuButton : desktopMenuButton}
             </Toolbar>
-          </Container>
+          </PageAligned>
         </AppBar>
         {authorizedUser?.banners
           ?.filter(banner => !seenBannerIds?.includes(banner.id))
