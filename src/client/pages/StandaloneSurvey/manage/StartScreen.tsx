@@ -151,8 +151,8 @@ const CopyQuestionsDialog = ({ surveyId, sources, initialSource, onClose, onCopi
   )
 }
 
-const StartChoice = ({ title, children }: { title: string; children: ReactNode }) => (
-  <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+const StartChoice = ({ title, grow = false, children }: { title: string; grow?: boolean; children: ReactNode }) => (
+  <Box sx={{ flex: grow ? 1 : 'none', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
     <Typography variant="h6" component="h3">
       {title}
     </Typography>
@@ -187,8 +187,11 @@ const StartScreen = ({ surveyId, addButtons, onCopied }: StartScreenProps) => {
         spacing={4}
         divider={<Divider orientation={sideBySide ? 'vertical' : 'horizontal'} flexItem />}
       >
+        <StartChoice title={t('standaloneSurvey:startFromScratch')}>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>{addButtons}</Box>
+        </StartChoice>
         {showCopy && (
-          <StartChoice title={t('standaloneSurvey:startCopy')}>
+          <StartChoice title={t('standaloneSurvey:startCopy')} grow>
             <List disablePadding>
               {isLoading
                 ? Array.from({ length: LISTED_SOURCES }, (_, index) => (
@@ -224,9 +227,6 @@ const StartScreen = ({ surveyId, addButtons, onCopied }: StartScreenProps) => {
             )}
           </StartChoice>
         )}
-        <StartChoice title={t('standaloneSurvey:startFromScratch')}>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>{addButtons}</Box>
-        </StartChoice>
       </Stack>
       {dialogSource !== undefined && (
         <CopyQuestionsDialog
