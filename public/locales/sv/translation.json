@@ -957,6 +957,7 @@
     "logsTab": "Loggar",
     "groupTitle": "Andra enkäter",
     "noAnswersYet": "Resultaten visas inte eftersom ingen har svarat ännu.",
+    "selectedGroup": "Grupp: {{group}}",
     "questionsLockedTooltip": "Fliken Frågor är inaktiverad: Enkäten kan inte längre redigeras efter att den har öppnats.",
     "copyQuestions": "Kopiera frågor från en annan enkät",
     "copyQuestionsInfo": "Frågorna kopieras med sin synlighet, men öppna frågor är till en början privata.",
@@ -976,6 +977,7 @@
     "duplicateLabel": "Duplicera {{name}}",
     "duplicateInfo_one": "Beskrivningen, de ansvariga personerna och {{count}} fråga kopieras. Öppna frågor är till en början privata. Svar, loggar och länken kopieras inte.",
     "duplicateInfo_other": "Beskrivningen, de ansvariga personerna och {{count}} frågor kopieras. Öppna frågor är till en början privata. Svar, loggar och länken kopieras inte.",
+    "duplicateInfo_zero": "Beskrivningen och de ansvariga personerna kopieras. Svar, loggar och länken kopieras inte.",
     "deleteSurvey": "Ta bort enkät",
     "deleteLabel": "Ta bort {{name}}",
     "deleteConfirm": "Ta bort enkäten {{name}}?"

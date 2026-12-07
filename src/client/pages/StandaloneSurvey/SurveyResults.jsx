@@ -22,6 +22,7 @@ const SurveyResults = ({
   openAnswerActions,
   exportMenu,
   groupSelector,
+  selectedGroupName,
 }) => {
   const { t } = useTranslation()
   const [showTable, setShowTable] = useShowTable()
@@ -34,6 +35,11 @@ const SurveyResults = ({
     <Card id="feedback-target-tab-content" sx={{ ...boxPrintStyle, maxWidth: PAGE_MAX_WIDTH }}>
       <CardContent sx={{ px: { md: 3 }, pt: { md: 3 } }}>
         {groupSelector && <Box sx={{ mb: 2, '@media print': { display: 'none' } }}>{groupSelector}</Box>}
+        {selectedGroupName && (
+          <Typography sx={{ display: 'none', mb: 2, '@media print': { display: 'block' } }}>
+            {t('standaloneSurvey:selectedGroup', { group: selectedGroupName, interpolation: { escapeValue: false } })}
+          </Typography>
+        )}
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mr: 'auto' }}>
             <Typography>{t('feedbackTargetView:respondents')}:</Typography>

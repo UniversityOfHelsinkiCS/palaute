@@ -11,7 +11,6 @@ import {
   Tooltip,
 } from '@mui/material'
 import { addDays } from 'date-fns'
-import _ from 'lodash'
 import { useSnackbar } from 'notistack'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -24,12 +23,13 @@ import useInteractiveMutation from '../../../../hooks/useInteractiveMutation'
 import { getLanguageValue } from '../../../../util/languageUtils'
 import { formatDate } from '../../../FeedbackTarget/tabs/FeedbackView/utils'
 import { fetchManagedSurvey, useAllSurveys, useCreateSurvey, useDeleteSurvey } from '../../../StandaloneSurvey/api'
+import { getManagePath } from '../../../StandaloneSurvey/paths'
 import SurveyDialog, { toPeriod } from '../../../StandaloneSurvey/SurveyDialog'
 
 const EMPTY_TEXT = { fi: '', sv: '', en: '' }
 
-/** "Staff survey 2025" becomes "Staff survey 2026" */
-const bumpYears = name => _.mapValues(name, value => value?.replace(/\b20\d\d\b/g, year => Number(year) + 1))
+// Names are plain text in confirm() and aria-labels, i18next would HTML-escape them
+const plain = { interpolation: { escapeValue: false } }
 
 const CreateDialog = ({ title, notice, initialValues, sourceSurveyId, onClose }) => {
   const navigate = useNavigate()
@@ -84,7 +84,7 @@ const DuplicateDialog = ({ source, onClose }) => {
       title={t('standaloneSurvey:duplicateSurvey')}
       notice={t('standaloneSurvey:duplicateInfo', { count: source.questions.length })}
       initialValues={{
-        name: { ...EMPTY_TEXT, ...bumpYears(source.name) },
+        name: { ...EMPTY_TEXT, ...source.name },
         description: { ...EMPTY_TEXT, ...source.description },
         opensAt: null,
         closesAt: null,
@@ -139,7 +139,7 @@ const StandaloneSurveysTab = () => {
             return (
               <TableRow key={survey.id}>
                 <TableCell>
-                  <MuiLink component={Link} to={`/standalone-surveys/${survey.id}`}>
+                  <MuiLink component={Link} to={getManagePath(survey)}>
                     {name}
                   </MuiLink>
                 </TableCell>
@@ -149,7 +149,7 @@ const StandaloneSurveysTab = () => {
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>
                   <Tooltip title={t('standaloneSurvey:duplicateSurvey')}>
                     <IconButton
-                      aria-label={t('standaloneSurvey:duplicateLabel', { name })}
+                      aria-label={t('standaloneSurvey:duplicateLabel', { name, ...plain })}
                       onClick={() => openDuplicate(survey.id)}
                     >
                       <FileCopyOutlined />
@@ -158,9 +158,10 @@ const StandaloneSurveysTab = () => {
                   {survey.responseCount === 0 && (
                     <Tooltip title={t('standaloneSurvey:deleteSurvey')}>
                       <IconButton
-                        aria-label={t('standaloneSurvey:deleteLabel', { name })}
+                        aria-label={t('standaloneSurvey:deleteLabel', { name, ...plain })}
                         onClick={() => {
-                          if (window.confirm(t('standaloneSurvey:deleteConfirm', { name }))) void remove(survey.id)
+                          if (window.confirm(t('standaloneSurvey:deleteConfirm', { name, ...plain })))
+                            void remove(survey.id)
                         }}
                       >
                         <DeleteOutlined />

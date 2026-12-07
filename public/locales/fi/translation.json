@@ -966,6 +966,7 @@
     "logsTab": "Lokit",
     "groupTitle": "Muut kyselyt",
     "noAnswersYet": "Tuloksia ei näytetä, koska kukaan ei ole vielä vastannut.",
+    "selectedGroup": "Ryhmä: {{group}}",
     "questionsLockedTooltip": "Kysymykset-välilehti ei käytössä: Kyselyä ei voi enää muokata sen avauduttua.",
     "copyQuestions": "Kopioi kysymykset toisesta kyselystä",
     "copyQuestionsInfo": "Kysymykset kopioidaan julkisuusasetuksineen, mutta avoimet kysymykset ovat aluksi yksityisiä.",
@@ -985,6 +986,7 @@
     "duplicateLabel": "Duplikoi {{name}}",
     "duplicateInfo_one": "Kuvaus, vastuuhenkilöt ja {{count}} kysymys kopioidaan. Avoimet kysymykset ovat aluksi yksityisiä. Vastauksia, lokeja ja linkkiä ei kopioida.",
     "duplicateInfo_other": "Kuvaus, vastuuhenkilöt ja {{count}} kysymystä kopioidaan. Avoimet kysymykset ovat aluksi yksityisiä. Vastauksia, lokeja ja linkkiä ei kopioida.",
+    "duplicateInfo_zero": "Kuvaus ja vastuuhenkilöt kopioidaan. Vastauksia, lokeja ja linkkiä ei kopioida.",
     "deleteSurvey": "Poista kysely",
     "deleteLabel": "Poista {{name}}",
     "deleteConfirm": "Poistetaanko kysely {{name}}?"

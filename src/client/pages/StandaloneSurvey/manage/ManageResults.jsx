@@ -26,6 +26,7 @@ const ManageResults = ({ survey, isOpen }) => {
   const [groupId, setGroupId] = useState('ALL')
   const results = useManagedResults(survey.id, groupId)
   const groups = getGroups(survey)
+  const selectedGroup = groups.find(group => group.id === groupId)
   const setPublicity = useSetQuestionPublicity(survey.id)
   const openAnswerActions = useOpenAnswerActions({
     hidePath: `/standalone-surveys/${survey.id}/hide-answer`,
@@ -46,6 +47,7 @@ const ManageResults = ({ survey, isOpen }) => {
         isResponsibleUser
         setQuestionPublicity={(questionId, isPublic) => setPublicity.mutateAsync({ questionId, isPublic })}
         openAnswerActions={openAnswerActions}
+        selectedGroupName={selectedGroup && getLanguageValue(selectedGroup.name, i18n.language)}
         groupSelector={
           groups.length > 1 && (
             <GroupSelector groupId={groupId} setGroupId={setGroupId} groups={groups} groupsAvailable />

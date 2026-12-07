@@ -7,6 +7,7 @@ import { Op } from 'sequelize'
 import { sequelize } from '../../db/dbConnection'
 import { StandaloneSurvey, StandaloneSurveyResponse, StandaloneSurveyResponsibleUser, User } from '../../models'
 import { ApplicationError } from '../../util/ApplicationError'
+import { logAfterSave } from '../questions/saveQuestions'
 import { assertCanManage, getAccess } from './access'
 import { getCopyLog, insertQuestionCopies } from './copyQuestions'
 import { createLog } from './logs'
@@ -61,7 +62,8 @@ export const createSurvey = async ({
     return created
   })
 
-  await createLog(survey.id, user, { created: true, opensAt, closesAt, ...(source && getCopyLog(source)) })
+  const copied = source?.surveyQuestions?.length ? getCopyLog(source) : {}
+  await logAfterSave(() => createLog(survey.id, user, { created: true, opensAt, closesAt, ...copied }))
 
   return survey
 }

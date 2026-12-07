@@ -1,7 +1,7 @@
 import { Add } from '@mui/icons-material'
 import { Menu, MenuItem, Box } from '@mui/material'
 import { FieldArray, Form, Formik, useField } from 'formik'
-import React, { useState, useRef, useId } from 'react'
+import React, { useState, useRef, useId, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { focusIndicatorStyle } from '../../util/accessibility'
@@ -104,6 +104,18 @@ const QuestionEditorForm = ({
   }
 
   const getAddButtonRef = type => (type === 'TEXT' ? textContentButtonRef : addButtonRef)
+
+  // Removing the last question remounts the add buttons in the empty state, so focus them again after it
+  const refocusTypeRef = useRef(null)
+  const focusAddButtonBeforeRemove = type => {
+    getAddButtonRef(type).current?.focus()
+    refocusTypeRef.current = type
+  }
+  useEffect(() => {
+    if (!refocusTypeRef.current) return
+    getAddButtonRef(refocusTypeRef.current).current?.focus()
+    refocusTypeRef.current = null
+  })
 
   const makePublicityToggle = question => isPublic => handlePublicityToggle(question, isPublic)
 
@@ -235,7 +247,7 @@ const QuestionEditorForm = ({
                             onRemove={() => {
                               // Move focus out of the card before removing it, otherwise Firefox does not
                               // announce the newly focused button
-                              getAddButtonRef(question.type).current?.focus()
+                              focusAddButtonBeforeRemove(question.type)
                               arrayHelpers.remove(index)
                               handleStopEditing()
                               saveChanges()
@@ -254,7 +266,7 @@ const QuestionEditorForm = ({
                             onCancelledNewExited={() => {
                               // Move focus out of the closed dialog before removing its card, otherwise
                               // Firefox does not announce the newly focused button
-                              getAddButtonRef(question.type).current?.focus()
+                              focusAddButtonBeforeRemove(question.type)
                               arrayHelpers.remove(index)
                             }}
                             onStartEditing={() => setEditingQuestionId(getQuestionId(question))}

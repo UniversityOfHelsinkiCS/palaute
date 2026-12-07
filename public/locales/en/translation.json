@@ -970,6 +970,7 @@
     "logsTab": "Logs",
     "groupTitle": "Other surveys",
     "noAnswersYet": "Results are not shown because nobody has answered yet.",
+    "selectedGroup": "Group: {{group}}",
     "questionsLockedTooltip": "Questions tab disabled: The survey can no longer be edited after it has opened.",
     "copyQuestions": "Copy questions from another survey",
     "copyQuestionsInfo": "The questions are copied with their publicity, except that open questions start private.",
@@ -989,6 +990,7 @@
     "duplicateLabel": "Duplicate {{name}}",
     "duplicateInfo_one": "The description, the responsible persons and {{count}} question are copied. Open questions start private. Answers, logs and the link aren't copied.",
     "duplicateInfo_other": "The description, the responsible persons and {{count}} questions are copied. Open questions start private. Answers, logs and the link aren't copied.",
+    "duplicateInfo_zero": "The description and the responsible persons are copied. Answers, logs and the link aren't copied.",
     "deleteSurvey": "Delete survey",
     "deleteLabel": "Delete {{name}}",
     "deleteConfirm": "Delete the survey {{name}}?"
