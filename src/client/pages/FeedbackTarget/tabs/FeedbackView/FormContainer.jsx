@@ -1,4 +1,4 @@
-import { Typography, Box, Card, CardContent, Alert, Stack, Divider } from '@mui/material'
+import { Typography, Box, Alert, Stack, Divider } from '@mui/material'
 import { Formik, Form, useFormikContext } from 'formik'
 import { useSnackbar } from 'notistack'
 import { useEffect, useRef, useState } from 'react'
@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import AlertLink from '../../../../components/common/AlertLink'
 import ConfirmDialog from '../../../../components/common/ConfirmDialog'
+import { ContentCard } from '../../../../components/common/ContentCard'
 import { NorButton } from '../../../../components/common/NorButton'
 import { FEEDBACK_HIDDEN_STUDENT_COUNT } from '../../../../util/common'
 import { useTranslationContext } from '../../../../util/translationContext'
@@ -220,13 +221,7 @@ const FormContainer = ({
                 submitCount={submitCount}
               />
             )}
-            {inTabPanel ? (
-              formContent
-            ) : (
-              <Card>
-                <CardContent sx={{ px: { md: 3 }, pt: { md: 3 } }}>{formContent}</CardContent>
-              </Card>
-            )}
+            {inTabPanel ? formContent : <ContentCard>{formContent}</ContentCard>}
 
             {showSubmitButton && (
               <Stack ref={actionsRef} spacing={2} sx={{ mt: 2, alignItems: 'flex-start' }}>
