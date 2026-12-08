@@ -298,7 +298,7 @@ const NavBar = ({ guest = false, reloadHome = false }) => {
       badgeCount: waitingFeedbackCount,
     },
     PUBLIC_COURSE_BROWSER_ENABLED &&
-      isStudent && {
+      (isStudent || (authorizedUser && !authorizedUser.isEmployee)) && {
         label: t('navBar:browseCourses'),
         to: '/search',
       },
