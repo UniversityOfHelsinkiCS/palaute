@@ -293,7 +293,7 @@ const NavBar = ({ guest = false, reloadHome = false }) => {
       badgeCount: waitingFeedbackCount,
     },
     PUBLIC_COURSE_BROWSER_ENABLED &&
-      !guest && {
+      isStudent && {
         label: t('navBar:browseCourses'),
         to: '/search',
       },
