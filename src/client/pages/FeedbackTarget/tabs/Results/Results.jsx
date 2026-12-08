@@ -26,15 +26,13 @@ import ResultsLayoutSwitch, { useOrderedLayout } from './ResultsLayoutSwitch'
 import { getCourseStartDate } from './utils'
 
 const NotEnoughFeedbacks = ({ t }) => (
-  <Box mb={2}>
-    <Alert severity="warning" data-testid="notEnoughFeedbacks">
-      {t('feedbackTargetResults:notEnoughFeedbacksInfo')}
-    </Alert>
-  </Box>
+  <Alert severity="warning" data-testid="notEnoughFeedbacks">
+    {t('feedbackTargetResults:notEnoughFeedbacksInfo')}
+  </Alert>
 )
 
 const NotEnoughStudents = ({ t }) => (
-  <Box my={2}>
+  <Box mt={2}>
     <Alert severity="warning" data-testid="notEnoughStudents">
       {t('feedbackTargetResults:notEnoughStudentsInfo', { count: FEEDBACK_HIDDEN_STUDENT_COUNT })}
     </Alert>

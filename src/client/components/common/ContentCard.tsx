@@ -13,6 +13,8 @@ export const ContentCard = forwardRef<HTMLDivElement, CardProps>(({ sx, ...props
         '--card-padding': theme.spacing(2),
         [theme.breakpoints.up('sm')]: { '--card-padding': theme.spacing(3) },
         p: 'var(--card-padding)',
+        // The padding alone sets the space at the bottom
+        '& > :last-child': { mb: 0 },
       }),
       sx
     )}

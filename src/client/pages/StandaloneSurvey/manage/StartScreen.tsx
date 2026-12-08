@@ -219,8 +219,8 @@ const StartScreen = ({ surveyId, sources, onStartFromScratch, onCopied }: StartS
             color="empty"
             icon={<ArrowBack />}
             onClick={() => switchStep(false)}
-            // The text button's own padding would push it in from the card's edges
-            sx={{ alignSelf: 'flex-start', ml: -1, mt: -0.75 }}
+            // The text button's padding, less the icon's own negative margin, would push it in from the card's edges
+            sx={{ alignSelf: 'flex-start', ml: -0.5, mt: -0.75 }}
           >
             {t('common:goBack')}
           </NorButton>

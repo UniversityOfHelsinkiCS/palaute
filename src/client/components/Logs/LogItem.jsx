@@ -4,7 +4,7 @@ import { format } from 'date-fns'
 import { OpenFeedbackContainer } from '../OpenFeedback/OpenFeedback'
 
 export const LogItem = ({ log, parseLogMessage }) => (
-  <OpenFeedbackContainer>
+  <OpenFeedbackContainer sx={{ '&:last-child': { mb: 0 } }}>
     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'end' }}>
       <Typography variant="body2" color="text.secondary">
         {format(new Date(log.createdAt), 'HH:mm dd.MM.yyyy')}
