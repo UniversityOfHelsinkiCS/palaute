@@ -23,7 +23,7 @@ Ungefär en vecka innan enkäten öppnas får de ansvariga lärarna och administ
 Som ansvarig lärare eller administratör för kursen kan du ändra kursenkätens datum:
 
 1. Välj [[navBar:myCourses]] och sedan kursen.
-2. Välj [[common:edit]] bredvid [[feedbackTargetView:feedbackPeriod]].
+2. Välj [[feedbackTargetSettings:editTimingButton]] under [[feedbackTargetView:feedbackPeriod]].
 3. Välj datumen under [[editFeedbackTarget:opensAt]] och [[editFeedbackTarget:closesAt]] i fönstret [[feedbackTargetSettings:editPeriodTitle]].
 4. Välj [[common:save]].
 
@@ -42,7 +42,7 @@ Beroende på enkätens status (kommande, öppen, stängd) kan du ändra följand
 > **Obs!** Lägg till dina egna frågor först: när enkäten har öppnats kan de inte längre ändras.
 
 1. Välj [[navBar:myCourses]] och sedan kursen.
-2. Välj [[common:edit]] bredvid [[feedbackTargetView:feedbackPeriod]].
+2. Välj [[feedbackTargetSettings:editTimingButton]] under [[feedbackTargetView:feedbackPeriod]].
 3. Välj [[editFeedbackTarget:openImmediately]] i fönstret.
 4. Bekräfta genom att välja [[editFeedbackTarget:openFeedbackImmediatelyDialogConfirm]].
 

@@ -20,7 +20,7 @@ Norppa (norppa.helsinki.fi) is the course feedback system of the University of H
 ## How surveys work
 
 - Every survey is upcoming, open or closed, decided only by its opening and closing dates. There's no publish, activate, draft or send step: a survey opens by itself at 00:00 on its opening date and closes at 23:59 on its closing date (Finnish time).
-- The questions can be edited only until the survey opens. Each question is saved on its own; there's nothing else to save or publish. If the survey's questions were saved elsewhere (by someone else or in another browser tab) after this editor last loaded or saved them, the save is refused with [[questionEditor:changedElsewhere]], and so is every later save in that editor until the page is reloaded; the change must then be made again. Closing or reloading the page while a save is still running or has failed asks for confirmation; moving to another page in Norppa doesn't, and drops the change.
+- The questions can be edited only until the survey opens. Each question is saved on its own; there's nothing else to save or publish. If the survey's questions were saved elsewhere (by someone else or in another browser tab) after this editor last loaded or saved them, the save is refused with [[questionEditor:changedElsewhere]], and so is every later save in that editor until the page is reloaded; the change must then be made again. Closing or reloading the page while a save is still running or has failed asks for confirmation; moving to another page in Norppa doesn't: a running save still finishes, but a failed change is dropped.
 - Answering is voluntary for students. While a survey is open, they can change or delete their answers by opening the survey again; after it closes, they still see their own answers there, but no one can change or remove an answer in Norppa.
 - Answers a respondent has filled in but not sent ([[feedbackView:submitButton]]; in other surveys [[feedbackView:submitButton_standalone]]), and changes not yet saved with [[feedbackView:saveChangesButton]], are kept only in that browser tab until they send or discard them ([[feedbackView:discardChanges]]) or close the tab. Nothing reaches Norppa before sending.
 - Only the survey's questions and text sections have Finnish, Swedish and English versions. Everything else teachers write, such as counter feedback, reminder messages and replies to continuous feedback, is one text that everyone sees as written; to reach students in two languages, write both in the same text.
@@ -35,7 +35,7 @@ There are four kinds of surveys. When it matters, check which one the user means
 **Course survey**: one per course realisation, created automatically from Sisu (see "Which courses get a survey").
 
 - Teachers and students come from Sisu and stay up to date. Has the university level and programme questions.
-- Dates: the [[common:edit]] button next to the dates under [[feedbackTargetView:feedbackPeriod]] on the course page, with automatic default dates.
+- Dates: the [[feedbackTargetSettings:editTimingButton]] button under the [[feedbackTargetView:feedbackPeriod]] dates on the course page, with automatic default dates.
 - Has continuous feedback and interim feedback. Appears in [[navBar:courseSummary]].
 - Can't be deleted, not even by support.
 
@@ -61,7 +61,7 @@ All three work the same way in the [[feedbackTargetView:surveyQuestionsTab]], [[
 - Anyone with its link who logs in can answer, students or staff. Norppa sends no emails and has no reminder; the responsible persons share the link from its [[feedbackTargetView:shareTab]] tab themselves. The link can't be changed.
 - One answer per person. While the survey is open, the respondent can edit it or remove it with [[standaloneSurvey:deleteAnswer]].
 - Responsible persons find it in [[navBar:myCourses]] under [[standaloneSurvey:groupTitle]], in the tab matching the survey's own dates. Its page has [[common:preview]], [[feedbackTargetView:surveyQuestionsTab]], [[feedbackTargetView:feedbacksTab]], [[feedbackTargetView:shareTab]] and [[standaloneSurvey:logsTab]] tabs, and an [[organisationSurveys:editSurvey]] button for the name, description, dates and responsible persons. Once it has opened, the questions and the opening date are locked; the closing date can still be changed.
-- While it has no questions, its [[feedbackTargetView:surveyQuestionsTab]] tab offers two choices. [[standaloneSurvey:startCopy]] lists the latest surveys they manage, each with [[standaloneSurvey:startCopySource]], and any other survey they manage can be picked from the full list. [[standaloneSurvey:startFromScratch]] has [[questionEditor:addQuestion]] and [[questionEditor:addTextualContent]]. Copying takes all questions of the chosen survey: open questions are copied as not public, the others keep their publicity.
+- While it has no questions, its [[feedbackTargetView:surveyQuestionsTab]] tab offers two choices. [[standaloneSurvey:startCopy]] (shown only if they manage a survey with questions) lists the latest such surveys, each with [[standaloneSurvey:startCopySource]], and any other survey they manage can be picked from the full list. [[standaloneSurvey:startFromScratch]] has [[questionEditor:addQuestion]] and [[questionEditor:addTextualContent]]. Copying takes all questions of the chosen survey: open questions are copied as not public, the others keep their publicity.
 - It can have a grouping question, whose options the responsible persons write. Answers by group are shown however few they are.
 - Results: responsible persons see all answers, hide open answers and set questions public as in course surveys. Respondents see the public questions' answers after answering; once it has closed, anyone with the link sees them. There's no minimum number of students or answers, no [[feedbackTargetView:studentsWithFeedbackTab]] list, no counter feedback, and it's not in [[navBar:courseSummary]].
 
@@ -116,7 +116,7 @@ The other tabs:
 
 Course surveys are created automatically for course realisations of these Sisu types: lab work, online teaching, field course, project, lectures, small group teaching, seminar, blended teaching, contact teaching and distance teaching, and for Language Centre independent-work projects.
 
-- Other types, such as exams, theses, essays, independent work and training, get no survey. Credits don't matter. Support can enable a survey for some of these types (independent work, essays, training, master's theses) but not for exams.
+- Other types, such as exams, theses, essays, independent work and training, get no survey. Credits don't matter. Support can enable a survey for a single realisation of any of these types, exams included.
 - No survey either if the realisation is cancelled, archived or a draft in Sisu, has no end date, or isn't linked to a course unit.
 - A degree programme's admins can switch feedback off per course unit ([[organisationSettings:settingsTab]] > [[organisationSettings:courseSettings]]), for all its realisations. Teachers then see [[teacherView:disabledCourseWarning]] in [[navBar:myCourses]] and [[feedbackTargetView:feedbackDisabled]] on the course page; students can't open the survey and no emails are sent.
 - One realisation has one survey, even if it belongs to several course units.
@@ -127,7 +127,7 @@ Course surveys are created automatically for course realisations of these Sisu t
 - Courses, teachers, roles and course dates are updated every night; Sisu changes show in Norppa the next morning. A new course's survey also appears the next morning.
 - New student enrolments are usually added within 1-2 hours. Only confirmed enrolments (status enrolled) count; if Sisu confirms an enrolment later, the student appears the next morning.
 - Answer counts are shown as answers/enrolled students, e.g. 3/20, next to [[feedbackTargetView:respondents]] on the survey's page and on each survey in [[navBar:myCourses]]. 0/0 means Norppa has no enrolled students for the course yet: enrolments aren't confirmed in Sisu, or the counts haven't updated yet (overnight and when answers come in).
-- A student whose enrolment is cancelled is removed the next night, unless they've already been emailed the survey link or have answered; after that they stay on the survey, can still answer and count in the enrolled total. All enrolled students are emailed the link when the survey opens, so a cancellation after opening doesn't remove the student.
+- A student whose enrolment is cancelled is removed the next night, unless they've already been emailed the survey link or have answered; after that they stay on the survey, can still answer and count in the enrolled total. All enrolled students are emailed the link at 11:15 on the opening day, so a cancellation after that doesn't remove the student.
 - Groups defined in Sisu (study sub-groups) become groups within the one survey, not separate surveys.
 
 ## Changing when a survey is open
@@ -136,7 +136,7 @@ Opening a survey or course feedback (e.g. "how do I open the course feedback", "
 
 **Course survey.** By default it opens at 00:00 on the day after the course's last day in Sisu and closes at 23:59 14 days later, so it's open for about 15 days. Only the course dates in Sisu count, not teaching events; if they run past the teaching (e.g. to include the exam), the survey opens later accordingly.
 
-The course page shows [[feedbackTargetView:coursePeriod]] and [[feedbackTargetView:feedbackPeriod]]. A responsible teacher changes the dates with [[common:edit]] next to the feedback period, which opens [[feedbackTargetSettings:editPeriodTitle]] with [[editFeedbackTarget:opensAt]] and [[editFeedbackTarget:closesAt]]:
+The course page shows [[feedbackTargetView:coursePeriod]] and [[feedbackTargetView:feedbackPeriod]]. A responsible teacher changes the dates with [[feedbackTargetSettings:editTimingButton]] under the feedback period, which opens [[feedbackTargetSettings:editPeriodTitle]] with [[editFeedbackTarget:opensAt]] and [[editFeedbackTarget:closesAt]]:
 
 - Before the survey opens, both dates can be changed, and [[editFeedbackTarget:openImmediately]] opens it right away and emails the students.
 - While it's open, only the closing date can be changed, e.g. extended past grading or moved to today to close it that evening. There's no maximum length and no button to close it at once.
@@ -289,7 +289,6 @@ Don't suggest these; they don't exist:
 - teachers deleting answers or continuous feedback (responsible teachers and programme admins can only hide open answers);
 - choosing an audience for the answers, such as everyone or staff only (each question is only public or not public);
 - automatic reminder emails to students during the feedback period;
-- a survey for an exam realisation;
 - deleting a course survey.
 
 ## When to contact support

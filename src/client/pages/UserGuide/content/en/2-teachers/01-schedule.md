@@ -23,7 +23,7 @@ About a week before the survey opens, the responsible teachers and administrativ
 As a responsible teacher or administrative person of the course, you can change a course survey's dates:
 
 1. Go to [[navBar:myCourses]] and choose the course.
-2. Next to [[feedbackTargetView:feedbackPeriod]], click [[common:edit]].
+2. Under [[feedbackTargetView:feedbackPeriod]], click [[feedbackTargetSettings:editTimingButton]].
 3. In the [[feedbackTargetSettings:editPeriodTitle]] window, choose the dates under [[editFeedbackTarget:opensAt]] and [[editFeedbackTarget:closesAt]].
 4. Click [[common:save]].
 
@@ -42,7 +42,7 @@ Depending on the survey's state (upcoming, open, closed), the responsible teache
 (Note: add your own questions first, as they can't be changed once the survey is open.)
 
 1. Go to [[navBar:myCourses]] and choose the course.
-2. Next to [[feedbackTargetView:feedbackPeriod]], click [[common:edit]].
+2. Under [[feedbackTargetView:feedbackPeriod]], click [[feedbackTargetSettings:editTimingButton]].
 3. In the window, click [[editFeedbackTarget:openImmediately]].
 4. Confirm with [[editFeedbackTarget:openFeedbackImmediatelyDialogConfirm]].
 

@@ -23,7 +23,7 @@ Noin viikkoa ennen kyselyn avautumista vastuuopettajat ja hallintohenkilöt saav
 Kurssin vastuuopettajana tai hallintohenkilönä voit muuttaa kurssipalautekyselyn päivämääriä:
 
 1. Valitse [[navBar:myCourses]] ja sieltä kurssi.
-2. Klikkaa [[common:edit]] kohdan [[feedbackTargetView:feedbackPeriod]] vieressä.
+2. Klikkaa [[feedbackTargetSettings:editTimingButton]] kohdan [[feedbackTargetView:feedbackPeriod]] alla.
 3. Valitse ikkunassa [[feedbackTargetSettings:editPeriodTitle]] päivämäärät kohtiin [[editFeedbackTarget:opensAt]] ja [[editFeedbackTarget:closesAt]].
 4. Klikkaa [[common:save]].
 
@@ -42,7 +42,7 @@ Vastuuopettaja voi kurssipalautekyselyn tilasta (tuleva, aktiivinen, päättynyt
 (huom.! Lisää omat kysymyksesi ensin: kun kysely on auki, niitä ei voi enää muuttaa.)
 
 1. Valitse [[navBar:myCourses]] ja sieltä kurssi.
-2. Klikkaa [[common:edit]] kohdan [[feedbackTargetView:feedbackPeriod]] vieressä.
+2. Klikkaa [[feedbackTargetSettings:editTimingButton]] kohdan [[feedbackTargetView:feedbackPeriod]] alla.
 3. Klikkaa ikkunassa [[editFeedbackTarget:openImmediately]].
 4. Vahvista valitsemalla [[editFeedbackTarget:openFeedbackImmediatelyDialogConfirm]].
 
