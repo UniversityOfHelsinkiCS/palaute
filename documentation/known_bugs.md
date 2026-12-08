@@ -14,14 +14,6 @@ On courses with fewer than five students, only the Results tab limits the answer
 
 Fix: store the consent with the answer, and check the role on the server.
 
-### A teacher can reply to any course's continuous feedback
-
-`src/server/routes/continuousFeedback/continuousFeedbackController.ts:88-115`
-
-`respondToFeedback` checks the user's rights to `:id`, then loads the feedback by `continuousFeedbackId` alone. A responsible teacher of any course can reply to any continuous feedback, and the reply is emailed to that student.
-
-Fix: check that the feedback's `feedbackTargetId` is `:id`.
-
 ### Read rights get every open answer of an organisation
 
 `src/server/routes/organisations/organisationController.ts:205-220`, `src/server/services/organisations/getOpenFeedbackByOrganisation.ts`
@@ -63,6 +55,14 @@ Fix: don't update the dates once `opensAt` has passed.
 `!studySubGroups?.length > 1` parses as `(!length) > 1`, which is always false. So study group sets with only one sub-group still create groups, and teachers get a pointless group filter. The `return` there also exits the whole callback, so fixing only the condition would skip the remaining study group sets.
 
 Fix: `if ((studySubGroups?.length ?? 0) <= 1) continue`, or the equivalent in a loop.
+
+### Disabling a course with no users leaves its feedback target behind
+
+`updater/src/updater/updateCoursesAndTeacherFeedbackTargets/updateCoursesAndTeacherFeedbackTargets.js:302-324`
+
+`deleteCancelledCourses` finds the courses to delete by joining `user_feedback_targets` to `feedback_targets`. A course with no user feedback targets (no responsible teachers and no enrolments) gives no row, so nothing is deleted. This happens when an admin switches off a course in Admin → Enable courses, and when the updater deletes cancelled or missing courses. The feedback target and course realisation stay in the database.
+
+Fix: use a `LEFT JOIN` and delete when the feedback count is 0, including courses with no user feedback targets.
 
 ### Reopening a standalone survey can publish unchecked open answers
 

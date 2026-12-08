@@ -150,7 +150,14 @@ const respondToFeedback = async (req: AuthenticatedRequest, res: Response) => {
 
   if (!access?.canRespondToContinuousFeedback()) throw ApplicationError.Forbidden()
 
-  const continuousFeedback = await ContinuousFeedback.findByPk(continuousFeedbackId)
+  const continuousFeedback = await ContinuousFeedback.findOne({
+    where: {
+      id: continuousFeedbackId,
+      feedbackTargetId,
+    },
+  })
+
+  if (!continuousFeedback) throw ApplicationError.NotFound('Continuous feedback not found')
 
   if (!response && !continuousFeedback.responseEmailSent) {
     throw ApplicationError.BadRequest('Response missing')
@@ -180,7 +187,14 @@ const deleteFeedback = async (req: AuthenticatedRequest, res: Response) => {
 
   if (!access?.canAdminDeleteFeedback()) throw ApplicationError.Forbidden()
 
-  const continuousFeedback = await ContinuousFeedback.findByPk(continuousFeedbackId)
+  const continuousFeedback = await ContinuousFeedback.findOne({
+    where: {
+      id: continuousFeedbackId,
+      feedbackTargetId,
+    },
+  })
+
+  if (!continuousFeedback) throw ApplicationError.NotFound('Continuous feedback not found')
 
   await continuousFeedback.destroy()
 
