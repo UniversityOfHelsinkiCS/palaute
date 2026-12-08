@@ -1,7 +1,5 @@
 import { DeleteOutlined, EditOutlined, FileCopyOutlined } from '@mui/icons-material'
 import {
-  Card,
-  CardContent,
   Box,
   Chip,
   Dialog,
@@ -21,6 +19,7 @@ import { LANGUAGES } from '../../util/common'
 import { useQuestionLanguage } from '../../util/questionLanguageContext'
 import { useTranslationContext } from '../../util/translationContext'
 import ConfirmDialog from '../common/ConfirmDialog'
+import { ContentCard } from '../common/ContentCard'
 import FormikRadioButtons from '../common/FormikRadioButtons'
 import FormikSwitch from '../common/FormikSwitch'
 import { NorButton } from '../common/NorButton'
@@ -293,202 +292,198 @@ const QuestionCard = ({
   const editTitle = question.type === 'TEXT' ? t('questionEditor:editTextualContent') : t('questionEditor:editQuestion')
   const dialogTitle = isNew ? t('questionEditor:addQuestionType', { type: title.toLowerCase() }) : editTitle
 
+  // The grouping question is a section of the grouping card, not a card of its own
+  const Container = isGrouping ? Box : ContentCard
+
   return (
-    <Card
-      sx={isGrouping ? { px: '0.5rem', pb: '0.5rem' } : { mt: '0.5rem', p: '0.5rem' }}
-      elevation={isGrouping ? 0 : 2}
-    >
-      <CardContent>
-        {!isGrouping && (
-          <Grid
-            container
-            direction="row"
-            spacing="0.5rem"
-            sx={{ justifyContent: 'space-between', alignItems: 'center', mb: '1.5rem' }}
-          >
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <Box sx={{ display: 'flex', gap: '0.5rem' }}>
-                <Chip label={title} variant="outlined" />
-              </Box>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 4 }} sx={{ display: 'flex', justifyContent: { xs: 'start', sm: 'center' } }}>
-              {question.type !== 'TEXT' && question.type !== 'OPEN' && !isEditing && (
-                <QuestionPublicityToggle
-                  questionId={question.id}
-                  checked={question.public}
-                  disabled={!question.publicityConfigurable || !question.id}
-                  onChange={() => void handlePublicityToggle(!question.public)}
-                  questionLabel={questionLabel}
-                />
-              )}
-            </Grid>
-            <Grid size={{ xs: 12, sm: 4 }} sx={{ display: 'flex', justifyContent: { xs: 'start', sm: 'end' } }}>
-              {question.chip && <Chip label={t(question.chip)} variant="outlined" />}
-            </Grid>
-          </Grid>
-        )}
-        <Dialog
-          open={isEditing}
-          onClose={handleCancelEditing}
-          maxWidth={false}
-          fullWidth
-          scroll={isNarrow ? 'body' : 'paper'}
-          aria-labelledby={dialogTitleId}
-          // Move focus only after the transitions: while the dialog is open the rest of the page
-          // is aria-hidden, and Firefox does not announce focus moved into hidden content
-          slotProps={{
-            transition: {
-              onEntered: () => editorRef.current?.focusFirst?.(),
-              onExited: handleDialogExited,
-            },
-          }}
+    <Container sx={isGrouping ? { pt: 2 } : { mt: '0.5rem' }}>
+      {!isGrouping && (
+        <Grid
+          container
+          direction="row"
+          spacing="0.5rem"
+          sx={{ justifyContent: 'space-between', alignItems: 'center', mb: '1.5rem' }}
         >
-          <DialogTitle id={dialogTitleId}>{dialogTitle}</DialogTitle>
-          <DialogContent>
-            <EditorComponent
-              ref={editorRef}
-              name={name}
-              languages={LANGUAGES}
-              editorLevel={editorLevel}
-              showMissingOptionsError={showMissingOptionsError}
-            />
-          </DialogContent>
-          <DialogActions sx={{ p: '1.5rem' }}>
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: { xs: 'column', sm: 'row' },
-                flexWrap: 'wrap',
-                alignItems: { xs: 'stretch', sm: 'flex-start' },
-                gap: '1rem',
-                width: '100%',
-              }}
-            >
-              <EditActions
-                showPublicity={!isText}
-                // Until the question's first save returns, the save would ignore a publicity change
-                publicityConfigurable={publicityConfigurable && (isNew || Boolean(question.id))}
-                isPublic={question.public}
-                showRequiredToggle={requiredConfigurable}
-                name={name}
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <Box sx={{ display: 'flex', gap: '0.5rem' }}>
+              <Chip label={title} variant="outlined" />
+            </Box>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }} sx={{ display: 'flex', justifyContent: { xs: 'start', sm: 'center' } }}>
+            {question.type !== 'TEXT' && question.type !== 'OPEN' && !isEditing && (
+              <QuestionPublicityToggle
+                questionId={question.id}
+                checked={question.public}
+                disabled={!question.publicityConfigurable || !question.id}
+                onChange={() => void handlePublicityToggle(!question.public)}
+                questionLabel={questionLabel}
               />
-              <Box
-                sx={{
-                  ml: { xs: 0, sm: 'auto' },
-                  alignSelf: { xs: 'stretch', sm: 'flex-end' },
-                  display: 'flex',
-                  gap: '1rem',
-                }}
-              >
-                <NorButton data-testid="question-card-save-edit" color="primary" onClick={handleStopEditing}>
-                  {t('questionEditor:done')}
-                </NorButton>
-                <NorButton data-testid="question-card-cancel-edit" color="cancel" onClick={handleCancelEditing}>
-                  {t('common:cancel')}
-                </NorButton>
-              </Box>
-            </Box>
-          </DialogActions>
-          <ConfirmDialog
-            open={emptyOptionsDialogOpen}
-            onClose={() => setEmptyOptionsDialogOpen(false)}
-            onConfirm={handleConfirmEmptyOptionsRemoval}
-            onExited={handleEmptyOptionsDialogExited}
-            title={t('questionEditor:removeEmptyOptionsTitle')}
-            content={t(
-              emptyOptionCount === 1
-                ? 'questionEditor:removeEmptyOptionsConfirmationOne'
-                : 'questionEditor:removeEmptyOptionsConfirmationMany',
-              { count: emptyOptionCount }
             )}
-            confirmLabel={t('questionEditor:removeEmptyOptionsAndSave')}
-            testId="question-card-remove-empty-options"
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }} sx={{ display: 'flex', justifyContent: { xs: 'start', sm: 'end' } }}>
+            {question.chip && <Chip label={t(question.chip)} variant="outlined" />}
+          </Grid>
+        </Grid>
+      )}
+      <Dialog
+        open={isEditing}
+        onClose={handleCancelEditing}
+        maxWidth={false}
+        fullWidth
+        scroll={isNarrow ? 'body' : 'paper'}
+        aria-labelledby={dialogTitleId}
+        // Move focus only after the transitions: while the dialog is open the rest of the page
+        // is aria-hidden, and Firefox does not announce focus moved into hidden content
+        slotProps={{
+          transition: {
+            onEntered: () => editorRef.current?.focusFirst?.(),
+            onExited: handleDialogExited,
+          },
+        }}
+      >
+        <DialogTitle id={dialogTitleId}>{dialogTitle}</DialogTitle>
+        <DialogContent>
+          <EditorComponent
+            ref={editorRef}
+            name={name}
+            languages={LANGUAGES}
+            editorLevel={editorLevel}
+            showMissingOptionsError={showMissingOptionsError}
           />
-        </Dialog>
-        <ConfirmDialog
-          open={removeDialogOpen}
-          onClose={() => setRemoveDialogOpen(false)}
-          onConfirm={handleConfirmRemove}
-          // The remove button disappears with the card, so focus is moved elsewhere by onRemove
-          disableRestoreFocus={removeConfirmed}
-          onExited={handleRemoveDialogExited}
-          title={t('questionEditor:removeQuestionConfirmationTitle')}
-          content={
-            questionLabel
-              ? t(
-                  isText
-                    ? 'questionEditor:removeTextualContentLabelConfirmation'
-                    : 'questionEditor:removeQuestionLabelConfirmation',
-                  { label: questionLabel }
-                )
-              : t(
-                  isText
-                    ? 'questionEditor:removeTextualContentConfirmation'
-                    : 'questionEditor:removeQuestionConfirmation'
-                )
-          }
-          confirmLabel={removeLabel}
-          confirmColor="error"
-          testId="question-card-remove"
-        />
-        <Box sx={{ mb: canEdit ? 2 : 0 }}>
-          <PreviewComponent question={question} language={language} />
-        </Box>
-        {canEdit && (
-          <ActionsContainer>
+        </DialogContent>
+        <DialogActions sx={{ p: '1.5rem' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: { xs: 'column', sm: 'row' },
+              flexWrap: 'wrap',
+              alignItems: { xs: 'stretch', sm: 'flex-start' },
+              gap: '1rem',
+              width: '100%',
+            }}
+          >
+            <EditActions
+              showPublicity={!isText}
+              // Until the question's first save returns, the save would ignore a publicity change
+              publicityConfigurable={publicityConfigurable && (isNew || Boolean(question.id))}
+              isPublic={question.public}
+              showRequiredToggle={requiredConfigurable}
+              name={name}
+            />
             <Box
               sx={{
+                ml: { xs: 0, sm: 'auto' },
+                alignSelf: { xs: 'stretch', sm: 'flex-end' },
                 display: 'flex',
-                flexDirection: { xs: 'column', sm: 'row' },
-                alignItems: { xs: 'stretch', sm: 'center' },
-                flexWrap: 'wrap',
-                gap: '16px',
+                gap: '1rem',
               }}
             >
-              {canDuplicate && (
-                <NorButton
-                  icon={<FileCopyOutlined />}
-                  onClick={onCopy}
-                  color="secondary"
-                  aria-label={actionLabel(
-                    isText ? 'questionEditor:duplicateTextualContentLabel' : 'questionEditor:duplicateQuestionLabel'
-                  )}
-                >
-                  {t('questionEditor:duplicate')}
-                </NorButton>
-              )}
-              <NorButton
-                color="secondary"
-                onClick={() => {
-                  snapshotRef.current = question
-                  onStartEditing()
-                }}
-                data-testid="editQuestion"
-                ref={editButtonRef}
-                icon={<EditOutlined />}
-                aria-label={actionLabel(
-                  isText ? 'questionEditor:editTextualContentLabel' : 'questionEditor:editQuestionLabel'
-                )}
-              >
-                {t('common:edit')}
+              <NorButton data-testid="question-card-save-edit" color="primary" onClick={handleStopEditing}>
+                {t('questionEditor:done')}
               </NorButton>
-              <NorButton
-                color="cancel"
-                onClick={() => setRemoveDialogOpen(true)}
-                data-testid="removeQuestion"
-                icon={<DeleteOutlined />}
-                aria-label={actionLabel(
-                  isText ? 'questionEditor:removeTextualContentLabel' : 'questionEditor:removeQuestionLabel'
-                )}
-              >
-                {removeLabel}
+              <NorButton data-testid="question-card-cancel-edit" color="cancel" onClick={handleCancelEditing}>
+                {t('common:cancel')}
               </NorButton>
             </Box>
-            {onMoveUp && <OrderButtons {...orderButtonsProps} />}
-          </ActionsContainer>
-        )}
-      </CardContent>
-    </Card>
+          </Box>
+        </DialogActions>
+        <ConfirmDialog
+          open={emptyOptionsDialogOpen}
+          onClose={() => setEmptyOptionsDialogOpen(false)}
+          onConfirm={handleConfirmEmptyOptionsRemoval}
+          onExited={handleEmptyOptionsDialogExited}
+          title={t('questionEditor:removeEmptyOptionsTitle')}
+          content={t(
+            emptyOptionCount === 1
+              ? 'questionEditor:removeEmptyOptionsConfirmationOne'
+              : 'questionEditor:removeEmptyOptionsConfirmationMany',
+            { count: emptyOptionCount }
+          )}
+          confirmLabel={t('questionEditor:removeEmptyOptionsAndSave')}
+          testId="question-card-remove-empty-options"
+        />
+      </Dialog>
+      <ConfirmDialog
+        open={removeDialogOpen}
+        onClose={() => setRemoveDialogOpen(false)}
+        onConfirm={handleConfirmRemove}
+        // The remove button disappears with the card, so focus is moved elsewhere by onRemove
+        disableRestoreFocus={removeConfirmed}
+        onExited={handleRemoveDialogExited}
+        title={t('questionEditor:removeQuestionConfirmationTitle')}
+        content={
+          questionLabel
+            ? t(
+                isText
+                  ? 'questionEditor:removeTextualContentLabelConfirmation'
+                  : 'questionEditor:removeQuestionLabelConfirmation',
+                { label: questionLabel }
+              )
+            : t(
+                isText ? 'questionEditor:removeTextualContentConfirmation' : 'questionEditor:removeQuestionConfirmation'
+              )
+        }
+        confirmLabel={removeLabel}
+        confirmColor="error"
+        testId="question-card-remove"
+      />
+      <Box sx={{ mb: canEdit ? 2 : 0 }}>
+        <PreviewComponent question={question} language={language} />
+      </Box>
+      {canEdit && (
+        <ActionsContainer>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: { xs: 'column', sm: 'row' },
+              alignItems: { xs: 'stretch', sm: 'center' },
+              flexWrap: 'wrap',
+              gap: '16px',
+            }}
+          >
+            {canDuplicate && (
+              <NorButton
+                icon={<FileCopyOutlined />}
+                onClick={onCopy}
+                color="secondary"
+                aria-label={actionLabel(
+                  isText ? 'questionEditor:duplicateTextualContentLabel' : 'questionEditor:duplicateQuestionLabel'
+                )}
+              >
+                {t('questionEditor:duplicate')}
+              </NorButton>
+            )}
+            <NorButton
+              color="secondary"
+              onClick={() => {
+                snapshotRef.current = question
+                onStartEditing()
+              }}
+              data-testid="editQuestion"
+              ref={editButtonRef}
+              icon={<EditOutlined />}
+              aria-label={actionLabel(
+                isText ? 'questionEditor:editTextualContentLabel' : 'questionEditor:editQuestionLabel'
+              )}
+            >
+              {t('common:edit')}
+            </NorButton>
+            <NorButton
+              color="cancel"
+              onClick={() => setRemoveDialogOpen(true)}
+              data-testid="removeQuestion"
+              icon={<DeleteOutlined />}
+              aria-label={actionLabel(
+                isText ? 'questionEditor:removeTextualContentLabel' : 'questionEditor:removeQuestionLabel'
+              )}
+            >
+              {removeLabel}
+            </NorButton>
+          </Box>
+          {onMoveUp && <OrderButtons {...orderButtonsProps} />}
+        </ActionsContainer>
+      )}
+    </Container>
   )
 }
 

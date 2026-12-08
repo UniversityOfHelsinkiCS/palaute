@@ -5,7 +5,6 @@ import {
   AccordionSummary,
   Box,
   Divider,
-  Paper,
   Stack,
   TableContainer,
   Table,
@@ -24,6 +23,7 @@ import { focusIndicatorStyle } from '../../util/accessibility'
 import { getAllTranslations, getLanguageValue } from '../../util/languageUtils'
 import { useQuestionLanguage } from '../../util/questionLanguageContext'
 import { useTranslationContext } from '../../util/translationContext'
+import { ContentCard } from '../common/ContentCard'
 import { NorButton } from '../common/NorButton'
 import QuestionPublicityToggle from '../common/QuestionPublicityToggle'
 import TeacherChip from '../common/TeacherChip'
@@ -89,7 +89,7 @@ const GroupingQuestionChips = ({ questionId, isPublic, questionLabel }) => {
   const { t } = useTranslation()
 
   return (
-    <Box sx={{ px: '1.5rem', pt: '1.5rem' }}>
+    <Box>
       <Grid
         container
         direction="row"
@@ -159,7 +159,7 @@ const GroupingQuestionSettings = ({
   }
 
   return (
-    <Paper>
+    <ContentCard>
       <Box>
         <GroupingQuestionChips
           questionId={groupingQuestion?.id}
@@ -170,7 +170,8 @@ const GroupingQuestionSettings = ({
           elevation={0}
           disableGutters
           slotProps={{ heading: { component: 'div' } }}
-          sx={{ mx: '1rem', '&:before': { display: 'none' } }}
+          // The summary's own padding lines its icon up with the card's content
+          sx={{ mx: -1, '&:before': { display: 'none' } }}
         >
           <AccordionSummary
             expandIcon={<ExpandMore />}
@@ -191,10 +192,10 @@ const GroupingQuestionSettings = ({
             {groups.length > 0 && <GroupInformation groups={groups} />}
           </AccordionDetails>
         </Accordion>
-        <Divider sx={{ mx: '1.5rem', mt: '0.5rem' }} />
+        <Divider sx={{ mt: '0.5rem' }} />
         <Box>
           {!groupingQuestion && (
-            <Box sx={{ px: '1.5rem', pt: '1rem', pb: '1.5rem' }}>
+            <Box sx={{ pt: 2 }}>
               <Typography>{`${t('groups:noGroupingQuestion')}${automaticGroupingInfo}`}</Typography>
               <Box sx={{ mt: '1rem' }}>
                 <NorButton ref={addButtonRef} onClick={handleAddGroupingQuestion} color="secondary" icon={<Add />}>
@@ -221,7 +222,7 @@ const GroupingQuestionSettings = ({
           />
         )}
       </Box>
-    </Paper>
+    </ContentCard>
   )
 }
 
