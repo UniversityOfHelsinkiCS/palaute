@@ -13,10 +13,12 @@ import {
   VisibilityOutlined,
 } from '@mui/icons-material'
 /** @jsxImportSource @emotion/react */
-import { Box, Card, CardContent } from '@mui/material'
+import { Box } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { Navigate, Outlet, Route, Routes, useMatch } from 'react-router-dom'
 
+import { CardHeading } from '../../components/common/CardHeading'
+import { ContentCard } from '../../components/common/ContentCard'
 import ErrorView from '../../components/common/ErrorView'
 import ProtectedRoute from '../../components/common/ProtectedRoute'
 import Title from '../../components/common/Title'
@@ -39,7 +41,6 @@ import {
   FeedbackTargetTab,
   FeedbackTargetTabDivider,
 } from './FeedbackTargetTabs'
-import TabHeading from './TabHeading'
 import ContinuousFeedback from './tabs/ContinuousFeedback'
 import EditFeedbackResponse from './tabs/EditFeedbackResponse'
 import FeedbackView from './tabs/FeedbackView'
@@ -54,38 +55,37 @@ import Share from './tabs/Share'
 import StudentsWithFeedback from './tabs/StudentsWithFeedback'
 const generateTabpanelId = tabId => tabId.replace('-tab-', '-tabpanel-')
 
-const TabCard = ({ tabId, children }) => (
-  <Card role="tabpanel" id={generateTabpanelId(tabId)} aria-labelledby={tabId} sx={{ overflow: 'visible' }}>
+const TabCard = ({ tabId, sx, children }) => (
+  <ContentCard
+    role="tabpanel"
+    id={generateTabpanelId(tabId)}
+    aria-labelledby={tabId}
+    sx={{ overflow: 'visible', ...sx }}
+  >
     {children}
-  </Card>
+  </ContentCard>
 )
 
 const TabGroup = ({ groupTabId, tabs }) => (
-  <TabCard tabId={groupTabId}>
-    <CardContent sx={{ pt: 1 }}>
-      <FeedbackTargetInnerTabsContainer aria-labelledby={groupTabId}>{tabs}</FeedbackTargetInnerTabsContainer>
-      {/* Lines up the panel content with the first inner tab's icon, and keeps it further from the card's edges */}
-      <Box sx={{ px: 2, pb: 2 }}>
-        <Outlet />
-      </Box>
-    </CardContent>
+  // The inner tabs sit near the card's top, and their first icon lines up with the panel content
+  <TabCard tabId={groupTabId} sx={{ pt: 1 }}>
+    <FeedbackTargetInnerTabsContainer aria-labelledby={groupTabId} sx={{ mx: -2 }}>
+      {tabs}
+    </FeedbackTargetInnerTabsContainer>
+    <Outlet />
   </TabCard>
 )
 
 const TopLevelTabPanel = ({ tabId, heading, children }) => (
   <TabCard tabId={tabId}>
-    <CardContent>
-      <Box sx={{ p: 2 }}>
-        {heading && <TabHeading>{heading}</TabHeading>}
-        {children}
-      </Box>
-    </CardContent>
+    {heading && <CardHeading>{heading}</CardHeading>}
+    {children}
   </TabCard>
 )
 
 const TabPanel = ({ tabId, groupName, heading, children }) => (
   <Box role="tabpanel" id={generateTabpanelId(tabId)} aria-labelledby={tabId}>
-    <TabHeading>{`${groupName} – ${heading}`}</TabHeading>
+    <CardHeading>{`${groupName} – ${heading}`}</CardHeading>
     {children}
   </Box>
 )

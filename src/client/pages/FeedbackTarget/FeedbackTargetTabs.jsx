@@ -168,8 +168,8 @@ const TabBar = ({ children, sx, ...props }) => {
   )
 }
 
-export const FeedbackTargetInnerTabsContainer = props => (
-  <TabBar sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }} {...props} />
+export const FeedbackTargetInnerTabsContainer = ({ sx, ...props }) => (
+  <TabBar sx={{ mb: 3, borderBottom: 1, borderColor: 'divider', ...sx }} {...props} />
 )
 
 export const FeedbackTargetTabsContainer = props => (

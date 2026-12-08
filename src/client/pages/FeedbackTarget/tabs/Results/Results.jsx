@@ -3,6 +3,7 @@ import React, { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useInView } from 'react-intersection-observer'
 
+import { CardHeading } from '../../../../components/common/CardHeading'
 import useFeedbackTargetFeedbacks from '../../../../hooks/useFeedbackTargetFeedbacks'
 import useOpenAnswerActions from '../../../../hooks/useOpenAnswerActions'
 import useQuestionPublicityMutation from '../../../../hooks/useQuestionPublicityMutation'
@@ -10,7 +11,6 @@ import { FEEDBACK_HIDDEN_STUDENT_COUNT } from '../../../../util/common'
 import { getSafeCourseCode } from '../../../../util/courseIdentifiers'
 import feedbackTargetIsOpen from '../../../../util/feedbackTargetIsOpen'
 import { useFeedbackTargetContext } from '../../FeedbackTargetContext'
-import TabHeading from '../../TabHeading'
 import useFeedbackTargetId from '../../useFeedbackTargetId'
 import { getQuestions } from '../FeedbackView/utils'
 import ChartTableToggle, { useShowTable } from './ChartTableToggle'
@@ -222,7 +222,7 @@ const Results = () => {
 
   return (
     <Box id="feedback-target-tab-content">
-      <TabHeading actions={toolbar}>{t('feedbackTargetView:feedbacksTab')}</TabHeading>
+      <CardHeading actions={toolbar}>{t('feedbackTargetView:feedbacksTab')}</CardHeading>
 
       {showFeedback && (isTeacher || isOrganisationReader) && (
         <ResultsLayoutSwitch ordered={ordered} setOrdered={setOrdered} />
