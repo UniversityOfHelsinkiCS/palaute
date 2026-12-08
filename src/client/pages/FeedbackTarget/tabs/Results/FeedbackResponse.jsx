@@ -1,7 +1,9 @@
-import { Typography, Box, Card, CardContent, Alert, Tooltip } from '@mui/material'
+import { Typography, Box, Alert, Tooltip } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
+import { CardHeading } from '../../../../components/common/CardHeading'
+import { ContentCard } from '../../../../components/common/ContentCard'
 import Markdown from '../../../../components/common/Markdown'
 import { NorButton } from '../../../../components/common/NorButton'
 import feedbackTargetIsEnded from '../../../../util/feedbackTargetIsEnded'
@@ -18,9 +20,9 @@ const FeedbackResponse = ({ feedbackTarget, inTabPanel = false }) => {
   const canGiveFeedbackResponse = isEnded && isResponsibleTeacher
 
   const heading = inTabPanel ? (
-    <Typography component="h4" variant="subtitle1" sx={{ fontWeight: 'medium', mb: 2 }}>
+    <CardHeading component="h4" variant="subtitle1" sx={{ fontWeight: 'medium', mb: 2 }}>
       {t('feedbackTargetResults:responseHeading')}
-    </Typography>
+    </CardHeading>
   ) : (
     <Typography
       component="h2"
@@ -37,36 +39,30 @@ const FeedbackResponse = ({ feedbackTarget, inTabPanel = false }) => {
   return (
     <>
       {!inTabPanel && heading}
-      <Card
+      <ContentCard
         variant={inTabPanel ? 'outlined' : undefined}
         sx={{ mb: inTabPanel ? 3 : '4rem', borderRadius: '1rem', ...cardPrintStyle }}
       >
-        <CardContent>
-          {inTabPanel && heading}
-          {!feedbackResponse && <Alert severity="info">{t('feedbackTargetResults:noResponseInfo')}</Alert>}
-          {feedbackResponse && (
-            <Box sx={{ p: inTabPanel ? 0 : '1rem' }}>
-              <Markdown>{feedbackResponse}</Markdown>
-            </Box>
-          )}
+        {inTabPanel && heading}
+        {!feedbackResponse && <Alert severity="info">{t('feedbackTargetResults:noResponseInfo')}</Alert>}
+        {feedbackResponse && <Markdown>{feedbackResponse}</Markdown>}
 
-          {isResponsibleTeacher && !feedbackResponse && (
-            <Tooltip title={t('feedbackTargetResults:giveResponseInfo')}>
-              <Box mt={2} width="max-content">
-                <NorButton
-                  disabled={!canGiveFeedbackResponse}
-                  color="primary"
-                  component={Link}
-                  to={`/targets/${id}/edit-feedback-response`}
-                  sx={{ '@media print': { display: 'none' } }}
-                >
-                  {t('feedbackTargetResults:giveResponse')}
-                </NorButton>
-              </Box>
-            </Tooltip>
-          )}
-        </CardContent>
-      </Card>
+        {isResponsibleTeacher && !feedbackResponse && (
+          <Tooltip title={t('feedbackTargetResults:giveResponseInfo')}>
+            <Box mt={2} width="max-content">
+              <NorButton
+                disabled={!canGiveFeedbackResponse}
+                color="primary"
+                component={Link}
+                to={`/targets/${id}/edit-feedback-response`}
+                sx={{ '@media print': { display: 'none' } }}
+              >
+                {t('feedbackTargetResults:giveResponse')}
+              </NorButton>
+            </Box>
+          </Tooltip>
+        )}
+      </ContentCard>
     </>
   )
 }

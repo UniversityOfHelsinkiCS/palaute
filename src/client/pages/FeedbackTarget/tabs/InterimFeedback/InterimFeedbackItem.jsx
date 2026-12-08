@@ -1,7 +1,9 @@
-import { Card, CardContent, Box, Typography, Chip } from '@mui/material'
+import { Box, Typography, Chip } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams, Routes, Route, useLocation } from 'react-router-dom'
 
+import { CardHeading } from '../../../../components/common/CardHeading'
+import { ContentCard } from '../../../../components/common/ContentCard'
 import { NorButton } from '../../../../components/common/NorButton'
 import ProtectedRoute from '../../../../components/common/ProtectedRoute'
 import useAuthorizedUser from '../../../../hooks/useAuthorizedUser'
@@ -61,99 +63,97 @@ const InterimFeedbackItem = ({ interimFeedback }) => {
 
   return (
     <>
-      <Card variant="outlined" sx={{ mb: 3 }}>
-        <CardContent>
-          <Typography
-            data-testid={`interim-feedback-item-title-${interimFeedback.id}`}
-            sx={{ fontWeight: 'light' }}
-            variant="h5"
-            component="div"
-          >
-            {interimFeedbackName}
-          </Typography>
+      <ContentCard variant="outlined">
+        <CardHeading
+          data-testid={`interim-feedback-item-title-${interimFeedback.id}`}
+          sx={{ fontWeight: 'light', mb: 0 }}
+          variant="h5"
+          component="div"
+        >
+          {interimFeedbackName}
+        </CardHeading>
 
-          {Date.parse(opensAt) < new Date() ? (
-            <Box data-testid={`interim-feedback-open-${interimFeedback.id}`} sx={{ mt: 2, ml: -1 }}>
-              <FeedbackResponseChip
-                id={parentId}
-                interimFeedbackId={interimFeedback.id}
-                feedbackResponseGiven={Boolean(feedbackResponse)}
-                feedbackResponseSent={feedbackResponseEmailSent}
-                ongoing={isOpen}
-              />
-            </Box>
-          ) : (
-            <Box data-testid={`interim-feedback-not-open-${interimFeedback.id}`} sx={{ mt: 2 }}>
-              <Typography variant="body2" color="textSecondary" component="span">
-                {t('teacherView:feedbackNotStarted')}
-              </Typography>
-            </Box>
-          )}
-
-          <Typography data-testid={`interim-feedback-period-info-${interimFeedback.id}`} variant="body2" sx={{ mt: 2 }}>
-            {periodInfo}
-          </Typography>
-
-          <Box
-            data-testid={`interim-feedback-feedback-count-${interimFeedback.id}`}
-            sx={{ display: 'flex', gap: 1, alignItems: 'center' }}
-          >
-            <Typography variant="body2">{t('interimFeedback:givenFeedback')}:</Typography>
-            <PercentageCell
-              data-testid={`interim-feedback-feedback-count-percentage-${interimFeedback.id}`}
-              size="small"
-              label={`${feedbackCount}/${studentCount}`}
-              percent={(feedbackCount / studentCount) * 100}
-              tooltip={t('common:feedbacksGivenRatio')}
+        {Date.parse(opensAt) < new Date() ? (
+          <Box data-testid={`interim-feedback-open-${interimFeedback.id}`} sx={{ mt: 2 }}>
+            <FeedbackResponseChip
+              id={parentId}
+              interimFeedbackId={interimFeedback.id}
+              feedbackResponseGiven={Boolean(feedbackResponse)}
+              feedbackResponseSent={feedbackResponseEmailSent}
+              ongoing={isOpen}
             />
           </Box>
+        ) : (
+          <Box data-testid={`interim-feedback-not-open-${interimFeedback.id}`} sx={{ mt: 2 }}>
+            <Typography variant="body2" color="textSecondary" component="span">
+              {t('teacherView:feedbackNotStarted')}
+            </Typography>
+          </Box>
+        )}
 
-          {teachers.length > 0 && (
-            <Box
-              data-testid={`interim-feedback-responsible-persons-${interimFeedback.id}`}
-              sx={{ my: 2, display: 'flex', flexWrap: 'wrap' }}
-            >
-              <Typography variant="body2">{t('interimFeedback:responsibleTeachers')}:</Typography>
-              {teachers.map(({ user: teacher }) => (
-                <Chip key={teacher.id} size="small" sx={{ mr: 1 }} label={`${teacher.firstName} ${teacher.lastName}`} />
-              ))}
-            </Box>
-          )}
+        <Typography data-testid={`interim-feedback-period-info-${interimFeedback.id}`} variant="body2" sx={{ mt: 2 }}>
+          {periodInfo}
+        </Typography>
 
-          <NorButton
-            data-testid={`interim-feedback-show-feedback-${interimFeedback.id}`}
-            color="secondary"
-            sx={{ mt: 2 }}
-            component={Link}
-            to={`${pathname}/${interimFeedback.id}/feedback`}
+        <Box
+          data-testid={`interim-feedback-feedback-count-${interimFeedback.id}`}
+          sx={{ display: 'flex', gap: 1, alignItems: 'center' }}
+        >
+          <Typography variant="body2">{t('interimFeedback:givenFeedback')}:</Typography>
+          <PercentageCell
+            data-testid={`interim-feedback-feedback-count-percentage-${interimFeedback.id}`}
+            size="small"
+            label={`${feedbackCount}/${studentCount}`}
+            percent={(feedbackCount / studentCount) * 100}
+            tooltip={t('common:feedbacksGivenRatio')}
+          />
+        </Box>
+
+        {teachers.length > 0 && (
+          <Box
+            data-testid={`interim-feedback-responsible-persons-${interimFeedback.id}`}
+            sx={{ my: 2, display: 'flex', flexWrap: 'wrap' }}
           >
-            {t('interimFeedback:viewFeedback')}
+            <Typography variant="body2">{t('interimFeedback:responsibleTeachers')}:</Typography>
+            {teachers.map(({ user: teacher }) => (
+              <Chip key={teacher.id} size="small" sx={{ mr: 1 }} label={`${teacher.firstName} ${teacher.lastName}`} />
+            ))}
+          </Box>
+        )}
+
+        <NorButton
+          data-testid={`interim-feedback-show-feedback-${interimFeedback.id}`}
+          color="secondary"
+          sx={{ mt: 2 }}
+          component={Link}
+          to={`${pathname}/${interimFeedback.id}/feedback`}
+        >
+          {t('interimFeedback:viewFeedback')}
+        </NorButton>
+
+        {feedbackCount > 0 && (
+          <NorButton
+            data-testid={`interim-feedback-show-results-${interimFeedback.id}`}
+            color="secondary"
+            sx={{ mt: 2, ml: 2 }}
+            component={Link}
+            to={`${pathname}/${interimFeedback.id}/results`}
+          >
+            {t('interimFeedback:viewResults')}
           </NorButton>
+        )}
 
-          {feedbackCount > 0 && (
-            <NorButton
-              data-testid={`interim-feedback-show-results-${interimFeedback.id}`}
-              color="secondary"
-              sx={{ mt: 2, ml: 2 }}
-              component={Link}
-              to={`${pathname}/${interimFeedback.id}/results`}
-            >
-              {t('interimFeedback:viewResults')}
-            </NorButton>
-          )}
-
-          {(allowDelete || isAdmin) && (
-            <NorButton
-              data-testid={`interim-feedback-delete-${interimFeedback.id}`}
-              color="error"
-              sx={{ mt: 2, ml: 2 }}
-              onClick={handleDelete}
-            >
-              {t('interimFeedback:remove')} {isAdmin && !allowDelete && '(ADMIN)'}
-            </NorButton>
-          )}
-        </CardContent>
-      </Card>
+        {(allowDelete || isAdmin) && (
+          <NorButton
+            data-testid={`interim-feedback-delete-${interimFeedback.id}`}
+            color="error"
+            sx={{ mt: 2, ml: 2 }}
+            onClick={handleDelete}
+          >
+            {t('interimFeedback:remove')} {isAdmin && !allowDelete && '(ADMIN)'}
+          </NorButton>
+        )}
+      </ContentCard>
 
       <Routes>
         <Route

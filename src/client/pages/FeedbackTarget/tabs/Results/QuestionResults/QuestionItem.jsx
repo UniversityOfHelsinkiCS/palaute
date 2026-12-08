@@ -1,6 +1,7 @@
-import { Box, Card, Typography } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 
+import { ContentCard } from '../../../../../components/common/ContentCard'
 import Instructions from '../../../../../components/common/Instructions'
 import QuestionPublicityToggle from '../../../../../components/common/QuestionPublicityToggle'
 import { getLanguageValue } from '../../../../../util/languageUtils'
@@ -86,14 +87,7 @@ const QuestionItem = ({
   }
 
   return (
-    <Card
-      variant={inTabPanel ? 'outlined' : undefined}
-      sx={{
-        height: '100%',
-        p: '1rem',
-        ...cardPrintStyle,
-      }}
-    >
+    <ContentCard variant={inTabPanel ? 'outlined' : undefined} sx={{ height: '100%', ...cardPrintStyle }}>
       <Box
         component="section"
         aria-labelledby={`question-${question.id}-label`}
@@ -135,7 +129,7 @@ const QuestionItem = ({
         </Box>
         {content}
       </Box>
-    </Card>
+    </ContentCard>
   )
 }
 

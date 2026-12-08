@@ -91,7 +91,11 @@ const InterimFeedback = () => {
       />
 
       {interimFeedbacks.length > 0 ? (
-        interimFeedbacks.map(feedback => <InterimFeedbackItem key={feedback.id} interimFeedback={feedback} />)
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+          {interimFeedbacks.map(feedback => (
+            <InterimFeedbackItem key={feedback.id} interimFeedback={feedback} />
+          ))}
+        </Box>
       ) : (
         <Alert data-testid="interim-feedbacks-no-surveys-alert" sx={{ mt: 2 }} severity="info">
           {t('interimFeedback:emptySurveys')}
