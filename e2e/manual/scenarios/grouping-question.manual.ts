@@ -1,4 +1,4 @@
-import { byDataCy, textField } from '../../support/test'
+import { textField } from '../../support/test'
 import { expect, manualTest } from '../fixtures'
 import { openFromMyTeaching } from '../steps'
 import { teacher } from '../users'
@@ -39,7 +39,7 @@ manualTest(
       sv: 'Öppna fliken Redigera frågor under fliken Enkäten.',
       en: 'Open the Edit questions tab under the Survey tab.',
     })
-    await click(byDataCy(page, 'feedback-target-settings-tab'))
+    await click(page.getByTestId('feedback-target-settings-tab'))
 
     await caption({
       fi: 'Valitaan Lisää ryhmittelykysymys.',

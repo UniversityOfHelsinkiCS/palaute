@@ -125,7 +125,7 @@ const EditFeedbackForm = ({ feedbackId, feedback, onClose: closeForm, refetch })
                 }}
                 inputRef={inputRef}
                 slotProps={{ input: { readOnly: Boolean(refusal) } }}
-                data-cy="editContinuousFeedbackInput"
+                data-testid="editContinuousFeedbackInput"
               />
               <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
                 {!refusal && (
@@ -133,7 +133,7 @@ const EditFeedbackForm = ({ feedbackId, feedback, onClose: closeForm, refetch })
                     type="submit"
                     color="primary"
                     disabled={!values.feedback.trim() || values.feedback === feedback || isSubmitting}
-                    data-cy="saveContinuousFeedbackEdit"
+                    data-testid="saveContinuousFeedbackEdit"
                   >
                     {t('common:save')}
                   </NorButton>
@@ -154,7 +154,7 @@ const EditFeedbackForm = ({ feedbackId, feedback, onClose: closeForm, refetch })
               content={t('feedbackView:discardChangesConfirmation')}
               confirmLabel={t('feedbackView:discardChanges')}
               confirmColor="error"
-              dataCy="continuous-feedback-discard-dialog"
+              testId="continuous-feedback-discard-dialog"
             />
           </>
         )

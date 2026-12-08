@@ -23,7 +23,7 @@ const TypeMenu = ({ id, labelledBy, anchorEl, open, onClose, onChooseType, langu
 
   return (
     <Menu
-      data-cy="question-editor-type-menu"
+      data-testid="question-editor-type-menu"
       id={id}
       anchorEl={anchorEl}
       keepMounted
@@ -32,28 +32,28 @@ const TypeMenu = ({ id, labelledBy, anchorEl, open, onClose, onChooseType, langu
       slotProps={{ paper: { sx: { p: 1 } }, list: { 'aria-labelledby': labelledBy, sx: { padding: '4px 0' } } }}
     >
       <MenuItem
-        data-cy="question-editor-type-menu-select-likert"
+        data-testid="question-editor-type-menu-select-likert"
         onClick={() => handleChooseType('LIKERT')}
         sx={focusIndicatorStyle()}
       >
         {t('questionEditor:likertQuestion')}
       </MenuItem>
       <MenuItem
-        data-cy="question-editor-type-menu-select-open-question"
+        data-testid="question-editor-type-menu-select-open-question"
         onClick={() => handleChooseType('OPEN')}
         sx={focusIndicatorStyle()}
       >
         {t('questionEditor:openQuestion')}
       </MenuItem>
       <MenuItem
-        data-cy="question-editor-type-menu-select-single-choice"
+        data-testid="question-editor-type-menu-select-single-choice"
         onClick={() => handleChooseType('SINGLE_CHOICE')}
         sx={focusIndicatorStyle()}
       >
         {t('questionEditor:singleChoiceQuestion')}
       </MenuItem>
       <MenuItem
-        data-cy="question-editor-type-menu-select-multiple-choice"
+        data-testid="question-editor-type-menu-select-multiple-choice"
         onClick={() => handleChooseType('MULTIPLE_CHOICE')}
         sx={focusIndicatorStyle()}
       >
@@ -164,7 +164,7 @@ const QuestionEditorForm = ({
   const addButtons = (
     <>
       <NorButton
-        data-cy="question-editor-add-question"
+        data-testid="question-editor-add-question"
         id={addButtonId}
         aria-haspopup="true"
         aria-expanded={menuOpen}

@@ -19,7 +19,7 @@ test.describe('Course summary', () => {
   })
 
   test('Should have data in My Organisations and my courses', async ({ page }) => {
-    await page.locator('[data-cy=my-organisations]').click()
+    await page.locator('[data-testid=my-organisations]').click()
 
     await expect(contains(page, 'TEST_SUMMARY_ORG')).toBeAttached({ timeout: 12_000 })
     await expect(contains(page, 'SUMMARY_TEST_COURSE')).toBeAttached()
@@ -27,7 +27,7 @@ test.describe('Course summary', () => {
     await expect(contains(page, '2 / 2')).toBeAttached()
     await expect(contains(page, '100%')).toBeAttached()
 
-    await page.locator('[data-cy=my-courses]').click()
+    await page.locator('[data-testid=my-courses]').click()
 
     await expect(contains(page, 'TEST_SUMMARY_ORG')).toBeAttached()
     await expect(contains(page, 'SUMMARY_TEST_COURSE')).toBeAttached()
@@ -41,7 +41,7 @@ test.describe('Course summary', () => {
 
     await contains(page, 'Download XLSX').click()
     const downloadPromise = page.waitForEvent('download')
-    await page.locator('[data-cy=export-xlsx-submit]').click()
+    await page.locator('[data-testid=export-xlsx-submit]').click()
     const download = await downloadPromise
 
     expect(download.suggestedFilename()).toMatch(/\.xlsx$/)

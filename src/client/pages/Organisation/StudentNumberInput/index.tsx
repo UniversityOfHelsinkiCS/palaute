@@ -105,7 +105,7 @@ const StudentNumberInput = ({ name, title, editView = false }: StudentNumberInpu
       <StudentNumberInputInfo />
 
       <Autocomplete<string, true, false, true>
-        data-cy="formik-student-number-input-field"
+        data-testid="formik-student-number-input-field"
         id={name}
         multiple
         fullWidth
@@ -176,7 +176,7 @@ const StudentNumberInput = ({ name, title, editView = false }: StudentNumberInpu
             index === firstEndIndex && ellipsis,
             <Chip
               {...getTagProps({ index })}
-              data-cy={`formik-student-number-input-field-chip-${studentNumber}`}
+              data-testid={`formik-student-number-input-field-chip-${studentNumber}`}
               key={`${studentNumber}-${index}`}
               variant="outlined"
               label={studentNumber}
@@ -203,7 +203,7 @@ const StudentNumberInput = ({ name, title, editView = false }: StudentNumberInpu
       {hasError && removeButtonLabelKey && (
         <NorButton
           ref={removeButtonRef}
-          data-cy="formik-student-number-input-remove-erroneous"
+          data-testid="formik-student-number-input-remove-erroneous"
           color="cancel"
           type="button"
           onClick={editView ? () => requestRemoval({ kind: 'errors' }) : removeErrorStudentNumbers}

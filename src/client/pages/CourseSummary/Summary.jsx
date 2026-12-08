@@ -71,10 +71,10 @@ const SummaryInContext = () => {
         )}
         {user?.isAdmin && (
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', marginTop: 2 }}>
-            <NorButton color="secondary" onClick={() => handleUpdateData(false)} data-cy="update-data">
+            <NorButton color="secondary" onClick={() => handleUpdateData(false)} data-testid="update-data">
               Aja datanpäivitys (Nykyisille ajanjaksoille)
             </NorButton>
-            <NorButton color="secondary" onClick={() => handleUpdateData(true)} data-cy="force-update-data">
+            <NorButton color="secondary" onClick={() => handleUpdateData(true)} data-testid="force-update-data">
               Aja datanpäivitys (Koko historialle)
             </NorButton>
           </Box>
@@ -88,7 +88,7 @@ const SummaryInContext = () => {
               icon={<School />}
               to={`/course-summary/my-courses${search}`}
               tabId="my-courses"
-              data-cy="my-courses"
+              data-testid="my-courses"
             />
 
             {hasAccessToMyOrganisations && (
@@ -97,7 +97,7 @@ const SummaryInContext = () => {
                 icon={<BarChartOutlined />}
                 to={`/course-summary/my-organisations${search}`}
                 tabId="my-organisations"
-                data-cy="my-organisations"
+                data-testid="my-organisations"
               />
             )}
           </RouterTabs>

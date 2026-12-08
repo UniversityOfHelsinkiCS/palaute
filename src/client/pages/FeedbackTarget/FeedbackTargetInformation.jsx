@@ -29,7 +29,7 @@ const FeedbackTargetInformation = () => {
   const showTags = !isStudent && feedbackTarget?.tags?.length > 0
 
   // This is necessary to identify which is related to interim feedback modal and which is related to the original fbt
-  const dataCyPrefix = isInterimFeedback ? 'interim-' : ''
+  const testIdPrefix = isInterimFeedback ? 'interim-' : ''
 
   const canEdit = (isTeacher && isInterimFeedback) || ((isTeacher || isOrganisationAdmin) && isOrganisationSurvey)
 
@@ -37,7 +37,7 @@ const FeedbackTargetInformation = () => {
     <Box sx={{ marginBottom: '3rem' }}>
       <Box display="flex" flexDirection="column" gap="1rem">
         <Box display="flex" flexWrap="wrap" alignItems="end" columnGap="1rem" rowGap="0.3rem">
-          <Typography data-cy={`${dataCyPrefix}feedback-target-primary-course-name`} variant="h4" component="h1">
+          <Typography data-testid={`${testIdPrefix}feedback-target-primary-course-name`} variant="h4" component="h1">
             {primaryCourseName}
           </Typography>
         </Box>
@@ -51,7 +51,7 @@ const FeedbackTargetInformation = () => {
         >
           <Box display="flex" flexDirection="row" flexWrap="wrap" alignItems="center">
             <Typography
-              data-cy={`${dataCyPrefix}feedback-target-secondary-course-name`}
+              data-testid={`${testIdPrefix}feedback-target-secondary-course-name`}
               variant="body1"
               component="h2"
               sx={{ mr: '1rem' }}
@@ -90,7 +90,7 @@ const FeedbackTargetInformation = () => {
         >
           <FeedbackTargetDatesAndCounts
             isCourseFeedback={!isInterimFeedback && !isOrganisationSurvey}
-            dataCyPrefix={dataCyPrefix}
+            testIdPrefix={testIdPrefix}
           />
         </Grid>
         <Grid
@@ -106,7 +106,7 @@ const FeedbackTargetInformation = () => {
           <Stack direction="column" spacing={3}>
             {!!responsibleTeachers?.length && (
               <TeacherList
-                data-cy={`${dataCyPrefix}feedback-target-responsible-teacher-list`}
+                data-testid={`${testIdPrefix}feedback-target-responsible-teacher-list`}
                 title={t('feedbackTargetView:responsibleTeachers')}
                 teachers={responsibleTeachers}
                 open={responsibleTeachers.length < 8}
@@ -114,14 +114,14 @@ const FeedbackTargetInformation = () => {
             )}
             {!!teachers?.length && (
               <TeacherList
-                data-cy={`${dataCyPrefix}feedback-target-teacher-list`}
+                data-testid={`${testIdPrefix}feedback-target-teacher-list`}
                 teachers={teachers}
                 title={t('feedbackTargetView:teachers')}
               />
             )}
             {!isStudent && !!administrativePersons?.length && (
               <TeacherList
-                data-cy={`${dataCyPrefix}feedback-target-responsible-administrative-person-list`}
+                data-testid={`${testIdPrefix}feedback-target-responsible-administrative-person-list`}
                 teachers={administrativePersons}
                 title={t('feedbackTargetView:administrativePersons')}
               />

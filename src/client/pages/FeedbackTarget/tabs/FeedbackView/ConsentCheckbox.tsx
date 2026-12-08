@@ -5,16 +5,16 @@ import FormikCheckbox from '../../../../components/common/FormikCheckbox'
 
 type ConsentCheckboxProps = {
   label: string
-  dataCy: string
+  testId: string
   handleChange: (field: string, value: boolean) => void
 }
 
-export const ConsentCheckbox = ({ label, dataCy, handleChange }: ConsentCheckboxProps) => {
+export const ConsentCheckbox = ({ label, testId, handleChange }: ConsentCheckboxProps) => {
   const { t } = useTranslation()
 
   return (
     <FormikCheckbox
-      data-cy={dataCy}
+      data-testid={testId}
       name="activateSubmit"
       label={label}
       onChange={({ target }: React.ChangeEvent<HTMLInputElement>) => {

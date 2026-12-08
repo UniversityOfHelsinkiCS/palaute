@@ -157,8 +157,8 @@ const FeedbackTargetContent = () => {
   }
 
   // This is necessary to identify which is related to interim feedback modal and which is related to the original fbt
-  const dataCyPrefix = isInterimFeedback ? 'interim-' : ''
-  const generateTabId = id => `${dataCyPrefix}feedback-target-tab-${id}`
+  const testIdPrefix = isInterimFeedback ? 'interim-' : ''
+  const generateTabId = id => `${testIdPrefix}feedback-target-tab-${id}`
 
   const surveyGroupTabId = generateTabId('survey')
   const adminTabId = generateTabId('admin')
@@ -178,7 +178,7 @@ const FeedbackTargetContent = () => {
     (feedbackGiven && isOpen ? (
       <FeedbackTargetTab
         key="feedback"
-        data-cy={`${dataCyPrefix}feedback-target-edit-feedback-tab`}
+        data-testid={`${testIdPrefix}feedback-target-edit-feedback-tab`}
         label={getSurveyTabLabel()}
         tooltip={getQuestionsUneditableInfo()}
         to={`${pathnameBase}/feedback`}
@@ -188,7 +188,7 @@ const FeedbackTargetContent = () => {
     ) : (
       <FeedbackTargetTab
         key="feedback"
-        data-cy={`${dataCyPrefix}feedback-target-give-feedback-tab`}
+        data-testid={`${testIdPrefix}feedback-target-give-feedback-tab`}
         label={getSurveyTabLabel()}
         tooltip={getQuestionsUneditableInfo()}
         to={`${pathnameBase}/feedback`}
@@ -202,7 +202,7 @@ const FeedbackTargetContent = () => {
     canEditQuestions && (
       <FeedbackTargetTab
         key="edit"
-        data-cy={`${dataCyPrefix}feedback-target-settings-tab`}
+        data-testid={`${testIdPrefix}feedback-target-settings-tab`}
         label={t('feedbackTargetView:surveyQuestionsTab')}
         to={`${pathnameBase}/edit`}
         icon={<EditOutlined />}
@@ -212,7 +212,7 @@ const FeedbackTargetContent = () => {
     showLinksTab && (
       <FeedbackTargetTab
         key="share"
-        data-cy={`${dataCyPrefix}feedback-target-share-feedback-tab`}
+        data-testid={`${testIdPrefix}feedback-target-share-feedback-tab`}
         label={t('feedbackTargetView:shareTab')}
         to={`${pathnameBase}/share`}
         icon={<ShareOutlined />}
@@ -222,7 +222,7 @@ const FeedbackTargetContent = () => {
     showResultsSection && showStudentsWithFeedbackTab && (
       <FeedbackTargetTab
         key="students-with-feedback"
-        data-cy={`${dataCyPrefix}feedback-target-students-with-feedback-tab`}
+        data-testid={`${testIdPrefix}feedback-target-students-with-feedback-tab`}
         label={t('feedbackTargetView:studentsWithFeedbackTab')}
         to={`${pathnameBase}/students-with-feedback`}
         icon={<PeopleOutlined />}
@@ -234,7 +234,7 @@ const FeedbackTargetContent = () => {
   const adminTabs = [
     <FeedbackTargetTab
       key="togen"
-      data-cy={`${dataCyPrefix}feedback-target-togen-tab`}
+      data-testid={`${testIdPrefix}feedback-target-togen-tab`}
       label="Togen"
       to={`${pathnameBase}/togen`}
       icon={<ListOutlined />}
@@ -242,7 +242,7 @@ const FeedbackTargetContent = () => {
     />,
     <FeedbackTargetTab
       key="logs"
-      data-cy={`${dataCyPrefix}feedback-target-logs-tab`}
+      data-testid={`${testIdPrefix}feedback-target-logs-tab`}
       label="Logs"
       to={`${pathnameBase}/logs`}
       icon={<ListOutlined />}
@@ -267,7 +267,7 @@ const FeedbackTargetContent = () => {
       <FeedbackTargetTabsContainer aria-label={t('feedbackTargetView:tabListLabel')}>
         {showSurveyTabGroup ? (
           <FeedbackTargetTab
-            data-cy={`${dataCyPrefix}feedback-target-survey-tab`}
+            data-testid={`${testIdPrefix}feedback-target-survey-tab`}
             label={surveyGroupName}
             to={`${pathnameBase}/feedback`}
             matchPaths={['feedback', 'edit', 'share', 'students-with-feedback'].map(path => `${pathnameBase}/${path}`)}
@@ -279,7 +279,7 @@ const FeedbackTargetContent = () => {
         )}
         {showResultsSection && (
           <FeedbackTargetTab
-            data-cy={`${dataCyPrefix}feedback-target-results-tab`}
+            data-testid={`${testIdPrefix}feedback-target-results-tab`}
             label={t('feedbackTargetView:feedbacksTab')}
             to={`${pathnameBase}/results`}
             icon={<PollOutlined />}
@@ -288,7 +288,7 @@ const FeedbackTargetContent = () => {
         )}
         {showEditFeedbackResponseTab && (
           <FeedbackTargetTab
-            data-cy={`${dataCyPrefix}feedback-target-feedback-response-tab`}
+            data-testid={`${testIdPrefix}feedback-target-feedback-response-tab`}
             label={t('feedbackTargetView:feedbackResponseTab')}
             tooltip={
               !isEnded
@@ -303,7 +303,7 @@ const FeedbackTargetContent = () => {
         {showDividerBeforeContinuousFeedbackTab && <FeedbackTargetTabDivider />}
         {showContinuousFeedbackTab && (
           <FeedbackTargetTab
-            data-cy={`${dataCyPrefix}feedback-target-continuous-feedback-tab`}
+            data-testid={`${testIdPrefix}feedback-target-continuous-feedback-tab`}
             label={t('feedbackTargetView:continuousFeedbackTab')}
             to={`${pathnameBase}/continuous-feedback`}
             icon={<ReviewsOutlined />}
@@ -312,7 +312,7 @@ const FeedbackTargetContent = () => {
         )}
         {showInterimFeedbackTab && (
           <FeedbackTargetTab
-            data-cy={`${dataCyPrefix}feedback-target-interim-feedback-tab`}
+            data-testid={`${testIdPrefix}feedback-target-interim-feedback-tab`}
             label={t('feedbackTargetView:interimFeedbackTab')}
             to={`${pathnameBase}/interim-feedback`}
             icon={<ForumOutlined />}
@@ -322,7 +322,7 @@ const FeedbackTargetContent = () => {
         {isAdmin && <FeedbackTargetTabDivider />}
         {isAdmin && (
           <FeedbackTargetTab
-            data-cy={`${dataCyPrefix}feedback-target-admin-tab`}
+            data-testid={`${testIdPrefix}feedback-target-admin-tab`}
             label={adminGroupName}
             to={`${pathnameBase}/togen`}
             matchPaths={['togen', 'logs'].map(path => `${pathnameBase}/${path}`)}

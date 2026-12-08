@@ -1,4 +1,3 @@
-import { byDataCy } from '../../support/test'
 import { COURSE_CODE } from '../demo'
 import { expect, manualTest } from '../fixtures'
 import { teacher } from '../users'
@@ -28,7 +27,7 @@ manualTest(
       sv: 'Kurssammanfattningen öppnas från menyn högst upp. Där finns dina egna kurser per organisation.',
       en: 'The course summary opens from the top bar. It has your own courses by organisation.',
     })
-    await hover(byDataCy(page, 'navbar-links').locator('a[href="/course-summary"]'))
+    await hover(page.getByTestId('navbar-links').locator('a[href="/course-summary"]'))
     await expect(course).toBeVisible()
 
     // The column headings are slanted, and hovering one shows its whole question

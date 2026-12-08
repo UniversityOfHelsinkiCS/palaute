@@ -1,4 +1,4 @@
-import { byDataCy, contains, textField } from '../../support/test'
+import { contains, textField } from '../../support/test'
 import { expect, manualTest } from '../fixtures'
 import { closeNotification, openFromMyTeaching } from '../steps'
 import { student, teacher } from '../users'
@@ -34,14 +34,14 @@ manualTest(
       sv: 'Kontinuerlig respons slås på under fliken Kontinuerlig respons.',
       en: 'Continuous feedback is turned on in the Continuous feedback tab.',
     })
-    await click(byDataCy(page, 'feedback-target-continuous-feedback-tab'))
+    await click(page.getByTestId('feedback-target-continuous-feedback-tab'))
 
     await caption({
       fi: 'Otetaan jatkuva palaute käyttöön kytkimestä. Muutos tallentuu heti.',
       sv: 'Slå på kontinuerlig respons med reglaget. Ändringen sparas genast.',
       en: 'Switch on continuous feedback. The change is saved at once.',
     })
-    await click(byDataCy(page, 'activateContinuousFeedback'))
+    await click(page.getByTestId('activateContinuousFeedback'))
     await closeNotification(page, click, t('common:saveSuccess'))
 
     await caption({
@@ -67,7 +67,7 @@ manualTest(
     )
 
     await caption({ fi: 'Tallennetaan johdanto.', sv: 'Spara inledningen.', en: 'Save the introduction.' })
-    await click(byDataCy(page, 'saveContinuousFeedbackPreamble'))
+    await click(page.getByTestId('saveContinuousFeedbackPreamble'))
     await closeNotification(page, click, t('common:saveSuccess'))
 
     await caption({
@@ -92,11 +92,11 @@ manualTest(
       async () => {
         await demo.giveContinuousFeedback(student, studentFeedback)
         // Reopening the tab fetches the new feedback faster than reloading the page
-        const surveyTab = byDataCy(page, 'feedback-target-survey-tab')
+        const surveyTab = page.getByTestId('feedback-target-survey-tab')
         // Dispatched, so the cursor stays where the viewer last saw it
         await surveyTab.dispatchEvent('click')
         await expect(surveyTab).toHaveAttribute('aria-selected', 'true')
-        await byDataCy(page, 'feedback-target-continuous-feedback-tab').dispatchEvent('click')
+        await page.getByTestId('feedback-target-continuous-feedback-tab').dispatchEvent('click')
         await feedback.evaluate(element => element.scrollIntoView({ block: 'center' }))
       }
     )
@@ -107,7 +107,7 @@ manualTest(
       sv: 'Du kan svara på responsen. Öppna svarsfältet.',
       en: 'You can reply to the feedback. Open the reply field.',
     })
-    await click(byDataCy(page, 'respondContinuousFeedback'))
+    await click(page.getByTestId('respondContinuousFeedback'))
 
     await caption({ fi: 'Kirjoitetaan vastaus.', sv: 'Skriv svaret.', en: 'Write the reply.' })
     await fill(
@@ -124,7 +124,7 @@ manualTest(
       sv: 'Skicka svaret. Den studerande som gav responsen får svaret per e-post.',
       en: 'Send the reply. The student who gave the feedback gets it by email.',
     })
-    await click(byDataCy(page, 'sendContinuousFeedbackResponse'))
+    await click(page.getByTestId('sendContinuousFeedbackResponse'))
     await closeNotification(page, click, t('feedbackTargetView:continuousFeedbackResponseSuccessAlert'))
 
     await caption({

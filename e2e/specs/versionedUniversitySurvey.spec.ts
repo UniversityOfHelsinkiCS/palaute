@@ -5,7 +5,7 @@ import { contains, expect, test } from '../support/test'
 
 const selectYear = async (page: Page, year: string) => {
   await page.locator('#year-selector').click()
-  await page.locator(`[data-cy="year-selector-item-${year}"]`).click()
+  await page.locator(`[data-testid="year-selector-item-${year}"]`).click()
 }
 
 const expectOldQuestions = async (page: Page) => {

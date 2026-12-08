@@ -26,7 +26,7 @@ const CourseUnitItem = ({ courseUnit }) => {
   const courseName = getLanguageValue(name, i18n.language)
 
   return (
-    <Box sx={{ ...styles.item }} data-cy={`my-teaching-course-unit-item-${visibleCourseCode || courseCode}`}>
+    <Box sx={{ ...styles.item }} data-testid={`my-teaching-course-unit-item-${visibleCourseCode || courseCode}`}>
       <Box sx={{ px: 2, paddingTop: 1, paddingBottom: 0, ...(disabledCourse && commonStyles.alert) }}>
         <Typography component="h3" variant="subtitle1" sx={{ fontWeight: 'bold' }}>
           {visibleCourseCode} {courseName}

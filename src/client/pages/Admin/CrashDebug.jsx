@@ -15,14 +15,14 @@ const CrashDebug = () => {
 
   return (
     <Box>
-      <NorButton onClick={() => setErr(true)} color="error" size="small" data-cy="errorButton">
+      <NorButton onClick={() => setErr(true)} color="error" size="small" data-testid="errorButton">
         Throw error
       </NorButton>
       <NorButton
         onClick={() => Sentry.captureMessage('Greetings from admin panel! This is a drill.')}
         color="success"
         size="small"
-        data-cy="successButton"
+        data-testid="successButton"
       >
         Test sentry message
       </NorButton>

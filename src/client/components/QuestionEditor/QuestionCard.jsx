@@ -380,10 +380,10 @@ const QuestionCard = ({
                   gap: '1rem',
                 }}
               >
-                <NorButton data-cy="question-card-save-edit" color="primary" onClick={handleStopEditing}>
+                <NorButton data-testid="question-card-save-edit" color="primary" onClick={handleStopEditing}>
                   {t('questionEditor:done')}
                 </NorButton>
-                <NorButton data-cy="question-card-cancel-edit" color="cancel" onClick={handleCancelEditing}>
+                <NorButton data-testid="question-card-cancel-edit" color="cancel" onClick={handleCancelEditing}>
                   {t('common:cancel')}
                 </NorButton>
               </Box>
@@ -402,7 +402,7 @@ const QuestionCard = ({
               { count: emptyOptionCount }
             )}
             confirmLabel={t('questionEditor:removeEmptyOptionsAndSave')}
-            dataCy="question-card-remove-empty-options"
+            testId="question-card-remove-empty-options"
           />
         </Dialog>
         <ConfirmDialog
@@ -429,7 +429,7 @@ const QuestionCard = ({
           }
           confirmLabel={removeLabel}
           confirmColor="error"
-          dataCy="question-card-remove"
+          testId="question-card-remove"
         />
         <Box sx={{ mb: canEdit ? 2 : 0 }}>
           <PreviewComponent question={question} language={language} />
@@ -463,7 +463,7 @@ const QuestionCard = ({
                   snapshotRef.current = question
                   onStartEditing()
                 }}
-                data-cy="editQuestion"
+                data-testid="editQuestion"
                 ref={editButtonRef}
                 icon={<EditOutlined />}
                 aria-label={actionLabel(
@@ -475,7 +475,7 @@ const QuestionCard = ({
               <NorButton
                 color="cancel"
                 onClick={() => setRemoveDialogOpen(true)}
-                data-cy="removeQuestion"
+                data-testid="removeQuestion"
                 icon={<DeleteOutlined />}
                 aria-label={actionLabel(
                   isText ? 'questionEditor:removeTextualContentLabel' : 'questionEditor:removeQuestionLabel'

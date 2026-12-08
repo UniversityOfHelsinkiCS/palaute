@@ -17,7 +17,7 @@ function getFeedbackUrl(id, interimFeedbackId, feedbackResponseSent, ongoing, co
   return `${baseFeedbackUrl}/edit-feedback-response`
 }
 
-function getDataCyLabel(id, continuous, ongoing, feedbackResponseGiven, feedbackResponseSent) {
+function getTestIdLabel(id, continuous, ongoing, feedbackResponseGiven, feedbackResponseSent) {
   if (continuous) {
     return `feedback-response-chip-continuous-${id}`
   }
@@ -58,7 +58,7 @@ const FeedbackResponseChip = ({
   const sx = feedbackResponseSent ? styles.success : notSentStyle
 
   const url = getFeedbackUrl(id, interimFeedbackId, feedbackResponseSent, ongoing, continuous)
-  const dataCy = getDataCyLabel(id, continuous, ongoing, feedbackResponseGiven, feedbackResponseSent)
+  const testId = getTestIdLabel(id, continuous, ongoing, feedbackResponseGiven, feedbackResponseSent)
 
   if (!id) {
     return (
@@ -77,7 +77,7 @@ const FeedbackResponseChip = ({
 
   return (
     <LinkChip
-      data-cy={dataCy}
+      data-testid={testId}
       to={url}
       label={continuous ? continuousLabel : ongoing ? ongoingLabel : label}
       sx={{

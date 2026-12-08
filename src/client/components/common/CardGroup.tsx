@@ -35,7 +35,7 @@ const CardGroup = ({ title, children }: { title: string; children: ReactNode }) 
       }}
     >
       <Typography
-        data-cy={`course-unit-group-title-${title}`}
+        data-testid={`course-unit-group-title-${title}`}
         component="h2"
         variant="h6"
         sx={{

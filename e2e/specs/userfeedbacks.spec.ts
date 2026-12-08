@@ -1,10 +1,10 @@
 import type { Page } from '@playwright/test'
 
 import { teacher, student } from '../fixtures/headers'
-import { answerFeedbackForm, byDataCy, contains, expect, test } from '../support/test'
+import { answerFeedbackForm, contains, expect, test } from '../support/test'
 
 const notificationBadge = (page: Page) =>
-  page.locator('[data-cy="navbar-link-My feedback"] > [data-cy="navbar-notification-badge"]')
+  page.locator('[data-testid="navbar-link-My feedback"] > [data-testid="navbar-notification-badge"]')
 
 test.describe('User feedbacks view', () => {
   let fbtId: number
@@ -19,7 +19,7 @@ test.describe('User feedbacks view', () => {
     await loginAs(student)
     await expect(notificationBadge(page)).toBeAttached()
 
-    await page.locator('[data-cy=feedback-item-give-feedback]').click()
+    await page.locator('[data-testid=feedback-item-give-feedback]').click()
     await expect(
       contains(
         page,
@@ -27,7 +27,7 @@ test.describe('User feedbacks view', () => {
       )
     ).toBeAttached()
     await answerFeedbackForm(page, api)
-    await page.locator('[data-cy=feedback-view-give-feedback]').click()
+    await page.locator('[data-testid=feedback-view-give-feedback]').click()
     await expect(contains(page, 'Feedback has been given. Thank you for your feedback!')).toBeAttached()
 
     await expect(notificationBadge(page)).not.toBeAttached()
@@ -37,18 +37,18 @@ test.describe('User feedbacks view', () => {
     await loginAs(student)
     await page.goto(`/targets/${fbtId}`)
     await answerFeedbackForm(page, api)
-    await page.locator('[data-cy=feedback-view-give-feedback]').click()
+    await page.locator('[data-testid=feedback-view-give-feedback]').click()
 
-    await expect(page.locator('[data-cy="feedback-target-results-tab"]')).toBeAttached()
-    await expect(byDataCy(page, 'ordered-question-results')).toBeAttached()
+    await expect(page.locator('[data-testid="feedback-target-results-tab"]')).toBeAttached()
+    await expect(page.getByTestId('ordered-question-results')).toBeAttached()
   })
 
   test('Teacher can censor a feedback', async ({ page, api, loginAs }) => {
     await loginAs(student)
     await page.goto(`/targets/${fbtId}`)
     await answerFeedbackForm(page, api)
-    await page.locator('[data-cy=feedback-view-give-feedback]').click()
-    await expect(page.locator('[data-cy="feedback-target-results-tab"]')).toBeAttached()
+    await page.locator('[data-testid=feedback-view-give-feedback]').click()
+    await expect(page.locator('[data-testid="feedback-target-results-tab"]')).toBeAttached()
 
     await loginAs(teacher)
     await page.goto(`/targets/${fbtId}/results`)
@@ -66,7 +66,7 @@ test.describe('User feedbacks view', () => {
 
     await page.goto(`/targets/${fbtId}`)
     await answerFeedbackForm(page, api)
-    await page.locator('[data-cy=feedback-view-give-feedback]').click()
+    await page.locator('[data-testid=feedback-view-give-feedback]').click()
     await expect(notificationBadge(page)).not.toBeAttached()
 
     await page.goto('/')
@@ -74,7 +74,7 @@ test.describe('User feedbacks view', () => {
     await contains(page, 'Remove my feedback').click()
     await contains(page, 'Yes').click()
     await contains(page, 'Awaiting').click()
-    await expect(page.locator('[data-cy=feedback-item-give-feedback]')).toBeAttached()
+    await expect(page.locator('[data-testid=feedback-item-give-feedback]')).toBeAttached()
 
     await expect(notificationBadge(page)).toBeAttached()
   })

@@ -69,7 +69,7 @@ const InterimFeedback = () => {
     <Box id="feedback-target-tab-content">
       <Box sx={styles.buttonContainer}>
         <NorButton
-          data-cy="interim-feedbacks-add-new"
+          data-testid="interim-feedbacks-add-new"
           color="primary"
           icon={<Add />}
           onClick={() => {
@@ -93,7 +93,7 @@ const InterimFeedback = () => {
       {interimFeedbacks.length > 0 ? (
         interimFeedbacks.map(feedback => <InterimFeedbackItem key={feedback.id} interimFeedback={feedback} />)
       ) : (
-        <Alert data-cy="interim-feedbacks-no-surveys-alert" sx={{ mt: 2 }} severity="info">
+        <Alert data-testid="interim-feedbacks-no-surveys-alert" sx={{ mt: 2 }} severity="info">
           {t('interimFeedback:emptySurveys')}
         </Alert>
       )}

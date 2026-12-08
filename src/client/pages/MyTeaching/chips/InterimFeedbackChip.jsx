@@ -14,7 +14,7 @@ const InterimFeedbackChip = ({ parentFeedbackTarget }) => {
 
     return (
       <LinkChip
-        data-cy={`interim-feedback-chip-${parentId}`}
+        data-testid={`interim-feedback-chip-${parentId}`}
         to={url}
         label={t('teacherView:interimFeedbackOpen')}
         sx={{

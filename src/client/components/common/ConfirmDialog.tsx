@@ -17,7 +17,7 @@ type ConfirmDialogProps = {
   // Lets the caller move focus somewhere else than the opening button, e.g. when it gets removed
   disableRestoreFocus?: boolean
   onExited?: () => void
-  dataCy?: string
+  testId?: string
 }
 
 const ConfirmDialog = ({
@@ -32,7 +32,7 @@ const ConfirmDialog = ({
   onClose,
   disableRestoreFocus = false,
   onExited,
-  dataCy,
+  testId,
 }: ConfirmDialogProps) => {
   const { t } = useTranslation()
   const titleId = useId()
@@ -80,10 +80,10 @@ const ConfirmDialog = ({
         {details}
       </DialogContent>
       <DialogActions sx={{ p: 3, pt: 1 }}>
-        <NorButton data-cy={dataCy && `${dataCy}-confirm`} color={confirmColor} onClick={onConfirm}>
+        <NorButton data-testid={testId && `${testId}-confirm`} color={confirmColor} onClick={onConfirm}>
           {confirmLabel}
         </NorButton>
-        <NorButton data-cy={dataCy && `${dataCy}-cancel`} color="cancel" onClick={onClose} ref={cancelRef}>
+        <NorButton data-testid={testId && `${testId}-cancel`} color="cancel" onClick={onClose} ref={cancelRef}>
           {cancelLabel ?? t('common:cancel')}
         </NorButton>
       </DialogActions>

@@ -102,7 +102,7 @@ const EditOrganisationSurvey = () => {
   return (
     <>
       <NorButton
-        data-cy="feedback-target-edit-organisation-survey"
+        data-testid="feedback-target-edit-organisation-survey"
         sx={{ textAlign: 'center', justifyContent: 'center' }}
         onClick={handleClose}
         color="primary"

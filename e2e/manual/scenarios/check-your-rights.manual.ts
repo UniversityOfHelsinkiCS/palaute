@@ -1,4 +1,3 @@
-import { byDataCy } from '../../support/test'
 import { expect, manualTest } from '../fixtures'
 import { openFromMyTeaching } from '../steps'
 import { colleagues, teacher } from '../users'
@@ -40,30 +39,30 @@ manualTest(
       sv: 'Kursens personal visas enligt roll under rubrikerna Ansvariga lärare, Lärare och Administratörer.',
       en: "The course's staff are listed by role under the headings Responsible teachers, Teachers and Administrative persons.",
     })
-    await click(byDataCy(page, 'feedback-target-teacher-list').getByRole('button'))
-    await click(byDataCy(page, 'feedback-target-responsible-administrative-person-list').getByRole('button'))
-    await expect(byDataCy(page, 'feedback-target-teacher-list')).toContainText(colleagues.teacher.sn)
+    await click(page.getByTestId('feedback-target-teacher-list').getByRole('button'))
+    await click(page.getByTestId('feedback-target-responsible-administrative-person-list').getByRole('button'))
+    await expect(page.getByTestId('feedback-target-teacher-list')).toContainText(colleagues.teacher.sn)
 
     await caption({
       fi: 'Jos nimesi on otsikon Vastuuopettajat alla, voit muokata kyselyä ja kirjoittaa vastapalautteen.',
       sv: 'Om ditt namn står under Ansvariga lärare kan du redigera enkäten och skriva motrespons.',
       en: 'If your name is under Responsible teachers, you can edit the survey and write counter feedback.',
     })
-    await hover(byDataCy(page, 'feedback-target-responsible-teacher-list'))
+    await hover(page.getByTestId('feedback-target-responsible-teacher-list'))
 
     await caption({
       fi: 'Hallintohenkilöillä on samat oikeudet. Koulutusohjelman kyselyssä roolit määrittelee kyselyn ylläpitäjä, ja vastuuhenkilöt ovat tämän otsikon alla.',
       sv: 'Administratörerna har samma rättigheter. I en programenkät bestämmer den som sköter enkäten rollerna, och de ansvariga personerna står under den här rubriken.',
       en: "Administrative persons have the same rights. In a programme's survey, the roles are set by the survey's maintainer, and the responsible persons are under this heading.",
     })
-    await hover(byDataCy(page, 'feedback-target-responsible-administrative-person-list'))
+    await hover(page.getByTestId('feedback-target-responsible-administrative-person-list'))
 
     await caption({
       fi: 'Jos nimesi on otsikon Opettajat alla, näet kyselyn ja sen julkiset vastaukset, mutta et voi muokata kyselyä etkä kirjoittaa vastapalautetta.',
       sv: 'Om ditt namn står under Lärare ser du enkäten och dess publika svar, men du kan inte redigera enkäten eller skriva motrespons.',
       en: 'If your name is under Teachers, you see the survey and its public answers, but cannot edit the survey or write counter feedback.',
     })
-    await hover(byDataCy(page, 'feedback-target-teacher-list'))
+    await hover(page.getByTestId('feedback-target-teacher-list'))
 
     await caption({
       fi: 'Oikeudet koulutusohjelmiin ja tiedekuntiin näet nimesi alta oikeasta yläkulmasta.',

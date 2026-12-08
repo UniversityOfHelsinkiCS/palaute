@@ -57,7 +57,7 @@ const RemoveStudentNumbersDialog = ({ removal, errorStudentNumbers, ...props }: 
       details={details}
       confirmLabel={t('organisationSurveys:remove')}
       confirmColor="error"
-      dataCy="formik-student-number-input-remove-erroneous-dialog"
+      testId="formik-student-number-input-remove-erroneous-dialog"
     />
   )
 }

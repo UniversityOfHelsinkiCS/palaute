@@ -1,4 +1,3 @@
-import { byDataCy } from '../../support/test'
 import { expect, manualTest } from '../fixtures'
 import { openFromMyTeaching } from '../steps'
 import { teacher } from '../users'
@@ -46,21 +45,21 @@ manualTest(
       sv: 'Frågorna redigeras på fliken Redigera frågor under fliken Enkäten.',
       en: 'Questions are edited in the Edit questions tab under the Survey tab.',
     })
-    await click(byDataCy(page, 'feedback-target-settings-tab'))
+    await click(page.getByTestId('feedback-target-settings-tab'))
 
     await caption({
       fi: 'Ylimpänä ovat yliopistotason kysymykset, joita ei voi muuttaa. Omat kysymykset lisätään niiden alle.',
       sv: 'Överst finns frågorna på universitetsnivå, som inte kan ändras. Dina egna frågor läggs till under dem.',
       en: 'At the top are the university-wide questions, which cannot be changed. Your own questions go below them.',
     })
-    await click(byDataCy(page, 'question-editor-add-question'))
+    await click(page.getByTestId('question-editor-add-question'))
 
     await caption({
       fi: 'Valitaan kysymyksen tyypiksi arvoasteikkokysymys.',
       sv: 'Välj frågetypen Värderingsskala.',
       en: 'Choose a scale of values question.',
     })
-    await click(byDataCy(page, 'question-editor-type-menu-select-likert'))
+    await click(page.getByTestId('question-editor-type-menu-select-likert'))
 
     await caption({
       fi: 'Kirjoitetaan kysymys suomeksi, ruotsiksi ja englanniksi, sillä opiskelija näkee kysymyksen omalla, Sisussa määritellyllä asiointikielellään.',
@@ -85,8 +84,8 @@ manualTest(
       sv: 'Spara frågan. Mer behöver du inte göra: studerandena får de frågor som enkäten har när den öppnas.',
       en: 'Save the question. Nothing else is needed: the students get the questions the survey has when it opens.',
     })
-    await click(byDataCy(page, 'question-card-save-edit'))
-    await expect(byDataCy(page, 'editQuestion').first()).toBeVisible()
+    await click(page.getByTestId('question-card-save-edit'))
+    await expect(page.getByTestId('editQuestion').first()).toBeVisible()
 
     await caption({
       fi: 'Valmista! Kysymystä voi vielä muokata tai sen voi poistaa ennen kyselyn avautumista.',

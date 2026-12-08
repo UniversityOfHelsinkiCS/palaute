@@ -9,7 +9,7 @@ import PercentageCell from '../../CourseSummary/components/PercentageCell'
 import { useFeedbackTargetContext } from '../FeedbackTargetContext'
 import EditFeedbackTargetDates from './EditFeedbackTarget'
 
-const FeedbackTargetDatesAndCounts = ({ isCourseFeedback, dataCyPrefix = '' }) => {
+const FeedbackTargetDatesAndCounts = ({ isCourseFeedback, testIdPrefix = '' }) => {
   const { t } = useTranslation()
   const { feedbackTarget, isTeacher, isStudent, isAdmin, isResponsibleTeacher, isOrganisationAdmin } =
     useFeedbackTargetContext()
@@ -27,7 +27,7 @@ const FeedbackTargetDatesAndCounts = ({ isCourseFeedback, dataCyPrefix = '' }) =
   return (
     <Stack direction="column" spacing={2}>
       <Box
-        data-cy={`${dataCyPrefix}feedback-target-feedback-dates`}
+        data-testid={`${testIdPrefix}feedback-target-feedback-dates`}
         sx={{
           display: 'grid',
           gridTemplateColumns: 'auto auto',
@@ -61,7 +61,7 @@ const FeedbackTargetDatesAndCounts = ({ isCourseFeedback, dataCyPrefix = '' }) =
         <>
           {continuousFeedbackEnabled && continuousFeedbacks && (
             <Box
-              data-cy={`${dataCyPrefix}feedback-target-feedback-count`}
+              data-testid={`${testIdPrefix}feedback-target-feedback-count`}
               sx={{ display: 'flex', gap: '1rem', alignItems: 'center' }}
             >
               <Typography>{t('feedbackTargetView:continuousFeedbackGiven')}:</Typography>
@@ -77,12 +77,12 @@ const FeedbackTargetDatesAndCounts = ({ isCourseFeedback, dataCyPrefix = '' }) =
             </Box>
           )}
           <Box
-            data-cy={`${dataCyPrefix}feedback-target-feedback-count`}
+            data-testid={`${testIdPrefix}feedback-target-feedback-count`}
             sx={{ display: 'flex', gap: '1rem', alignItems: 'center' }}
           >
             <Typography>{t('feedbackTargetView:respondents')}:</Typography>
             <PercentageCell
-              data-cy={`${dataCyPrefix}feedback-target-feedback-count-percentage`}
+              data-testid={`${testIdPrefix}feedback-target-feedback-count-percentage`}
               label={`${feedbackCount}/${studentCount}`}
               percent={(feedbackCount / studentCount) * 100}
               tooltip={t('common:feedbacksGivenRatio')}

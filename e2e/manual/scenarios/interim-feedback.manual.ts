@@ -1,4 +1,4 @@
-import { byDataCy, textField } from '../../support/test'
+import { textField } from '../../support/test'
 import { expect, manualTest } from '../fixtures'
 import { closeNotification, openFromMyTeaching } from '../steps'
 import { teacher } from '../users'
@@ -34,14 +34,14 @@ manualTest(
       sv: 'Mellanresponsen finns på fliken Mellanrespons.',
       en: 'Interim feedback is in the Interim feedbacks tab.',
     })
-    await click(byDataCy(page, 'feedback-target-interim-feedback-tab'))
+    await click(page.getByTestId('feedback-target-interim-feedback-tab'))
 
     await caption({
       fi: 'Luodaan uusi välipalaute.',
       sv: 'Skapa en ny mellanrespons.',
       en: 'Create a new interim feedback.',
     })
-    await click(byDataCy(page, 'interim-feedbacks-add-new'))
+    await click(page.getByTestId('interim-feedbacks-add-new'))
 
     await caption({
       fi: 'Annetaan sille nimi. Se on oletuksena auki huomisesta alkaen viikon ajan.',
@@ -58,7 +58,7 @@ manualTest(
     )
 
     await caption({ fi: 'Tallennetaan välipalaute.', sv: 'Spara mellanresponsen.', en: 'Save the interim feedback.' })
-    await click(byDataCy(page, 'interim-feedback-editor-save'))
+    await click(page.getByTestId('interim-feedback-editor-save'))
     await closeNotification(page, click, t('common:saveSuccess'))
 
     await caption({
@@ -66,10 +66,10 @@ manualTest(
       sv: 'Mellanrespons har inga frågor på universitetsnivå, så lägg till egna frågor.',
       en: 'Interim feedback has no university-wide questions, so add your own.',
     })
-    await click(byDataCy(page, 'question-editor-add-question'))
+    await click(page.getByTestId('question-editor-add-question'))
 
     await caption({ fi: 'Valitaan avoin kysymys.', sv: 'Välj Öppen fråga.', en: 'Choose an open question.' })
-    await click(byDataCy(page, 'question-editor-type-menu-select-open-question'))
+    await click(page.getByTestId('question-editor-type-menu-select-open-question'))
 
     await caption({ fi: 'Kirjoitetaan kysymys.', sv: 'Skriv frågan.', en: 'Write the question.' })
     await fill(
@@ -82,16 +82,16 @@ manualTest(
     )
 
     await caption({ fi: 'Tallennetaan kysymys.', sv: 'Spara frågan.', en: 'Save the question.' })
-    await click(byDataCy(page, 'question-card-save-edit'))
-    await expect(byDataCy(page, 'editQuestion').first()).toBeVisible()
+    await click(page.getByTestId('question-card-save-edit'))
+    await expect(page.getByTestId('editQuestion').first()).toBeVisible()
 
     await caption({
       fi: 'Suljetaan välipalautteen ikkuna.',
       sv: 'Stäng mellanresponsens fönster.',
       en: 'Close the interim feedback window.',
     })
-    await click(byDataCy(page, 'interim-feedback-modal-close-button'))
-    await expect(page.locator('[data-cy^="interim-feedback-item-title-"]')).toHaveCount(1)
+    await click(page.getByTestId('interim-feedback-modal-close-button'))
+    await expect(page.locator('[data-testid^="interim-feedback-item-title-"]')).toHaveCount(1)
 
     await caption({
       fi: 'Norppa ei lähetä välipalautteesta sähköpostia, joten kerro siitä opiskelijoille itse, kun se on auki.',

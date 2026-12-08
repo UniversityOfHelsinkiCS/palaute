@@ -12,7 +12,7 @@ const ResultsLayoutSwitch = ({ ordered, setOrdered }) => {
 
   return (
     <Alert
-      data-cy="results-layout-switch"
+      data-testid="results-layout-switch"
       severity="info"
       action={
         <Box

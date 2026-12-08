@@ -4,7 +4,7 @@ import { addDays, subDays } from 'date-fns'
 
 import { admin, getFullName, student, studentHenri, teacher, type TestUser } from '../fixtures/headers'
 import { toHeaders } from '../support/api'
-import { addSurveyQuestions, byDataCy, contains, expect, test, textField } from '../support/test'
+import { addSurveyQuestions, contains, expect, test, textField } from '../support/test'
 
 const api = (request: APIRequestContext) => {
   const send = async (method: string, url: string, user: TestUser, data?: unknown) => {
@@ -62,7 +62,7 @@ const answerOnPage = async (page: Page, token: string) => {
   await page.goto(`/survey/${token}/henkilostokysely`)
   await page.locator('input[value="4"]').first().click()
   await page.locator('textarea').first().fill('Remote days are great')
-  await byDataCy(page, 'feedback-view-give-feedback').click()
+  await page.getByTestId('feedback-view-give-feedback').click()
 }
 
 test.describe('Standalone surveys', () => {
@@ -94,9 +94,9 @@ test.describe('Standalone surveys', () => {
 
     await page.goto(`/survey/${token}/old-name`)
     await expect(page).toHaveURL(new RegExp(`/survey/${token}/henkilostokysely$`))
-    await expect(byDataCy(page, 'feedback-view-give-feedback')).toContainText('Save changes')
+    await expect(page.getByTestId('feedback-view-give-feedback')).toContainText('Save changes')
     await contains(page, 'Remove my answer', 'button').click()
-    await expect(byDataCy(page, 'feedback-view-give-feedback')).not.toContainText('Save changes')
+    await expect(page.getByTestId('feedback-view-give-feedback')).not.toContainText('Save changes')
   })
 
   test('one answer per person and results only after answering while open', async ({ request }) => {
@@ -253,7 +253,7 @@ test.describe('Standalone surveys', () => {
 
     await loginAs(teacher)
     await page.goto(`/standalone-surveys/${id}`)
-    await byDataCy(page, 'standalone-survey-edit').click()
+    await page.getByTestId('standalone-survey-edit').click()
     await textField(page, 'formik-locales-field-en-name').fill('Staff survey 2026')
     await page.getByRole('dialog').locator('button[type="submit"]').click()
 
@@ -265,14 +265,14 @@ test.describe('Standalone surveys', () => {
 
     await loginAs(teacher)
     await page.goto(`/standalone-surveys/${id}`)
-    await byDataCy(page, 'standalone-survey-edit').click()
+    await page.getByTestId('standalone-survey-edit').click()
     await textField(page, 'formik-locales-field-en-description').fill('Answer by **Friday**')
     await page.getByRole('dialog').locator('button[type="submit"]').click()
     await expect.poll(async () => (await api(request).get(id)).body.description.en).toBe('Answer by **Friday**')
 
     await loginAs(student)
     await page.goto(`/survey/${token}/henkilostokysely`)
-    await expect(byDataCy(page, 'standalone-survey-description').locator('strong')).toHaveText('Friday')
+    await expect(page.getByTestId('standalone-survey-description').locator('strong')).toHaveText('Friday')
   })
 
   test('only visibility can be changed once the survey has opened', async ({ request }) => {

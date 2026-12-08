@@ -33,7 +33,7 @@ const FeedbackTargetLinks = ({ isInterimFeedback = false }) => {
       )
     : ''
 
-  const dataCyPrefix = isInterimFeedback ? 'interim-' : ''
+  const testIdPrefix = isInterimFeedback ? 'interim-' : ''
 
   const coursePageUrl = isTeacher
     ? t('links:courseUnitPage', { courseUnitId: feedbackTarget.courseUnit?.id })
@@ -55,7 +55,7 @@ const FeedbackTargetLinks = ({ isInterimFeedback = false }) => {
       {isTeacher && (
         <NorButton
           color="secondary"
-          data-cy={`${dataCyPrefix}feedback-target-copy-student-link`}
+          data-testid={`${testIdPrefix}feedback-target-copy-student-link`}
           onClick={handleCopyLink}
           icon={<CopyIcon />}
         >
@@ -65,21 +65,21 @@ const FeedbackTargetLinks = ({ isInterimFeedback = false }) => {
       <Stack direction="column" spacing={1} sx={{ alignItems: 'baseline', '& .MuiButton-root': { textAlign: 'left' } }}>
         {organisation && (
           <LinkButton
-            data-cy={`${dataCyPrefix}feedback-target-organisation-link`}
+            data-testid={`${testIdPrefix}feedback-target-organisation-link`}
             to={`/organisations/${organisation.code}`}
             title={getLanguageValue(organisation.name, i18n.language)}
           />
         )}
         {showCourseSummaryLink && (
           <LinkButton
-            data-cy={`${dataCyPrefix}feedback-target-course-summary-link`}
+            data-testid={`${testIdPrefix}feedback-target-course-summary-link`}
             to={courseSummaryPath}
             title={t('feedbackTargetView:courseSummary')}
           />
         )}
         {!userCreated && (
           <LinkButton
-            data-cy={`${dataCyPrefix}feedback-target-course-page-link`}
+            data-testid={`${testIdPrefix}feedback-target-course-page-link`}
             to={coursePageUrl}
             title={t('feedbackTargetView:coursePage')}
             external
@@ -87,7 +87,7 @@ const FeedbackTargetLinks = ({ isInterimFeedback = false }) => {
         )}
         {!isStudent && !userCreated && (
           <LinkButton
-            data-cy={`${dataCyPrefix}feedback-target-sisu-page-link`}
+            data-testid={`${testIdPrefix}feedback-target-sisu-page-link`}
             to={realisationPageUrl}
             title={t('feedbackTargetView:courseRealisationPage')}
             external
@@ -95,14 +95,14 @@ const FeedbackTargetLinks = ({ isInterimFeedback = false }) => {
         )}
         {isInterimFeedback && !isParentFeedbackLoading && (
           <LinkButton
-            data-cy={`${dataCyPrefix}feedback-target-interim-feedback-parent-link`}
+            data-testid={`${testIdPrefix}feedback-target-interim-feedback-parent-link`}
             to={`/targets/${parentFeedback?.id}/interim-feedback`}
             title={parentCourseName}
           />
         )}
         {isTeacher && guide && (
           <LinkButton
-            data-cy={`${dataCyPrefix}feedback-target-guide-link`}
+            data-testid={`${testIdPrefix}feedback-target-guide-link`}
             to={guide.href}
             title={t('footer:wikiLink')}
             external={!guide.inApp}

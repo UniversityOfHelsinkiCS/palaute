@@ -1,4 +1,3 @@
-import { byDataCy } from '../../support/test'
 import { expect, manualTest } from '../fixtures'
 import { openFromMyTeaching } from '../steps'
 import { teacher } from '../users'
@@ -30,7 +29,7 @@ manualTest(
     await openFromMyTeaching(page, click, caption, fbtId, 'ended')
 
     await caption({ fi: 'Avataan Vastaukset-välilehti.', sv: 'Öppna fliken Responser.', en: 'Open the Answers tab.' })
-    await click(byDataCy(page, 'feedback-target-results-tab'))
+    await click(page.getByTestId('feedback-target-results-tab'))
 
     const openQuestion = page.getByRole('region', {
       name: localize({

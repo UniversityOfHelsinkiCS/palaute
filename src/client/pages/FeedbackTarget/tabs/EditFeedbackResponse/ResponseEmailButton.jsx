@@ -19,7 +19,7 @@ const SubmitResponseDialog = ({ open = false, onClose, onSubmit }) => {
           color="primary"
           form="feedback-response-form"
           type="submit"
-          data-cy="saveFeedbackResponse"
+          data-testid="saveFeedbackResponse"
           onClick={onSubmit}
         >
           {t('feedbackResponse:dialogSendEmailSubmit')}
@@ -60,7 +60,7 @@ const ResponseEmailButton = ({ sendEmail, disabled, onSubmit }) => {
           color="primary"
           onClick={sendEmail ? handleOpenDialog : handleSubmit}
           style={{ width: 130 }}
-          data-cy="openFeedbackResponseSubmitDialog"
+          data-testid="openFeedbackResponseSubmitDialog"
         >
           {sendEmail ? t('feedbackResponse:dialogSendEmailSubmit') : t('feedbackResponse:dialogSaveSubmit')}
         </NorButton>

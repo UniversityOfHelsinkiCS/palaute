@@ -1,4 +1,3 @@
-import { byDataCy } from '../../support/test'
 import { expect, manualTest } from '../fixtures'
 import { openFromMyTeaching } from '../steps'
 import { teacher } from '../users'
@@ -24,7 +23,7 @@ manualTest(
 
     await openFromMyTeaching(page, click, caption, fbtId, 'active')
 
-    const previewTab = byDataCy(page, 'feedback-target-give-feedback-tab')
+    const previewTab = page.getByTestId('feedback-target-give-feedback-tab')
     await expect(previewTab).toHaveAttribute('aria-selected', 'true')
     await caption({
       fi: 'Kyselyn sivu avautuu Esikatselu-välilehdelle.',
@@ -63,8 +62,8 @@ manualTest(
       sv: 'Samma språk används också på fliken Redigera frågor, där frågorna i frågeredigeraren också byts till det valda språket.',
       en: 'The same language is used in the Edit questions tab, where the questions in the editor change to it too.',
     })
-    await click(byDataCy(page, 'feedback-target-settings-tab'))
-    await expect(byDataCy(page, 'question-editor-add-question')).toBeVisible()
+    await click(page.getByTestId('feedback-target-settings-tab'))
+    await expect(page.getByTestId('question-editor-add-question')).toBeVisible()
     await scrollTo(page.getByRole('combobox', { name: t('editFeedbackTarget:translationLanguage') }).last())
 
     await caption({

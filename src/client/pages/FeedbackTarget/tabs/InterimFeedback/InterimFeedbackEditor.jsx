@@ -28,7 +28,7 @@ const InterimFeedbackEditor = ({ title, initialValues, validationSchema, handleS
 
   return (
     <Dialog maxWidth={false} open={editing} onClose={onStopEditing}>
-      <DialogTitle data-cy="interim-feedback-editor-title">{title}</DialogTitle>
+      <DialogTitle data-testid="interim-feedback-editor-title">{title}</DialogTitle>
       <Formik
         initialValues={initialValues}
         onSubmit={handleSubmit}
@@ -43,10 +43,15 @@ const InterimFeedbackEditor = ({ title, initialValues, validationSchema, handleS
               <Box sx={{ m: 4, mt: 1 }}>
                 <InterimFeedbackForm />
                 <Box sx={{ mt: 2, display: 'flex', justifyContent: 'right', gap: 2 }}>
-                  <NorButton data-cy="interim-feedback-editor-save" disabled={disabled} color="primary" type="submit">
+                  <NorButton
+                    data-testid="interim-feedback-editor-save"
+                    disabled={disabled}
+                    color="primary"
+                    type="submit"
+                  >
                     {t('common:save')}
                   </NorButton>
-                  <NorButton data-cy="interim-feedback-editor-cancel" color="cancel" onClick={onStopEditing}>
+                  <NorButton data-testid="interim-feedback-editor-cancel" color="cancel" onClick={onStopEditing}>
                     {t('common:cancel')}
                   </NorButton>
                 </Box>

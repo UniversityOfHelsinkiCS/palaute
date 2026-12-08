@@ -256,7 +256,7 @@ const FeedbackChart = ({
 
   return (
     <Box
-      data-cy="feedback-target-results-feedback-chart"
+      data-testid="feedback-target-results-feedback-chart"
       sx={{
         my: inTabPanel ? 3 : '3rem',
         display: 'flex',

@@ -141,7 +141,7 @@ const ContinuousFeedbackSettings = ({ feedbackTarget }) => {
               checked={feedbackEnabled}
               onChange={handleFeedbackEnabledChange}
               color="primary"
-              data-cy="activateContinuousFeedback"
+              data-testid="activateContinuousFeedback"
               sx={switchFocusIndicatorStyle}
               disableRipple
             />
@@ -171,14 +171,14 @@ const ContinuousFeedbackSettings = ({ feedbackTarget }) => {
             minRows={3}
             multiline
             disabled={!feedbackEnabled}
-            data-cy="continuousFeedbackPreamble"
+            data-testid="continuousFeedbackPreamble"
           />
           <Box display="flex" justifyContent="flex-end">
             <NorButton
               color="primary"
               onClick={handlePreambleSave}
               disabled={!feedbackEnabled || !isPreambleDirty || isSaving}
-              data-cy="saveContinuousFeedbackPreamble"
+              data-testid="saveContinuousFeedbackPreamble"
             >
               {t('common:save')}
             </NorButton>

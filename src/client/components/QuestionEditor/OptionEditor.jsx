@@ -34,7 +34,7 @@ const OptionItem = ({ name, index, languages, onRemove, isNew, firstInputRef, de
             return (
               <Grid size={{ xs: 12, sm: 12, md: 4 }} key={language}>
                 <FormikTextField
-                  data-cy={`option-editor-new-option-${language}-name.${index}`}
+                  data-testid={`option-editor-new-option-${language}-name.${index}`}
                   name={`${name}.label.${language}`}
                   label={`${languageT('questionEditor:option')} ${index + 1}`}
                   accessibleLabel={`${t('questionEditor:option')} ${index + 1} ${t(`questionEditor:inLanguage:${language}`)}`}
@@ -130,7 +130,7 @@ const OptionEditor = ({
           </Box>
 
           <NorButton
-            data-cy="option-editor-add-option"
+            data-testid="option-editor-add-option"
             color="secondary"
             icon={<Add />}
             sx={{ mt: 1 }}
@@ -167,7 +167,7 @@ const OptionEditor = ({
             content={t('questionEditor:removeOptionLabelConfirmation', { label: removeOptionLabel })}
             confirmLabel={t('questionEditor:removeOption')}
             confirmColor="error"
-            dataCy="option-editor-remove-option"
+            testId="option-editor-remove-option"
           />
         </>
       )}

@@ -101,7 +101,7 @@ const CourseSearchInput = ({ organisationCode }: { organisationCode: string }) =
             value.map((option, index) => (
               <Chip
                 {...getTagProps({ index })}
-                data-cy={`formik-course-input-field-chip-${option.id}`}
+                data-testid={`formik-course-input-field-chip-${option.id}`}
                 label={getOptionLabel(option)}
                 key={`${option.id}-${index}`}
               />

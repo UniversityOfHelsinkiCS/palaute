@@ -69,7 +69,7 @@ const EditSurvey = ({ survey, isOpen, isOver }) => {
   return (
     <>
       <NorButton
-        data-cy="standalone-survey-edit"
+        data-testid="standalone-survey-edit"
         color="primary"
         icon={<SettingsOutlined />}
         aria-haspopup="dialog"

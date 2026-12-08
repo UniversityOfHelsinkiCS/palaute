@@ -42,7 +42,7 @@ const NoFeedbackActions = ({ editPath, noFeedbackAllowed, onNotGivingFeedback }:
         color="primary"
         to={editPath}
         component={Link}
-        data-cy="feedback-item-give-feedback"
+        data-testid="feedback-item-give-feedback"
         sx={{ mr: '1rem' }}
       >
         {t('userFeedbacks:giveFeedbackButton')}
@@ -62,7 +62,7 @@ const NotGivingFeedbackButton = ({ noFeedbackAllowed, onNotGivingFeedback }: Not
 
   if (noFeedbackAllowed) {
     return (
-      <NorButton color="error" onClick={onNotGivingFeedback} data-cy="feedback-item-not-giving-feedback">
+      <NorButton color="error" onClick={onNotGivingFeedback} data-testid="feedback-item-not-giving-feedback">
         {t('userFeedbacks:notGivingFeedbackButton')}
       </NorButton>
     )
@@ -98,10 +98,10 @@ const FeedbackGivenActions = ({ editPath, onDelete, viewPath, notGivingFeedback 
 
       <RemoveFeedbackButton notGivingFeedback={notGivingFeedback} setOpen={setOpen} />
 
-      <Dialog data-cy="feedback-item-clear-feedback-dialog" open={open} onClose={handleClose}>
+      <Dialog data-testid="feedback-item-clear-feedback-dialog" open={open} onClose={handleClose}>
         <DialogTitle>{t('userFeedbacks:clearConfirmationQuestion')}</DialogTitle>
         <NorButton
-          data-cy="feedback-item-view-feedback-cancel"
+          data-testid="feedback-item-view-feedback-cancel"
           onClick={handleClose}
           color="primary"
           sx={{ m: 1, mt: 0 }}
@@ -109,7 +109,7 @@ const FeedbackGivenActions = ({ editPath, onDelete, viewPath, notGivingFeedback 
           {t('userFeedbacks:no')}
         </NorButton>
         <NorButton
-          data-cy="feedback-item-view-feedback-confirm"
+          data-testid="feedback-item-view-feedback-confirm"
           onClick={handleSubmit}
           color="primary"
           autoFocus
@@ -137,7 +137,7 @@ const GiveModifyFeedbackButton = ({ notGivingFeedback, editPath, componentLink }
         color="primary"
         to={editPath}
         component={componentLink}
-        data-cy="feedback-item-give-feedback"
+        data-testid="feedback-item-give-feedback"
         sx={{ mr: '1rem' }}
       >
         {t('userFeedbacks:giveFeedbackButton')}
@@ -146,7 +146,7 @@ const GiveModifyFeedbackButton = ({ notGivingFeedback, editPath, componentLink }
   }
   return (
     <NorButton
-      data-cy="feedback-item-modify-feedback"
+      data-testid="feedback-item-modify-feedback"
       color="secondary"
       component={componentLink}
       to={editPath}
@@ -173,7 +173,7 @@ const RemoveFeedbackButton = ({ notGivingFeedback, setOpen }: RemoveFeedbackButt
     return null
   }
   return (
-    <NorButton data-cy="feedback-item-clear-feedback" color="error" onClick={handleOpen}>
+    <NorButton data-testid="feedback-item-clear-feedback" color="error" onClick={handleOpen}>
       {t('userFeedbacks:clearFeedbackButton')}
     </NorButton>
   )
@@ -189,7 +189,7 @@ const FeedbackSummaryButtonForOpenGivenTarget = ({ viewPath }: FeedbackSummaryBu
   if (!SHOW_FEEDBACKS_TO_STUDENTS_ONLY_AFTER_ENDING) {
     return (
       <NorButton
-        data-cy="feedback-item-view-feedback"
+        data-testid="feedback-item-view-feedback"
         color="secondary"
         component={Link}
         to={viewPath}
@@ -224,7 +224,7 @@ const ContinuousFeedbackActions = ({ viewPath }: ContinuousFeedbackActionsProps)
   const { t } = useTranslation()
 
   return (
-    <NorButton color="primary" component={Link} to={viewPath} data-cy="giveContinuousFeedback">
+    <NorButton color="primary" component={Link} to={viewPath} data-testid="giveContinuousFeedback">
       {t('userFeedbacks:giveContinuousFeedback')}
     </NorButton>
   )
@@ -386,7 +386,7 @@ const FeedbackTargetItem = ({ feedbackTarget, divider }: FeedbackTargetItemProps
 
   return (
     <ListItem
-      data-cy={`feedback-item-${feedbackTarget.id}`}
+      data-testid={`feedback-item-${feedbackTarget.id}`}
       sx={{ display: 'flex', flexDirection: 'column', alignItems: 'start' }}
       divider={divider}
       disableGutters

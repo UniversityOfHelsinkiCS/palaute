@@ -67,14 +67,14 @@ const ResponseForm = ({ feedbackId, setShow, refetch, response = '', feedbackTex
               minRows={4}
               multiline
               sx={{ mb: '0.5rem' }}
-              data-cy="continuousFeedbackResponseInput"
+              data-testid="continuousFeedbackResponseInput"
             />
             <NorButton
               type="submit"
               color="primary"
               disabled={!sendEnabled(values.response, isSubmitting)}
               sx={styles.button}
-              data-cy="sendContinuousFeedbackResponse"
+              data-testid="sendContinuousFeedbackResponse"
             >
               {response ? t('common:edit') : t('common:send')}
             </NorButton>

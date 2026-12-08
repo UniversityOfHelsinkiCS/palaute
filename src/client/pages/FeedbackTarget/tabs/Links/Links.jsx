@@ -29,7 +29,7 @@ const Links = () => {
           <Typography
             variant="body2"
             component="p"
-            data-cy={`noad-token-${user.studentNumber}`}
+            data-testid={`noad-token-${user.studentNumber}`}
             sx={{ wordBreak: 'break-word', overflowWrap: 'break-word' }}
           >
             {`${window.location.origin}${basePath}/noad/token/${user.token}`}

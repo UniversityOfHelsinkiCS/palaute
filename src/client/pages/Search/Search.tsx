@@ -246,7 +246,7 @@ const Search = () => {
       {!isOrganisationsLoading && (
         <Autocomplete
           multiple
-          data-cy="search-input"
+          data-testid="search-input"
           id="search"
           fullWidth
           value={selectedValues}
@@ -263,7 +263,7 @@ const Search = () => {
               slotProps={{
                 htmlInput: {
                   ...params.inputProps,
-                  'data-cy': 'formik-search-input',
+                  'data-testid': 'formik-search-input',
                 },
               }}
               label={t('search:searchField')}
@@ -288,7 +288,7 @@ const Search = () => {
       />
       {!isLoading &&
         (codes.length > 0 && feedbackTargetGrouping.years.length === 0 ? (
-          <Alert severity="info" data-cy="no-courses-alert">
+          <Alert severity="info" data-testid="no-courses-alert">
             {t('search:noCourses')}
           </Alert>
         ) : (

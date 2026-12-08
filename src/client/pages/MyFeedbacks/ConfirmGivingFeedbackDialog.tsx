@@ -28,7 +28,7 @@ const ConfirmGivingFeedbackDialog = ({ onClose, open = false }: ConfirmGivingFee
           color="primary"
           sx={{ margin: '0 10px 10px 0' }}
           onClick={onClose}
-          data-cy="confirm-giving-feedback-dialog-give-feedback"
+          data-testid="confirm-giving-feedback-dialog-give-feedback"
         >
           {t('userFeedbacks:continue')}
         </NorButton>
@@ -37,7 +37,7 @@ const ConfirmGivingFeedbackDialog = ({ onClose, open = false }: ConfirmGivingFee
           to="/feedbacks"
           component={Link}
           sx={{ margin: '0 10px 10px 0' }}
-          data-cy="confirm-giving-feedback-dialog-cancel"
+          data-testid="confirm-giving-feedback-dialog-cancel"
           aria-label={t('userFeedbacks:cancelButtonAriaLabel')}
         >
           {t('common:cancel')}

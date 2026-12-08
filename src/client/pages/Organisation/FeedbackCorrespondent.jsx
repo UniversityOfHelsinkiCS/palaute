@@ -110,7 +110,7 @@ const FeedbackCorrespondentInfo = ({ correspondent, remove }) => {
             <Typography variant="body2">{createdAt.toLocaleDateString()}</Typography>
           </Box>
           <Box display="flex" flexDirection="column" justifyContent="space-between" alignItems="flex-end">
-            <NorButton color="error" onClick={() => remove(correspondent)} data-cy="resetCorrespondentButton">
+            <NorButton color="error" onClick={() => remove(correspondent)} data-testid="resetCorrespondentButton">
               {t('organisationSettings:remove')}
             </NorButton>
             <Typography variant="body2" mt="1rem">

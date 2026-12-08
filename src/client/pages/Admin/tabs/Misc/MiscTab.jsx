@@ -28,7 +28,7 @@ const MiscTab = () => {
       <EditUniversitySurveyAccordion />
       <EmailAccordion />
       <ConfigDebug />
-      <NorButton color="secondary" onClick={runPateCron} data-cy="run-pate">
+      <NorButton color="secondary" onClick={runPateCron} data-testid="run-pate">
         Run pateCron
       </NorButton>
       <Box m="1rem" />

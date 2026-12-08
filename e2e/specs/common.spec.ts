@@ -10,7 +10,7 @@ test.describe('Common tests', () => {
     await expect(contains(page, 'Mina responser')).toBeAttached()
 
     // The chosen language must also survive navigation
-    await page.locator('[data-cy="navbar-link-Bläddra bland kurser"]').click()
+    await page.locator('[data-testid="navbar-link-Bläddra bland kurser"]').click()
     await expect(contains(page, 'Sök programmets kurser')).toBeAttached()
 
     await contains(page, 'Testaaja').click()
@@ -30,7 +30,7 @@ test.describe('Common tests', () => {
   test('Error view is shown when a component throws during render', async ({ page, loginAs }) => {
     await loginAs(admin)
     await page.goto(`/admin/`)
-    await page.locator('[data-cy=errorButton]').click()
-    await expect(page.locator('[data-cy=errorView]')).toBeAttached()
+    await page.locator('[data-testid=errorButton]').click()
+    await expect(page.locator('[data-testid=errorView]')).toBeAttached()
   })
 })

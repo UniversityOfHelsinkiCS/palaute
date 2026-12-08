@@ -65,7 +65,7 @@ const OrderedQuestionResults = ({
 
   return (
     <Box
-      data-cy="ordered-question-results"
+      data-testid="ordered-question-results"
       sx={{
         display: 'flex',
         flexDirection: 'column',

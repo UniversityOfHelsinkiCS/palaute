@@ -8,7 +8,7 @@ import { answerFeedbackForm, contains, expect, test } from '../support/test'
 const visitStudentTokenLink = async (page: Page, fbtId: number) => {
   await page.goto(`/targets/${fbtId}/togen`)
   // Get the token link text
-  const tokenLinkText = await page.locator(`[data-cy=noad-token-${student.studentNumber}]`).textContent()
+  const tokenLinkText = await page.locator(`[data-testid=noad-token-${student.studentNumber}]`).textContent()
   await page.goto(tokenLinkText!)
 }
 
@@ -25,10 +25,10 @@ test.describe('Noad user', () => {
     await expect(contains(page, 'My feedback')).toBeAttached()
     await expect(contains(page, 'TEST_COURSE')).toBeAttached()
 
-    await page.locator('[data-cy=give-feedback-link]').click()
+    await page.locator('[data-testid=give-feedback-link]').click()
 
     await answerFeedbackForm(page, api)
-    await page.locator('[data-cy=feedback-view-give-feedback]').click()
+    await page.locator('[data-testid=feedback-view-give-feedback]').click()
     await expect(contains(page, 'Thank you for the feedback')).toBeAttached()
   })
 })

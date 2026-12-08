@@ -44,7 +44,7 @@ const FormikLocalesFieldEditor = ({
             )}
             <Box mb={gutterBottom ? 2 : 0} sx={multiline ? { flexGrow: 1 } : undefined}>
               <FormikTextField
-                data-cy={`formik-locales-field-${language}-${name}`}
+                data-testid={`formik-locales-field-${language}-${name}`}
                 id={`locales-field-${language}-${name}`}
                 name={`${name}.${language}`}
                 label={t(localesLabelString)}

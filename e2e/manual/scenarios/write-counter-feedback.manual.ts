@@ -1,4 +1,4 @@
-import { byDataCy, contains } from '../../support/test'
+import { contains } from '../../support/test'
 import { expect, manualTest } from '../fixtures'
 import { closeNotification, findInMyTeaching } from '../steps'
 import { students, teacher } from '../users'
@@ -34,7 +34,7 @@ manualTest(
       sv: 'Märket Svar på responsen saknas tar dig direkt till att skriva den.',
       en: 'The Counter feedback missing label takes you straight to writing it.',
     })
-    await click(byDataCy(page, `feedback-response-chip-missing-${fbtId}`).first())
+    await click(page.getByTestId(`feedback-response-chip-missing-${fbtId}`).first())
 
     await caption({
       fi: 'Voit kiittää palautteesta, koota sen yhteen ja kertoa, mitä aiot muuttaa. Konkreettiset muutokset ovat opiskelijoille arvokkaimpia.',
@@ -55,7 +55,7 @@ manualTest(
       sv: 'Under texten finns valet att skicka e-post. När det är valt skickas motresponsen per e-post till alla som har anmält sig till kursen.',
       en: 'Below the text is the option to send an email. When it is chosen, the counter feedback is emailed to everyone enrolled in the course.',
     })
-    await hover(byDataCy(page, 'feedback-response-send-email-checkbox'))
+    await hover(page.getByTestId('feedback-response-send-email-checkbox'))
 
     await caption({
       fi: 'Ilman sitä vastapalaute tallennetaan, ja opiskelijat näkevät sen vain Norpassa.',
@@ -68,14 +68,14 @@ manualTest(
       sv: 'Låt valet vara på och spara.',
       en: 'Keep the option on and save.',
     })
-    await click(byDataCy(page, 'openFeedbackResponseSubmitDialog'))
+    await click(page.getByTestId('openFeedbackResponseSubmitDialog'))
 
     await caption({
       fi: 'Sähköpostin voi lähettää vain kerran. Tekstiä voi yhä muokata: opiskelijat näkevät uuden version Norpassa.',
       sv: 'E-postmeddelandet kan bara skickas en gång. Du kan fortfarande redigera texten, och studerandena ser den nya versionen i Norppa.',
       en: 'The email can be sent only once. You can still edit the text: students see the new version in Norppa.',
     })
-    await click(byDataCy(page, 'saveFeedbackResponse'))
+    await click(page.getByTestId('saveFeedbackResponse'))
     await closeNotification(page, click, t('common:saveSuccess'))
 
     await curtain(
@@ -87,7 +87,7 @@ manualTest(
       async () => {
         await loginAs(students[1])
         await page.goto('/feedbacks')
-        await byDataCy(page, 'my-feedbacks-closed-tab').waitFor()
+        await page.getByTestId('my-feedbacks-closed-tab').waitFor()
       }
     )
 
@@ -96,8 +96,8 @@ manualTest(
       sv: 'Studeranden hittar kursen på fliken Responsen är stängd på sidan Mina responser.',
       en: 'The student finds the course on the Closed tab of the My feedback page.',
     })
-    await click(byDataCy(page, 'my-feedbacks-closed-tab'))
-    const item = byDataCy(page, `feedback-item-${fbtId}`)
+    await click(page.getByTestId('my-feedbacks-closed-tab'))
+    const item = page.getByTestId(`feedback-item-${fbtId}`)
 
     await caption({
       fi: 'Kurssin kohdalla kerrotaan, että opettaja on antanut vastapalautteen.',

@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test'
 
 import type { Caption } from './fixtures'
 
-import { byDataCy, expect } from '../support/test'
+import { expect } from '../support/test'
 import { COURSE_CODE } from './demo'
 
 type Click = (locator: Locator) => Promise<void>
@@ -15,7 +15,7 @@ export const findInMyTeaching = async (page: Page, click: Click, caption: Narrat
     sv: 'Gå först till Mina enkäter i den övre menyn.',
     en: 'First, go to My surveys in the top bar.',
   })
-  await click(byDataCy(page, 'navbar-links').locator('a[href="/courses"]'))
+  await click(page.getByTestId('navbar-links').locator('a[href="/courses"]'))
 
   if (tab === 'active') {
     await caption({
@@ -23,20 +23,20 @@ export const findInMyTeaching = async (page: Page, click: Click, caption: Narrat
       sv: 'Pågående kurser finns på fliken Aktiva.',
       en: 'Running courses are on the Active tab.',
     })
-    await click(byDataCy(page, 'my-teaching-active-tab'))
+    await click(page.getByTestId('my-teaching-active-tab'))
   } else {
     await caption({
       fi: 'Päättyneet kurssit ovat Päättyneet-välilehdellä.',
       sv: 'Avslutade kurser finns på fliken Avslutade.',
       en: 'Finished courses are on the Ended tab.',
     })
-    await click(byDataCy(page, 'my-teaching-ended-tab'))
+    await click(page.getByTestId('my-teaching-ended-tab'))
     await caption({
       fi: 'Avataan kurssi listalta.',
       sv: 'Öppna kursen i listan.',
       en: 'Open the course from the list.',
     })
-    await click(byDataCy(page, `my-teaching-course-unit-accordion-${COURSE_CODE}`))
+    await click(page.getByTestId(`my-teaching-course-unit-accordion-${COURSE_CODE}`))
   }
 }
 
@@ -53,7 +53,7 @@ export const openFromMyTeaching = async (
     sv: 'Gå till kursenkätens sida genom att välja kursens genomförande.',
     en: "Open the course survey's page by choosing the course realisation.",
   })
-  await click(byDataCy(page, `my-teaching-feedback-target-item-link-${fbtId}`))
+  await click(page.getByTestId(`my-teaching-feedback-target-item-link-${fbtId}`))
 }
 
 // Notifications stay for 20 seconds over the top of the page, so close them like a user would.

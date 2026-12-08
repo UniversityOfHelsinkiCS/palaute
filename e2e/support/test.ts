@@ -13,31 +13,29 @@ export const contains = (scope: Page | Locator, text: string | RegExp, selector?
   return locator.first()
 }
 
-export const byDataCy = (page: Page, dataCy: string) => page.locator(`[data-cy="${dataCy}"]`)
-
 // The input itself, or the input inside a MUI TextField/Autocomplete wrapper
-export const textField = (page: Page, dataCy: string) =>
-  page.locator(`:is(input, textarea)[data-cy="${dataCy}"], [data-cy="${dataCy}"] :is(input, textarea)`).first()
+export const textField = (page: Page, testId: string) =>
+  page.locator(`:is(input, textarea)[data-testid="${testId}"], [data-testid="${testId}"] :is(input, textarea)`).first()
 
 export const addSurveyQuestions = async (page: Page) => {
-  await byDataCy(page, 'question-editor-add-question').click()
-  await byDataCy(page, 'question-editor-type-menu-select-likert').click()
+  await page.getByTestId('question-editor-add-question').click()
+  await page.getByTestId('question-editor-type-menu-select-likert').click()
   await page.locator('[id="likert-label-en-questions.0"]').fill('Rate the importance of testing')
   await page.locator('[id="likert-description-en-questions.0"]').fill('Something something')
-  await byDataCy(page, 'question-card-save-edit').click()
+  await page.getByTestId('question-card-save-edit').click()
 
-  await byDataCy(page, 'question-editor-add-question').click()
-  await byDataCy(page, 'question-editor-type-menu-select-single-choice').click()
+  await page.getByTestId('question-editor-add-question').click()
+  await page.getByTestId('question-editor-type-menu-select-single-choice').click()
   await page.locator('[id="choice-question-en-questions.1"]').fill('What is your favorite type of testing')
   await page.locator('[id="choice-description-en-questions.1"]').fill('Something something else')
 
   const options = ['E2E testing', 'Unit testing', 'Manual testing']
   for (const [index, option] of options.entries()) {
-    await byDataCy(page, 'option-editor-add-option').click()
+    await page.getByTestId('option-editor-add-option').click()
     await textField(page, `option-editor-new-option-en-name.${index}`).fill(option)
   }
 
-  await byDataCy(page, 'question-card-save-edit').click()
+  await page.getByTestId('question-card-save-edit').click()
 }
 
 export const answerFeedbackForm = async (page: Page, api: Api) => {

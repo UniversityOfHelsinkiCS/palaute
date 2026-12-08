@@ -16,7 +16,7 @@ import FeedbackChart from '../FeedbackTarget/tabs/Results/QuestionResults/Feedba
 
 const NotEnoughFeedbacks = ({ t }) => (
   <Box mb={2}>
-    <Alert severity="warning" data-cy="notEnoughFeedbacks">
+    <Alert severity="warning" data-testid="notEnoughFeedbacks">
       {t('feedbackTargetResults:notEnoughFeedbacksInfo')}
     </Alert>
   </Box>

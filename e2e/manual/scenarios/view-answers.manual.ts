@@ -1,4 +1,4 @@
-import { byDataCy, contains } from '../../support/test'
+import { contains } from '../../support/test'
 import { expect, manualTest } from '../fixtures'
 import { openFromMyTeaching } from '../steps'
 import { teacher } from '../users'
@@ -34,14 +34,14 @@ manualTest(
       sv: 'Öppna fliken Responser.',
       en: 'Open the Answers tab.',
     })
-    await click(byDataCy(page, 'feedback-target-results-tab'))
+    await click(page.getByTestId('feedback-target-results-tab'))
 
     await caption({
       fi: 'Ylimpänä on vastausten kertymä päivittäin osuutena kyselyn opiskelijoista.',
       sv: 'Överst syns hur antalet svar har ökat dag för dag, som andel av enkätens studerande.',
       en: "At the top is the daily total of answers, as a share of the survey's students.",
     })
-    await hover(byDataCy(page, 'feedback-target-results-feedback-chart'))
+    await hover(page.getByTestId('feedback-target-results-feedback-chart'))
     await pause(1500)
 
     await caption({

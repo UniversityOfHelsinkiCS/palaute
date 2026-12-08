@@ -31,7 +31,7 @@ export default class ErrorBoundary extends Component {
     if (!hasError) return children
 
     return (
-      <Container style={{ padding: '5em' }} data-cy="errorView">
+      <Container style={{ padding: '5em' }} data-testid="errorView">
         <h1>Something bad happened and we have been notified</h1>
         <p>You can speed up the fixes by filling the form that opens from the following button:</p>
         <NorButton color="secondary" onClick={() => Sentry.showReportDialog({ eventId })}>

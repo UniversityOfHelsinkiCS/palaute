@@ -159,21 +159,21 @@ const MyTeaching = () => {
 
       <StatusTabs aria-labelledby="my-teaching-title" status={status} tabOrder={['ongoing', 'upcoming', 'ended']}>
         <StatusTab
-          data-cy="my-teaching-active-tab"
+          data-testid="my-teaching-active-tab"
           label={t('teacherView:activeSurveys')}
           status="active"
           icon={<OngoingIcon />}
           iconPosition="start"
         />
         <StatusTab
-          data-cy="my-teaching-upcoming-tab"
+          data-testid="my-teaching-upcoming-tab"
           label={t('teacherView:upcomingSurveys')}
           status="upcoming"
           icon={<UpcomingIcon />}
           iconPosition="start"
         />
         <StatusTab
-          data-cy="my-teaching-ended-tab"
+          data-testid="my-teaching-ended-tab"
           label={t('teacherView:endedSurveys')}
           status="ended"
           count={tabCounts?.ended}
@@ -190,7 +190,7 @@ const MyTeaching = () => {
         {isLoading && isOrgSurveysLoading && <CourseUnitGroupSkeleton />}
 
         {orgSurveyCourseUnits?.length === 0 && courseUnits?.length === 0 && standaloneSurveys?.length === 0 && (
-          <Alert data-cy="my-teaching-no-courses" severity="info">
+          <Alert data-testid="my-teaching-no-courses" severity="info">
             {status === 'ended' && !showAllYears ? t('teacherView:noFilteredCourses') : t('teacherView:noCourses')}
           </Alert>
         )}

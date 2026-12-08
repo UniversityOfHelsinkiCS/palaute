@@ -13,7 +13,7 @@ import {
   studentVeikko,
   teacher,
 } from '../fixtures/headers'
-import { addSurveyQuestions, byDataCy, contains, expect, test, textField } from '../support/test'
+import { addSurveyQuestions, contains, expect, test, textField } from '../support/test'
 
 const surveyBody = (overrides: Record<string, unknown> = {}) => {
   const today = new Date()
@@ -38,19 +38,19 @@ const addTeacher = async (page: Page, query: string, name: string) => {
 const addStudent = async (page: Page, studentNumber: string) => {
   await textField(page, 'formik-student-number-input-field').pressSequentially(studentNumber)
   await textField(page, 'formik-student-number-input-field').press('Enter')
-  await expect(byDataCy(page, `formik-student-number-input-field-chip-${studentNumber}`)).toBeAttached()
+  await expect(page.getByTestId(`formik-student-number-input-field-chip-${studentNumber}`)).toBeAttached()
 }
 
 const saveSurvey = async (page: Page) => {
-  await byDataCy(page, 'organisation-survey-editor-save').click()
-  await expect(byDataCy(page, 'organisation-survey-editor-save')).not.toBeAttached()
+  await page.getByTestId('organisation-survey-editor-save').click()
+  await expect(page.getByTestId('organisation-survey-editor-save')).not.toBeAttached()
 }
 
 // Matches the survey with the given id, or any survey when no id is given
 const surveyItem = (page: Page, part: string, id?: number) =>
   id
-    ? page.locator(`[data-cy="organisation-survey-${part}-${id}"]`)
-    : page.locator(`[data-cy^="organisation-survey-${part}-"]`).first()
+    ? page.locator(`[data-testid="organisation-survey-${part}-${id}"]`)
+    : page.locator(`[data-testid^="organisation-survey-${part}-"]`).first()
 
 const expectResponsiblePersons = async (page: Page, names: string[], notNames: string[] = [], id?: number) => {
   const persons = surveyItem(page, 'responsible-persons', id)
@@ -61,54 +61,54 @@ const expectResponsiblePersons = async (page: Page, names: string[], notNames: s
 
 const openSurveyFromCourses = async (page: Page, surveyId: number) => {
   await page.goto(`/courses`)
-  await expect(byDataCy(page, 'course-unit-group-title-Organisation surveys')).toBeAttached()
-  await byDataCy(page, 'my-teaching-course-unit-item-TEST_ORG-SRV').click()
-  await byDataCy(page, `my-teaching-feedback-target-item-link-${surveyId}`).click()
+  await expect(page.getByTestId('course-unit-group-title-Organisation surveys')).toBeAttached()
+  await page.getByTestId('my-teaching-course-unit-item-TEST_ORG-SRV').click()
+  await page.getByTestId(`my-teaching-feedback-target-item-link-${surveyId}`).click()
 }
 
 const expectSurveyPage = async (page: Page, feedbackCount: string, hasOrganisationLink: boolean) => {
-  await expect(byDataCy(page, 'feedback-target-primary-course-name')).toBeAttached()
-  await expect(byDataCy(page, 'feedback-target-secondary-course-name')).toBeAttached()
-  await expect(byDataCy(page, 'feedback-target-feedback-dates')).toBeAttached()
-  await expect(byDataCy(page, 'feedback-target-edit-organisation-survey')).toBeAttached()
-  await expect(byDataCy(page, 'feedback-target-feedback-count')).toBeAttached()
-  await expect(byDataCy(page, 'feedback-target-feedback-count-percentage')).toContainText(feedbackCount)
+  await expect(page.getByTestId('feedback-target-primary-course-name')).toBeAttached()
+  await expect(page.getByTestId('feedback-target-secondary-course-name')).toBeAttached()
+  await expect(page.getByTestId('feedback-target-feedback-dates')).toBeAttached()
+  await expect(page.getByTestId('feedback-target-edit-organisation-survey')).toBeAttached()
+  await expect(page.getByTestId('feedback-target-feedback-count')).toBeAttached()
+  await expect(page.getByTestId('feedback-target-feedback-count-percentage')).toContainText(feedbackCount)
 
-  await expect(byDataCy(page, 'feedback-target-responsible-administrative-person-list')).toBeAttached()
-  await expect(byDataCy(page, 'feedback-target-responsible-teacher-list')).not.toBeAttached()
-  await expect(byDataCy(page, 'feedback-target-teacher-list')).not.toBeAttached()
+  await expect(page.getByTestId('feedback-target-responsible-administrative-person-list')).toBeAttached()
+  await expect(page.getByTestId('feedback-target-responsible-teacher-list')).not.toBeAttached()
+  await expect(page.getByTestId('feedback-target-teacher-list')).not.toBeAttached()
 
-  await expect(byDataCy(page, 'feedback-target-copy-student-link')).toBeAttached()
+  await expect(page.getByTestId('feedback-target-copy-student-link')).toBeAttached()
   if (hasOrganisationLink) {
-    await expect(byDataCy(page, 'feedback-target-organisation-link')).toBeAttached()
+    await expect(page.getByTestId('feedback-target-organisation-link')).toBeAttached()
   } else {
-    await expect(byDataCy(page, 'feedback-target-organisation-link')).not.toBeAttached()
+    await expect(page.getByTestId('feedback-target-organisation-link')).not.toBeAttached()
   }
-  await expect(byDataCy(page, 'feedback-target-course-summary-link')).not.toBeAttached()
-  await expect(byDataCy(page, 'feedback-target-course-page-link')).not.toBeAttached()
-  await expect(byDataCy(page, 'feedback-target-guide-link')).toBeAttached()
-  await expect(byDataCy(page, 'feedback-target-sisu-page-link')).not.toBeAttached()
-  await expect(byDataCy(page, 'feedback-target-interim-feedback-parent-link')).not.toBeAttached()
+  await expect(page.getByTestId('feedback-target-course-summary-link')).not.toBeAttached()
+  await expect(page.getByTestId('feedback-target-course-page-link')).not.toBeAttached()
+  await expect(page.getByTestId('feedback-target-guide-link')).toBeAttached()
+  await expect(page.getByTestId('feedback-target-sisu-page-link')).not.toBeAttached()
+  await expect(page.getByTestId('feedback-target-interim-feedback-parent-link')).not.toBeAttached()
 
-  await byDataCy(page, 'feedback-target-give-feedback-tab').click()
+  await page.getByTestId('feedback-target-give-feedback-tab').click()
   await expectQuestionsNotEditable(page)
-  await byDataCy(page, 'feedback-target-share-feedback-tab').click()
-  await byDataCy(page, 'feedback-target-results-tab').click()
-  await byDataCy(page, 'feedback-target-survey-tab').click()
-  await byDataCy(page, 'feedback-target-students-with-feedback-tab').click()
+  await page.getByTestId('feedback-target-share-feedback-tab').click()
+  await page.getByTestId('feedback-target-results-tab').click()
+  await page.getByTestId('feedback-target-survey-tab').click()
+  await page.getByTestId('feedback-target-students-with-feedback-tab').click()
 }
 
 const expectQuestionsNotEditable = async (page: Page) => {
-  await expect(byDataCy(page, 'feedback-target-settings-tab')).not.toBeAttached()
-  await expect(byDataCy(page, 'feedback-target-give-feedback-tab')).toHaveAccessibleDescription(
+  await expect(page.getByTestId('feedback-target-settings-tab')).not.toBeAttached()
+  await expect(page.getByTestId('feedback-target-give-feedback-tab')).toHaveAccessibleDescription(
     'Survey can no longer be edited after the feedback has opened.'
   )
 }
 
 const expectNoFeedbackItem = async (page: Page, surveyId: number, tab: string) => {
-  await byDataCy(page, `my-feedbacks-${tab}-tab`).click()
-  await expect(byDataCy(page, `feedback-item-${surveyId}`)).not.toBeAttached()
-  await expect(byDataCy(page, 'my-feedbacks-no-feedbacks')).toBeAttached()
+  await page.getByTestId(`my-feedbacks-${tab}-tab`).click()
+  await expect(page.getByTestId(`feedback-item-${surveyId}`)).not.toBeAttached()
+  await expect(page.getByTestId('my-feedbacks-no-feedbacks')).toBeAttached()
 }
 
 test.describe('Feedback Correspondents', () => {
@@ -123,54 +123,54 @@ test.describe('Feedback Correspondents', () => {
     await page.goto(`/organisations/TEST_ORG/settings`)
     await contains(page, 'Programme surveys').click()
 
-    await expect(byDataCy(page, 'organisation-surveys-add-new')).toBeVisible()
-    await expect(byDataCy(page, 'organisation-surveys-no-surveys-alert')).toBeVisible()
+    await expect(page.getByTestId('organisation-surveys-add-new')).toBeVisible()
+    await expect(page.getByTestId('organisation-surveys-no-surveys-alert')).toBeVisible()
   })
 
   test('can access new survey window and the form is rendered correctly', async ({ page }) => {
     await page.goto(`/organisations/TEST_ORG/organisation-surveys`)
-    await byDataCy(page, 'organisation-surveys-add-new').click()
+    await page.getByTestId('organisation-surveys-add-new').click()
 
-    await expect(byDataCy(page, 'organisation-surveys-add-new')).toBeDisabled()
-    await expect(byDataCy(page, 'organisation-surveys-editor-title')).toBeVisible()
+    await expect(page.getByTestId('organisation-surveys-add-new')).toBeDisabled()
+    await expect(page.getByTestId('organisation-surveys-editor-title')).toBeVisible()
 
-    await expect(byDataCy(page, 'formik-locales-field-fi-name')).toBeVisible()
-    await expect(byDataCy(page, 'formik-locales-field-sv-name')).toBeVisible()
-    await expect(byDataCy(page, 'formik-locales-field-en-name')).toBeVisible()
-    await expect(byDataCy(page, 'formik-date-picker-field-startDate')).toBeVisible()
-    await expect(byDataCy(page, 'formik-date-picker-field-endDate')).toBeVisible()
-    await expect(byDataCy(page, 'formik-responsible-teacher-input-field')).toBeVisible()
+    await expect(page.getByTestId('formik-locales-field-fi-name')).toBeVisible()
+    await expect(page.getByTestId('formik-locales-field-sv-name')).toBeVisible()
+    await expect(page.getByTestId('formik-locales-field-en-name')).toBeVisible()
+    await expect(page.getByTestId('formik-date-picker-field-startDate')).toBeVisible()
+    await expect(page.getByTestId('formik-date-picker-field-endDate')).toBeVisible()
+    await expect(page.getByTestId('formik-responsible-teacher-input-field')).toBeVisible()
 
-    await expect(byDataCy(page, 'formik-student-number-input-alert')).toBeVisible()
-    await expect(byDataCy(page, 'formik-student-number-input-expand-button')).toBeVisible()
-    await expect(byDataCy(page, 'formik-student-number-input-delimeter-list')).not.toBeAttached()
-    await expect(byDataCy(page, 'formik-student-number-input-example')).not.toBeAttached()
-    await expect(byDataCy(page, 'formik-student-number-input-field')).toBeVisible()
+    await expect(page.getByTestId('formik-student-number-input-alert')).toBeVisible()
+    await expect(page.getByTestId('formik-student-number-input-expand-button')).toBeVisible()
+    await expect(page.getByTestId('formik-student-number-input-delimeter-list')).not.toBeAttached()
+    await expect(page.getByTestId('formik-student-number-input-example')).not.toBeAttached()
+    await expect(page.getByTestId('formik-student-number-input-field')).toBeVisible()
 
-    await byDataCy(page, 'formik-student-number-input-expand-button').click()
-    await expect(byDataCy(page, 'formik-student-number-input-delimeter-list')).toBeVisible()
-    await expect(byDataCy(page, 'formik-student-number-input-example')).toBeVisible()
+    await page.getByTestId('formik-student-number-input-expand-button').click()
+    await expect(page.getByTestId('formik-student-number-input-delimeter-list')).toBeVisible()
+    await expect(page.getByTestId('formik-student-number-input-example')).toBeVisible()
 
-    await expect(byDataCy(page, 'organisation-survey-editor-save')).toBeVisible()
-    await expect(byDataCy(page, 'organisation-survey-editor-cancel')).toBeVisible()
-    await expect(byDataCy(page, 'organisation-survey-editor-save')).toBeEnabled()
+    await expect(page.getByTestId('organisation-survey-editor-save')).toBeVisible()
+    await expect(page.getByTestId('organisation-survey-editor-cancel')).toBeVisible()
+    await expect(page.getByTestId('organisation-survey-editor-save')).toBeEnabled()
   })
 
   test('can fill in new organisation surveys', async ({ page }) => {
     await page.goto(`/organisations/TEST_ORG/organisation-surveys`)
-    await byDataCy(page, 'organisation-surveys-add-new').click()
+    await page.getByTestId('organisation-surveys-add-new').click()
 
     await textField(page, 'formik-locales-field-fi-name').fill('Testi kysely')
     await textField(page, 'formik-locales-field-sv-name').fill('Testundersökning')
     await textField(page, 'formik-locales-field-en-name').fill('Test survey')
 
-    await expect(byDataCy(page, 'formik-date-picker-field-startDate')).toBeVisible()
-    await expect(byDataCy(page, 'formik-date-picker-field-endDate')).toBeVisible()
-    await expect(byDataCy(page, 'formik-responsible-teacher-input-field')).toBeVisible()
-    await expect(byDataCy(page, 'formik-student-number-input-field')).toBeVisible()
+    await expect(page.getByTestId('formik-date-picker-field-startDate')).toBeVisible()
+    await expect(page.getByTestId('formik-date-picker-field-endDate')).toBeVisible()
+    await expect(page.getByTestId('formik-responsible-teacher-input-field')).toBeVisible()
+    await expect(page.getByTestId('formik-student-number-input-field')).toBeVisible()
 
     // The logged in user is the responsible teacher by default
-    const teacherChips = byDataCy(page, 'formik-responsible-teacher-input-field-chip')
+    const teacherChips = page.getByTestId('formik-responsible-teacher-input-field-chip')
     await expect(teacherChips).toHaveAttribute('data-tag-index', '0')
     await expect(teacherChips).toHaveText('Correspondent Tester (cs.correspondent@helsinki.fi)')
 
@@ -187,7 +187,7 @@ test.describe('Feedback Correspondents', () => {
     await studentInput.pressSequentially('010000004,')
 
     for (const studentNumber of ['010000001', '010000002', '010000003', '010000004']) {
-      await expect(byDataCy(page, `formik-student-number-input-field-chip-${studentNumber}`)).toBeAttached()
+      await expect(page.getByTestId(`formik-student-number-input-field-chip-${studentNumber}`)).toBeAttached()
     }
 
     await saveSurvey(page)
@@ -209,21 +209,21 @@ test.describe('Feedback Correspondents', () => {
   test('can not create survey with validation errors', async ({ page }) => {
     await page.goto(`/organisations/TEST_ORG/organisation-surveys`)
 
-    await byDataCy(page, 'organisation-surveys-add-new').click()
-    await byDataCy(page, 'organisation-survey-editor-save').click()
+    await page.getByTestId('organisation-surveys-add-new').click()
+    await page.getByTestId('organisation-survey-editor-save').click()
 
     for (const language of ['fi', 'sv', 'en']) {
       await expect(
-        contains(byDataCy(page, `formik-locales-field-${language}-name`), 'This field is required', 'p')
+        contains(page.getByTestId(`formik-locales-field-${language}-name`), 'This field is required', 'p')
       ).toBeAttached()
     }
 
     // The logged in user can't be a student of their own survey
     await textField(page, 'formik-locales-field-en-name').fill('Test survey')
     await addStudent(page, '010000006')
-    await byDataCy(page, 'organisation-survey-editor-save').click()
+    await page.getByTestId('organisation-survey-editor-save').click()
 
-    const studentInput = byDataCy(page, 'formik-student-number-input-field')
+    const studentInput = page.getByTestId('formik-student-number-input-field')
     await expect(contains(studentInput, 'Responsible person can not be a student at the same time', 'p')).toBeAttached()
 
     // A student can't be added as a responsible teacher
@@ -231,15 +231,15 @@ test.describe('Feedback Correspondents', () => {
     await expect(page.locator('.MuiAutocomplete-popper [role="listbox"] [role="option"]')).toHaveCount(0)
 
     // Invalid student numbers are rejected
-    const cancelIcon = byDataCy(page, 'formik-student-number-input-field-chip-010000006').locator(
-      '[data-testid="CancelIcon"]'
-    )
+    const cancelIcon = page
+      .getByTestId('formik-student-number-input-field-chip-010000006')
+      .locator('[data-testid="CancelIcon"]')
     await expect(cancelIcon).toBeVisible()
     await cancelIcon.click()
 
     await textField(page, 'formik-student-number-input-field').clear()
     await addStudent(page, '019999999')
-    await byDataCy(page, 'organisation-survey-editor-save').click()
+    await page.getByTestId('organisation-survey-editor-save').click()
 
     await expect(contains(studentInput, 'Please check the indicated invalid student numbers', 'p')).toBeAttached()
   })
@@ -248,7 +248,7 @@ test.describe('Feedback Correspondents', () => {
     await page.goto(`/organisations/TEST_ORG/organisation-surveys`)
 
     // Create a survey with just a name
-    await byDataCy(page, 'organisation-surveys-add-new').click()
+    await page.getByTestId('organisation-surveys-add-new').click()
     await textField(page, 'formik-locales-field-en-name').fill('Test survey')
     await saveSurvey(page)
     await page.goto(`/organisations/TEST_ORG/organisation-surveys`)
@@ -259,7 +259,7 @@ test.describe('Feedback Correspondents', () => {
 
     // Add a teacher and students
     await surveyItem(page, 'show-feedback').click()
-    await byDataCy(page, 'feedback-target-edit-organisation-survey').click()
+    await page.getByTestId('feedback-target-edit-organisation-survey').click()
     await addTeacher(page, 'Tommi Testaaja', 'Tommi Testaaja')
     await addStudent(page, '010000001')
     await addStudent(page, '010000002')
@@ -272,7 +272,7 @@ test.describe('Feedback Correspondents', () => {
 
     // Change the name
     await surveyItem(page, 'show-feedback').click()
-    await byDataCy(page, 'feedback-target-edit-organisation-survey').click()
+    await page.getByTestId('feedback-target-edit-organisation-survey').click()
     await textField(page, 'formik-locales-field-en-name').fill('Greatest survey of them all!')
     await saveSurvey(page)
 
@@ -292,7 +292,7 @@ test.describe('Feedback Correspondents', () => {
     await expectResponsiblePersons(page, [getFullName(teacher)], [getFullName(admin)], survey.id)
 
     await surveyItem(page, 'show-feedback', survey.id).click()
-    await byDataCy(page, 'feedback-target-edit-organisation-survey').click()
+    await page.getByTestId('feedback-target-edit-organisation-survey').click()
 
     await addTeacher(page, organisationCorrespondent.mail, getFullName(organisationCorrespondent))
     await addStudent(page, student.studentNumber!)
@@ -338,7 +338,7 @@ test.describe('Feedback Correspondents', () => {
   test('can create questions for organisation survey', async ({ page }) => {
     await page.goto(`/organisations/TEST_ORG/organisation-surveys`)
 
-    await byDataCy(page, 'organisation-surveys-add-new').click()
+    await page.getByTestId('organisation-surveys-add-new').click()
     await textField(page, 'formik-locales-field-en-name').fill('Test survey')
     await addStudent(page, studentHenri.studentNumber!)
     await saveSurvey(page)
@@ -364,22 +364,23 @@ test.describe('Feedback Correspondents', () => {
     await page.goto(`/organisations/TEST_ORG/organisation-surveys`)
     await surveyItem(page, 'show-feedback', survey.id).click()
 
-    await byDataCy(page, 'feedback-target-edit-organisation-survey').click()
+    await page.getByTestId('feedback-target-edit-organisation-survey').click()
     await addStudent(page, studentHenri.studentNumber!)
     await saveSurvey(page)
 
-    await byDataCy(page, 'feedback-target-students-with-feedback-tab').click()
+    await page.getByTestId('feedback-target-students-with-feedback-tab').click()
     await expect(contains(page, 'henri.testaaja@helsinki.fi')).toBeAttached()
 
-    await byDataCy(page, 'feedback-target-edit-organisation-survey').click()
-    await byDataCy(page, 'formik-course-input-field-chip-norppa-test-course-unit-realisation-id-2')
+    await page.getByTestId('feedback-target-edit-organisation-survey').click()
+    await page
+      .getByTestId('formik-course-input-field-chip-norppa-test-course-unit-realisation-id-2')
       .locator('[data-testid="CancelIcon"]')
       .click()
     await saveSurvey(page)
 
-    await byDataCy(page, 'feedback-target-results-tab').click()
-    await byDataCy(page, 'feedback-target-survey-tab').click()
-    await byDataCy(page, 'feedback-target-students-with-feedback-tab').click()
+    await page.getByTestId('feedback-target-results-tab').click()
+    await page.getByTestId('feedback-target-survey-tab').click()
+    await page.getByTestId('feedback-target-students-with-feedback-tab').click()
     await expect(contains(page, 'henri.testaaja@helsinki.fi')).toBeAttached()
     await expect(contains(page, 'opiskelija@toska.fi')).not.toBeAttached()
   })
@@ -407,7 +408,7 @@ test.describe('Responsible Teachers', () => {
 
   test('can edit organisation surveys', async ({ page, loginAs }) => {
     await openSurveyFromCourses(page, survey.id)
-    await byDataCy(page, 'feedback-target-edit-organisation-survey').click()
+    await page.getByTestId('feedback-target-edit-organisation-survey').click()
 
     await addTeacher(page, 'Matti Luukkainen', 'Matti Luukkainen')
     await addStudent(page, student.studentNumber!)
@@ -438,23 +439,23 @@ test.describe('Responsible Teachers', () => {
     )
 
     await page.goto(`/courses`)
-    await byDataCy(page, 'my-teaching-upcoming-tab').click()
-    await expect(byDataCy(page, 'course-unit-group-title-Organisation surveys')).toBeAttached()
-    await byDataCy(page, 'my-teaching-course-unit-accordion-TEST_ORG-SRV').click()
-    await byDataCy(page, `my-teaching-feedback-target-item-link-${upcomingSurvey.id}`).click()
+    await page.getByTestId('my-teaching-upcoming-tab').click()
+    await expect(page.getByTestId('course-unit-group-title-Organisation surveys')).toBeAttached()
+    await page.getByTestId('my-teaching-course-unit-accordion-TEST_ORG-SRV').click()
+    await page.getByTestId(`my-teaching-feedback-target-item-link-${upcomingSurvey.id}`).click()
 
-    await byDataCy(page, 'feedback-target-settings-tab').click()
+    await page.getByTestId('feedback-target-settings-tab').click()
     await addSurveyQuestions(page)
   })
 
   test('can add students after creation and student count increases', async ({ page }) => {
     await openSurveyFromCourses(page, survey.id)
-    await byDataCy(page, 'feedback-target-edit-organisation-survey').click()
+    await page.getByTestId('feedback-target-edit-organisation-survey').click()
 
     await addStudent(page, student.studentNumber!)
-    await byDataCy(page, 'organisation-survey-editor-save').click()
+    await page.getByTestId('organisation-survey-editor-save').click()
 
-    await expect(byDataCy(page, 'feedback-target-feedback-count-percentage')).toContainText('0/1')
+    await expect(page.getByTestId('feedback-target-feedback-count-percentage')).toContainText('0/1')
   })
 })
 
@@ -485,40 +486,40 @@ test.describe('Students', () => {
     const openAnswer = page.getByRole('textbox', { name: 'Anything else?' })
 
     await page.goto(`/feedbacks`)
-    await expect(byDataCy(page, `feedback-item-${survey.id}`)).toBeAttached()
-    await byDataCy(page, 'feedback-item-give-feedback').click()
+    await expect(page.getByTestId(`feedback-item-${survey.id}`)).toBeAttached()
+    await page.getByTestId('feedback-item-give-feedback').click()
 
-    await expect(byDataCy(page, 'feedback-target-edit-organisation-survey')).not.toBeAttached()
+    await expect(page.getByTestId('feedback-target-edit-organisation-survey')).not.toBeAttached()
 
-    await byDataCy(page, 'feedback-target-give-feedback-tab').click()
-    await expect(byDataCy(page, 'feedback-target-results-tab')).not.toBeAttached()
+    await page.getByTestId('feedback-target-give-feedback-tab').click()
+    await expect(page.getByTestId('feedback-target-results-tab')).not.toBeAttached()
 
     await openAnswer.fill('First answer')
-    await byDataCy(page, 'feedback-view-give-feedback').click()
+    await page.getByTestId('feedback-view-give-feedback').click()
     await expect(contains(page, 'Feedback has been given. Thank you for your feedback!')).toBeAttached()
-    await expect(byDataCy(page, 'feedback-target-results-feedback-chart')).toBeAttached()
+    await expect(page.getByTestId('feedback-target-results-feedback-chart')).toBeAttached()
     await expect(page).toHaveURL(/\/results/)
 
     // Edit answer
-    await byDataCy(page, 'feedback-target-edit-feedback-tab').click()
+    await page.getByTestId('feedback-target-edit-feedback-tab').click()
     await expect(openAnswer).toHaveValue('First answer')
 
     // Saving without changes is not sent, and the student stays on the form
-    await byDataCy(page, 'feedback-view-give-feedback').click()
+    await page.getByTestId('feedback-view-give-feedback').click()
     await expect(contains(page, 'No unsaved changes')).toBeAttached()
     await expect(page).not.toHaveURL(/\/results/)
 
     await openAnswer.fill('Edited answer')
-    await byDataCy(page, 'feedback-view-give-feedback').click()
+    await page.getByTestId('feedback-view-give-feedback').click()
     await expect(contains(page, 'Feedback has been given. Thank you for your feedback!')).toBeAttached()
     await expect(page).toHaveURL(/\/results/)
 
     await page.goto(`/feedbacks`)
     await expectNoFeedbackItem(page, survey.id, 'waiting')
 
-    await byDataCy(page, 'my-feedbacks-given-tab').click()
-    await expect(byDataCy(page, `feedback-item-${survey.id}`)).toBeAttached()
-    await expect(byDataCy(page, 'my-feedbacks-no-feedbacks')).not.toBeAttached()
+    await page.getByTestId('my-feedbacks-given-tab').click()
+    await expect(page.getByTestId(`feedback-item-${survey.id}`)).toBeAttached()
+    await expect(page.getByTestId('my-feedbacks-no-feedbacks')).not.toBeAttached()
   })
 })
 
@@ -534,7 +535,7 @@ test.describe('Admin Users', () => {
     await page.goto(`/organisations/TEST_ORG/organisation-surveys`)
     await surveyItem(page, 'show-feedback', survey.id).click()
 
-    await byDataCy(page, 'feedback-target-settings-tab').click()
+    await page.getByTestId('feedback-target-settings-tab').click()
     await addSurveyQuestions(page)
   })
 
@@ -542,7 +543,7 @@ test.describe('Admin Users', () => {
     await api.giveOrganisationSurveyFeedback(survey, student)
 
     await page.goto(`/organisations/TEST_ORG/organisation-surveys`)
-    await expect(byDataCy(page, 'organisation-surveys-no-surveys-alert')).not.toBeAttached()
+    await expect(page.getByTestId('organisation-surveys-no-surveys-alert')).not.toBeAttached()
 
     await expect(surveyItem(page, 'show-feedback', survey.id)).toBeAttached()
     await expect(surveyItem(page, 'show-results', survey.id)).toBeAttached()
@@ -554,7 +555,7 @@ test.describe('Admin Users', () => {
     await expect(surveyItem(page, 'show-feedback', survey.id)).not.toBeAttached()
     expect(confirmMessages).toEqual(['Are you sure you want to remove this programme survey?'])
 
-    await expect(byDataCy(page, 'organisation-surveys-no-surveys-alert')).toBeVisible()
+    await expect(page.getByTestId('organisation-surveys-no-surveys-alert')).toBeVisible()
 
     // The survey is also gone from the student's page
     await loginAs(student)

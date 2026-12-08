@@ -52,7 +52,7 @@ const DraftNotice = ({ submittedAnswers, isEdit }) => {
   if (!visible) return null
 
   return (
-    <Alert severity="warning" data-cy="feedback-view-draft-notice">
+    <Alert severity="warning" data-testid="feedback-view-draft-notice">
       {t(isEdit ? 'feedbackView:unsavedChangesNotice' : 'feedbackView:unsentAnswersNotice')}
     </Alert>
   )
@@ -232,7 +232,7 @@ const FormContainer = ({
               <Stack ref={actionsRef} spacing={2} sx={{ mt: 2, alignItems: 'flex-start' }}>
                 {fewEnrolled && !isEdit && (
                   <ConsentCheckbox
-                    dataCy="feedback-view-consent-checkbox"
+                    testId="feedback-view-consent-checkbox"
                     label={t('feedbackView:allowSubmitCheckbox', {
                       count: FEEDBACK_HIDDEN_STUDENT_COUNT,
                     })}
@@ -242,7 +242,7 @@ const FormContainer = ({
                 <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
                   <NorButton
                     ref={submitButtonRef}
-                    data-cy="feedback-view-give-feedback"
+                    data-testid="feedback-view-give-feedback"
                     disabled={submitDisabled}
                     color="secondary"
                     variant="contained"
@@ -255,7 +255,7 @@ const FormContainer = ({
                     <NorButton
                       color="secondary"
                       onClick={() => setDiscardDialogOpen(true)}
-                      data-cy="feedback-view-discard-changes"
+                      data-testid="feedback-view-discard-changes"
                     >
                       {t('feedbackView:discardChanges')}
                     </NorButton>
@@ -273,7 +273,7 @@ const FormContainer = ({
                   )}
                   confirmLabel={t('feedbackView:discardChanges')}
                   confirmColor="error"
-                  dataCy="feedback-view-discard-dialog"
+                  testId="feedback-view-discard-dialog"
                 />
                 {showCannotSubmitText && (
                   <Typography color="textSecondary">{t('feedbackView:cannotSubmitText')}</Typography>

@@ -75,7 +75,7 @@ const MyFeedbacks = () => {
       <StatusTabs aria-labelledby="my-feedbacks-title" status={status} tabOrder={tabOrder}>
         {counts.ongoing > 0 && (
           <StatusTab
-            data-cy="my-feedbacks-continuous-tab"
+            data-testid="my-feedbacks-continuous-tab"
             label={t('userFeedbacks:continuousFeedbackTab')}
             countLabel={t(
               counts.ongoing === 1 ? 'userFeedbacks:ongoingBadgeLabelOne' : 'userFeedbacks:ongoingBadgeLabelMany',
@@ -87,7 +87,7 @@ const MyFeedbacks = () => {
           />
         )}
         <StatusTab
-          data-cy="my-feedbacks-waiting-tab"
+          data-testid="my-feedbacks-waiting-tab"
           label={t('userFeedbacks:waitingForFeedbackTab')}
           countLabel={t(
             counts.waiting === 1 ? 'userFeedbacks:waitingBadgeLabelOne' : 'userFeedbacks:waitingBadgeLabelMany',
@@ -97,15 +97,15 @@ const MyFeedbacks = () => {
           count={counts.waiting}
           badgeColor="primary"
         />
-        <StatusTab data-cy="my-feedbacks-given-tab" label={t('userFeedbacks:feedbackGivenTab')} status="given" />
-        <StatusTab data-cy="my-feedbacks-closed-tab" label={t('userFeedbacks:feedbackClosedTab')} status="ended" />
+        <StatusTab data-testid="my-feedbacks-given-tab" label={t('userFeedbacks:feedbackGivenTab')} status="given" />
+        <StatusTab data-testid="my-feedbacks-closed-tab" label={t('userFeedbacks:feedbackClosedTab')} status="ended" />
       </StatusTabs>
 
       <Box role="tabpanel" id={`tabpanel-${status}`} aria-labelledby={`tab-${status}`}>
         {isLoading && <LoadingProgress />}
 
         {showNoFeedbackAlert && sortedCourseRealisations.length === 0 && (
-          <Alert data-cy="my-feedbacks-no-feedbacks" severity="info">
+          <Alert data-testid="my-feedbacks-no-feedbacks" severity="info">
             {t('userFeedbacks:noFeedback')}
           </Alert>
         )}

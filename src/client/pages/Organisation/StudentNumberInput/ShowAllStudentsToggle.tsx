@@ -20,7 +20,7 @@ const ShowAllStudentsToggle = ({ count, showAll, onShowAllChange }: ShowAllStude
   return (
     <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 2, rowGap: 1, mt: 1 }}>
       <NorButton
-        data-cy="formik-student-number-input-show-all"
+        data-testid="formik-student-number-input-show-all"
         color={nextShowAll ? 'secondary' : 'warning'}
         icon={!nextShowAll && <WarningAmber />}
         type="button"

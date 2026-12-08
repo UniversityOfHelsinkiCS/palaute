@@ -17,7 +17,7 @@ type StatusTabProps = Omit<TabProps, 'label'> & {
 export const StatusTab = ({ status, count, countLabel, badgeColor, label, ...props }: StatusTabProps) => {
   const labelElement = count ? (
     <Badge
-      data-cy="status-tab-badge"
+      data-testid="status-tab-badge"
       sx={{
         '& .MuiBadge-badge': {
           right: -5,
@@ -65,7 +65,13 @@ export const StatusTab = ({ status, count, countLabel, badgeColor, label, ...pro
 
   if (count) {
     return (
-      <Tooltip data-cy="status-tab-badge-tooltip" title={`${label}: ${countLabel}`} placement="top" arrow describeChild>
+      <Tooltip
+        data-testid="status-tab-badge-tooltip"
+        title={`${label}: ${countLabel}`}
+        placement="top"
+        arrow
+        describeChild
+      >
         {tabElement}
       </Tooltip>
     )

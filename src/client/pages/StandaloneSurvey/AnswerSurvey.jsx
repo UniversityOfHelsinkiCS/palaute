@@ -110,7 +110,7 @@ const AnswerForm = ({ survey, token, basePath }) => {
         draftKey={formDraftKey}
         intro={
           description && (
-            <Box data-cy="standalone-survey-description">
+            <Box data-testid="standalone-survey-description">
               <Markdown>{description}</Markdown>
             </Box>
           )

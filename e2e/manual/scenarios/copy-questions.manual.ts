@@ -1,4 +1,4 @@
-import { byDataCy, contains } from '../../support/test'
+import { contains } from '../../support/test'
 import { COURSE_CODE } from '../demo'
 import { expect, manualTest } from '../fixtures'
 import { closeNotification, openFromMyTeaching } from '../steps'
@@ -30,7 +30,7 @@ manualTest(
       sv: 'Öppna fliken Redigera frågor under fliken Enkäten.',
       en: 'Open the Edit questions tab under the Survey tab.',
     })
-    await click(byDataCy(page, 'feedback-target-settings-tab'))
+    await click(page.getByTestId('feedback-target-settings-tab'))
 
     await caption({
       fi: 'Valitaan Kopioi kysymykset toisesta kyselystä.',

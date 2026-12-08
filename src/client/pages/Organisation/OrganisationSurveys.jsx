@@ -113,7 +113,7 @@ const OrganisationSurveys = () => {
     <Box mb={6} px={1}>
       <Box sx={styles.buttonContainer}>
         <NorButton
-          data-cy="organisation-surveys-add-new"
+          data-testid="organisation-surveys-add-new"
           color="primary"
           onClick={() => {
             setShowForm(!showForm)
@@ -138,7 +138,7 @@ const OrganisationSurveys = () => {
       {surveys.length > 0 ? (
         surveys.map(survey => <OrganisationSurveyItem key={survey.id} organisationSurvey={survey} />)
       ) : (
-        <Alert data-cy="organisation-surveys-no-surveys-alert" sx={{ mt: 2 }} severity="info">
+        <Alert data-testid="organisation-surveys-no-surveys-alert" sx={{ mt: 2 }} severity="info">
           {t('organisationSurveys:emptySurveys')}
         </Alert>
       )}

@@ -343,7 +343,7 @@ test.describe('Question editor saving', () => {
   const addText = async (page: Page, text: string) => {
     await page.getByRole('button', { name: 'Add textual content' }).click()
     await page.getByRole('dialog').locator('textarea[id^=textual-context-text-en-questions]').fill(text)
-    await page.locator('[data-cy=question-card-save-edit]').click()
+    await page.locator('[data-testid=question-card-save-edit]').click()
   }
 
   const editText = async (page: Page, from: string, to: string) => {
@@ -389,7 +389,7 @@ test.describe('Question editor saving', () => {
 
     const edited = savedResponse(page)
     await editText(page, 'New', 'New edited')
-    await page.locator('[data-cy=question-card-save-edit]').click()
+    await page.locator('[data-testid=question-card-save-edit]').click()
     expect((await edited).status()).toBe(200)
 
     const survey = await api(request).getTeacherSurvey(fbtId)
@@ -410,7 +410,7 @@ test.describe('Question editor saving', () => {
 
     const refused = savedResponse(page)
     await editText(page, 'Original', 'Mine')
-    await page.locator('[data-cy=question-card-save-edit]').click()
+    await page.locator('[data-testid=question-card-save-edit]').click()
     expect((await refused).status()).toBe(409)
     await expect(page.getByText('The questions were changed elsewhere').first()).toBeVisible()
     expect((await questions.getTeacherSurvey(fbtId)).questions.map(contentOf)).toEqual(['Changed elsewhere'])
@@ -418,7 +418,7 @@ test.describe('Question editor saving', () => {
     await page.reload()
     const saved = savedResponse(page)
     await editText(page, 'Changed elsewhere', 'Mine after reload')
-    await page.locator('[data-cy=question-card-save-edit]').click()
+    await page.locator('[data-testid=question-card-save-edit]').click()
     expect((await saved).status()).toBe(200)
   })
 
@@ -432,7 +432,7 @@ test.describe('Question editor saving', () => {
       if (r.method() === 'PUT' && r.url().endsWith('/questions')) saves += 1
     })
     await editText(page, 'Original', 'Discarded')
-    await page.locator('[data-cy=question-card-cancel-edit]').click()
+    await page.locator('[data-testid=question-card-cancel-edit]').click()
 
     await expect(page.getByRole('button', { name: 'Edit textual content Original' })).toBeVisible()
     expect(saves).toBe(0)
@@ -454,7 +454,7 @@ test.describe('Question editor saving', () => {
     await dialog
       .getByRole('radio', { name: 'Answers visible only to responsible teachers and programme admins' })
       .check()
-    await page.locator('[data-cy=question-card-save-edit]').click()
+    await page.locator('[data-testid=question-card-save-edit]').click()
 
     await expect(isPublic).toBeChecked()
     await expect(dialog).toBeVisible()
@@ -465,7 +465,7 @@ test.describe('Question editor saving', () => {
       .getByRole('radio', { name: 'Answers visible only to responsible teachers and programme admins' })
       .check()
     const changed = page.waitForResponse(r => r.url().endsWith('/question-publicity'))
-    await page.locator('[data-cy=question-card-save-edit]').click()
+    await page.locator('[data-testid=question-card-save-edit]').click()
     expect((await changed).status()).toBe(200)
     await expect(dialog).toBeHidden()
     expect((await questions.getTeacherSurvey(fbtId)).publicQuestionIds).not.toContain(a)

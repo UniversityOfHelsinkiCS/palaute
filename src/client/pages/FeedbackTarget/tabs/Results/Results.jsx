@@ -27,7 +27,7 @@ import { getCourseStartDate } from './utils'
 
 const NotEnoughFeedbacks = ({ t }) => (
   <Box mb={2}>
-    <Alert severity="warning" data-cy="notEnoughFeedbacks">
+    <Alert severity="warning" data-testid="notEnoughFeedbacks">
       {t('feedbackTargetResults:notEnoughFeedbacksInfo')}
     </Alert>
   </Box>
@@ -35,7 +35,7 @@ const NotEnoughFeedbacks = ({ t }) => (
 
 const NotEnoughStudents = ({ t }) => (
   <Box my={2}>
-    <Alert severity="warning" data-cy="notEnoughStudents">
+    <Alert severity="warning" data-testid="notEnoughStudents">
       {t('feedbackTargetResults:notEnoughStudentsInfo', { count: FEEDBACK_HIDDEN_STUDENT_COUNT })}
     </Alert>
   </Box>
@@ -43,7 +43,7 @@ const NotEnoughStudents = ({ t }) => (
 
 const SmallCourseInfo = ({ t }) => (
   <Box sx={{ marginTop: '16px', marginBottom: '40px' }}>
-    <Alert severity="warning" data-cy="smallCourseInfo">
+    <Alert severity="warning" data-testid="smallCourseInfo">
       {t('feedbackTargetResults:smallCourseInfo', { count: FEEDBACK_HIDDEN_STUDENT_COUNT })}
     </Alert>
   </Box>
@@ -229,7 +229,7 @@ const Results = () => {
       )}
 
       {isOpen && feedback && (
-        <Alert data-cy="feedback-target-results-thank-you" severity="info" sx={{ mb: 4 }}>
+        <Alert data-testid="feedback-target-results-thank-you" severity="info" sx={{ mb: 4 }}>
           {t('feedbackTargetResults:thankYouMessage')}
         </Alert>
       )}

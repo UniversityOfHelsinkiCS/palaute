@@ -142,13 +142,13 @@ const FeedbackItem = ({
                 icon={<EditIcon aria-hidden />}
                 aria-label={t('feedbackTargetView:editContinuousFeedbackLabel', { date })}
                 onClick={() => setIsEditing(true)}
-                data-cy="editContinuousFeedback"
+                data-testid="editContinuousFeedback"
               >
                 {t('common:edit')}
               </NorButton>
             )}
             {canRespond && !response && (
-              <NorButton onClick={() => setShowResponse(!showResponse)} data-cy="respondContinuousFeedback">
+              <NorButton onClick={() => setShowResponse(!showResponse)} data-testid="respondContinuousFeedback">
                 {showResponse
                   ? t('feedbackTargetView:closeRespondContinuousFeedback')
                   : t('feedbackTargetView:respondContinuousFeedback')}
@@ -248,7 +248,7 @@ const ContinuousFeedbackList = ({ canRespond, canGiveFeedback, focusFeedbackId, 
 
 const SmallCourseInfo = ({ t }) => (
   <Box sx={{ marginTop: '16px', marginBottom: '40px' }}>
-    <Alert severity="warning" data-cy="smallCourseInfo">
+    <Alert severity="warning" data-testid="smallCourseInfo">
       {t('feedbackTargetResults:smallCourseInfo', { count: FEEDBACK_HIDDEN_STUDENT_COUNT })}
     </Alert>
   </Box>

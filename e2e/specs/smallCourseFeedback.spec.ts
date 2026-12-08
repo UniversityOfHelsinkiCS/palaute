@@ -1,5 +1,5 @@
 import { teacher, student } from '../fixtures/headers'
-import { answerFeedbackForm, byDataCy, contains, expect, test } from '../support/test'
+import { answerFeedbackForm, contains, expect, test } from '../support/test'
 
 test.describe('When course has only one enrolled student', () => {
   let fbtId: number
@@ -13,8 +13,8 @@ test.describe('When course has only one enrolled student', () => {
   test.describe('After logging in and opening feedback survey', () => {
     test.beforeEach(async ({ page, loginAs }) => {
       await loginAs(student)
-      await page.locator('[data-cy="navbar-link-My feedback"]').click()
-      await page.locator('[data-cy=feedback-item-give-feedback]').click()
+      await page.locator('[data-testid="navbar-link-My feedback"]').click()
+      await page.locator('[data-testid=feedback-item-give-feedback]').click()
     })
 
     test('Student gets a warning about small course when opening the feedback form', async ({ page }) => {
@@ -22,14 +22,14 @@ test.describe('When course has only one enrolled student', () => {
     })
 
     test('Student can cancel giving feedback and is redirected to My feedback page', async ({ page }) => {
-      await page.locator('[data-cy=confirm-giving-feedback-dialog-cancel]').click()
+      await page.locator('[data-testid=confirm-giving-feedback-dialog-cancel]').click()
       await expect(contains(page, 'Attention!')).not.toBeAttached()
       await expect(contains(page, 'Awaiting')).toBeAttached()
-      await expect(page.locator('[data-cy=feedback-item-give-feedback]')).toBeAttached()
+      await expect(page.locator('[data-testid=feedback-item-give-feedback]')).toBeAttached()
     })
 
     test('Student can close the warning and continue to feedback form after reading the warning', async ({ page }) => {
-      await page.locator('[data-cy=confirm-giving-feedback-dialog-give-feedback]').click()
+      await page.locator('[data-testid=confirm-giving-feedback-dialog-give-feedback]').click()
       await expect(contains(page, 'Attention!')).not.toBeAttached()
       await expect(contains(page, 'Test question 1 *')).toBeAttached()
     })
@@ -39,13 +39,13 @@ test.describe('When course has only one enrolled student', () => {
     test.beforeEach(async ({ page, api, loginAs }) => {
       await loginAs(student)
       await page.goto(`/targets/${fbtId}`)
-      await page.locator('[data-cy=confirm-giving-feedback-dialog-give-feedback]').click()
+      await page.locator('[data-testid=confirm-giving-feedback-dialog-give-feedback]').click()
       await answerFeedbackForm(page, api)
     })
 
     test('Give feedback button should only be enabled when consent box is checked', async ({ page }) => {
-      const giveFeedback = page.locator('[data-cy=feedback-view-give-feedback]')
-      const consent = page.locator('[data-cy=feedback-view-consent-checkbox]')
+      const giveFeedback = page.locator('[data-testid=feedback-view-give-feedback]')
+      const consent = page.locator('[data-testid=feedback-view-consent-checkbox]')
 
       await expect(giveFeedback).toBeDisabled()
       await consent.click()
@@ -57,15 +57,15 @@ test.describe('When course has only one enrolled student', () => {
     })
 
     test('Feedback can be submitted after checking the consent box', async ({ page }) => {
-      await page.locator('[data-cy=feedback-view-consent-checkbox]').click()
-      await page.locator('[data-cy=feedback-view-give-feedback]').click()
+      await page.locator('[data-testid=feedback-view-consent-checkbox]').click()
+      await page.locator('[data-testid=feedback-view-give-feedback]').click()
       await expect(contains(page, 'Feedback has been given. Thank you for your feedback!')).toBeAttached()
     })
 
     test.describe('After submitting feedback', () => {
       test.beforeEach(async ({ page }) => {
-        await page.locator('[data-cy=feedback-view-consent-checkbox]').click()
-        await page.locator('[data-cy=feedback-view-give-feedback]').click()
+        await page.locator('[data-testid=feedback-view-consent-checkbox]').click()
+        await page.locator('[data-testid=feedback-view-give-feedback]').click()
       })
 
       test('Student should not see feedback results', async ({ page }) => {
@@ -76,14 +76,14 @@ test.describe('When course has only one enrolled student', () => {
               'The teacher can see the feedback if the student has given their consent.'
           )
         ).toBeAttached()
-        await expect(byDataCy(page, 'ordered-question-results')).not.toBeAttached()
+        await expect(page.getByTestId('ordered-question-results')).not.toBeAttached()
       })
 
       test('Teacher should see feedback results', async ({ page, loginAs }) => {
         await expect(contains(page, 'Feedback has been given. Thank you for your feedback!')).toBeAttached()
         await loginAs(teacher)
         await page.goto(`/targets/${fbtId}/results`)
-        await expect(byDataCy(page, 'ordered-question-results')).toBeAttached()
+        await expect(page.getByTestId('ordered-question-results')).toBeAttached()
         await expect(contains(page, 'Test question 1')).toBeAttached()
       })
     })

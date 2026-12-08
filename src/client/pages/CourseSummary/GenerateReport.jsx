@@ -176,7 +176,7 @@ const GenerateReport = ({ organisationId }) => {
                 </Typography>
               )}
               <NorButton
-                data-cy="export-xlsx-submit"
+                data-testid="export-xlsx-submit"
                 color="primary"
                 type="submit"
                 disabled={!isValid || isLoading}

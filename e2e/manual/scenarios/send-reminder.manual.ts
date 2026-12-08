@@ -1,4 +1,4 @@
-import { byDataCy, contains } from '../../support/test'
+import { contains } from '../../support/test'
 import { expect, manualTest } from '../fixtures'
 import { closeNotification, openFromMyTeaching } from '../steps'
 import { teacher } from '../users'
@@ -34,7 +34,7 @@ manualTest(
       sv: 'Öppna fliken Dela under fliken Enkäten.',
       en: 'Open the Share tab under the Survey tab.',
     })
-    await click(byDataCy(page, 'feedback-target-share-feedback-tab'))
+    await click(page.getByTestId('feedback-target-share-feedback-tab'))
 
     await caption({
       fi: 'Valitaan Lähetä muistutusviesti.',

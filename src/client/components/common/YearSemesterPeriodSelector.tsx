@@ -67,7 +67,7 @@ const FilterSelector = <T,>({ selectorTarget, value, onChange, options, getDispl
 
           return (
             <MenuItem
-              data-cy={`${selectorTarget}-selector-item-${displayName}`}
+              data-testid={`${selectorTarget}-selector-item-${displayName}`}
               value={displayName}
               key={displayName}
               onClick={() => {

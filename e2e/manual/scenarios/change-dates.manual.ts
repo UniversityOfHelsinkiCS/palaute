@@ -1,6 +1,5 @@
 import { addDays, format, startOfDay } from 'date-fns'
 
-import { byDataCy } from '../../support/test'
 import { expect, manualTest } from '../fixtures'
 import { closeNotification, openFromMyTeaching } from '../steps'
 import { teacher } from '../users'
@@ -37,7 +36,7 @@ manualTest(
       sv: 'Datumen ändras med knappen Redigera tidsplan under Respons öppen.',
       en: 'The dates are changed with the Edit timing button under Feedback open.',
     })
-    await click(byDataCy(page, 'feedback-target-edit-period'))
+    await click(page.getByTestId('feedback-target-edit-period'))
     const dialog = page.getByRole('dialog', { name: t('feedbackTargetSettings:editPeriodTitle') })
 
     await caption({
@@ -55,14 +54,14 @@ manualTest(
       )
     // A click while the calendar is still moving into place closes it without picking the day
     await expect(async () => {
-      if (!(await calendar.isVisible())) await click(byDataCy(page, 'formik-date-picker-field-closesAt-popper'))
+      if (!(await calendar.isVisible())) await click(page.getByTestId('formik-date-picker-field-closesAt-popper'))
       await settled()
       if (!(await day.isVisible())) {
         await click(calendar.locator('.MuiPickersArrowSwitcher-nextIconButton'))
         await settled()
       }
       await click(day)
-      await expect(byDataCy(page, 'formik-date-picker-field-closesAt-input')).toHaveValue(
+      await expect(page.getByTestId('formik-date-picker-field-closesAt-input')).toHaveValue(
         format(closesAt, 'dd/MM/yyyy'),
         { timeout: 1000 }
       )
@@ -77,21 +76,21 @@ manualTest(
       sv: 'Du kan också öppna enkäten genast. Öppna fönstret igen.',
       en: 'You can also open the survey right away. Open the dialog again.',
     })
-    await click(byDataCy(page, 'feedback-target-edit-period'))
+    await click(page.getByTestId('feedback-target-edit-period'))
 
     await caption({
       fi: 'Valitaan Avaa palaute heti. Lisää omat kysymyksesi ensin, sillä auenneen kyselyn kysymyksiä ei voi enää muuttaa.',
       sv: 'Välj Öppna responsen genast. Lägg till dina egna frågor först, eftersom frågorna inte kan ändras när enkäten har öppnats.',
       en: 'Choose Open feedback now. Add your own questions first, as they cannot be changed once the survey is open.',
     })
-    await click(byDataCy(page, 'feedback-target-open-feedback-immediately'))
+    await click(page.getByTestId('feedback-target-open-feedback-immediately'))
 
     await caption({
       fi: 'Vahvistetaan avaaminen. Opiskelijat saavat kyselyn linkin heti sähköpostiinsa.',
       sv: 'Bekräfta. Studerandena får genast länken till enkäten per e-post.',
       en: 'Confirm. The students get the link to the survey by email right away.',
     })
-    await click(byDataCy(page, 'feedback-target-open-feedback-immediately-confirm'))
+    await click(page.getByTestId('feedback-target-open-feedback-immediately-confirm'))
     await expect(dialog).toBeHidden()
 
     await caption({

@@ -56,7 +56,7 @@ const OrganisationSurveyItem = ({ organisationSurvey }) => {
     <Card sx={{ mb: 3 }}>
       <CardContent>
         <Typography
-          data-cy={`organisation-survey-item-title-${organisationSurvey.id}`}
+          data-testid={`organisation-survey-item-title-${organisationSurvey.id}`}
           sx={{ fontWeight: 'light' }}
           variant="h5"
           component="div"
@@ -65,7 +65,7 @@ const OrganisationSurveyItem = ({ organisationSurvey }) => {
         </Typography>
 
         {Date.parse(opensAt) < new Date() ? (
-          <Box data-cy={`organisation-survey-open-${organisationSurvey.id}`} sx={{ mt: 2, ml: -1 }}>
+          <Box data-testid={`organisation-survey-open-${organisationSurvey.id}`} sx={{ mt: 2, ml: -1 }}>
             <FeedbackResponseChip
               id={organisationSurvey.id}
               feedbackResponseGiven={Boolean(feedbackResponse)}
@@ -74,24 +74,28 @@ const OrganisationSurveyItem = ({ organisationSurvey }) => {
             />
           </Box>
         ) : (
-          <Box data-cy={`organisation-survey-not-open-${organisationSurvey.id}`} sx={{ mt: 2 }}>
+          <Box data-testid={`organisation-survey-not-open-${organisationSurvey.id}`} sx={{ mt: 2 }}>
             <Typography variant="body2" color="textSecondary" component="span">
               {t('teacherView:feedbackNotStarted')}
             </Typography>
           </Box>
         )}
 
-        <Typography data-cy={`organisation-survey-period-info-${organisationSurvey.id}`} variant="body2" sx={{ mt: 2 }}>
+        <Typography
+          data-testid={`organisation-survey-period-info-${organisationSurvey.id}`}
+          variant="body2"
+          sx={{ mt: 2 }}
+        >
           {periodInfo}
         </Typography>
 
         <Box
-          data-cy={`organisation-survey-feedback-count-${organisationSurvey.id}`}
+          data-testid={`organisation-survey-feedback-count-${organisationSurvey.id}`}
           sx={{ display: 'flex', gap: 1, alignItems: 'center' }}
         >
           <Typography variant="body2">{t('organisationSurveys:givenFeedback')}:</Typography>
           <PercentageCell
-            data-cy={`organisation-survey-feedback-count-percentage-${organisationSurvey.id}`}
+            data-testid={`organisation-survey-feedback-count-percentage-${organisationSurvey.id}`}
             size="small"
             label={`${feedbackCount}/${studentCount}`}
             percent={(feedbackCount / studentCount) * 100}
@@ -101,7 +105,7 @@ const OrganisationSurveyItem = ({ organisationSurvey }) => {
 
         {teachers.length > 0 && (
           <Box
-            data-cy={`organisation-survey-responsible-persons-${organisationSurvey.id}`}
+            data-testid={`organisation-survey-responsible-persons-${organisationSurvey.id}`}
             sx={{ my: 2, display: 'flex', flexWrap: 'wrap' }}
           >
             <Typography variant="body2">{t('organisationSurveys:responsibleTeachers')}:</Typography>
@@ -112,7 +116,7 @@ const OrganisationSurveyItem = ({ organisationSurvey }) => {
         )}
 
         <NorButton
-          data-cy={`organisation-survey-show-feedback-${organisationSurvey.id}`}
+          data-testid={`organisation-survey-show-feedback-${organisationSurvey.id}`}
           color="primary"
           sx={{ mt: 2 }}
           component={Link}
@@ -123,7 +127,7 @@ const OrganisationSurveyItem = ({ organisationSurvey }) => {
 
         {feedbackCount > 0 && (
           <NorButton
-            data-cy={`organisation-survey-show-results-${organisationSurvey.id}`}
+            data-testid={`organisation-survey-show-results-${organisationSurvey.id}`}
             color="primary"
             sx={{ mt: 2, ml: 2 }}
             component={Link}
@@ -135,7 +139,7 @@ const OrganisationSurveyItem = ({ organisationSurvey }) => {
 
         {(allowDelete || isAdmin) && (
           <NorButton
-            data-cy={`organisation-survey-delete-${organisationSurvey.id}`}
+            data-testid={`organisation-survey-delete-${organisationSurvey.id}`}
             color="error"
             sx={{ mt: 2, ml: 2 }}
             onClick={handleDelete}

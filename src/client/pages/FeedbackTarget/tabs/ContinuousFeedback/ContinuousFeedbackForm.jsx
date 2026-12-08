@@ -67,7 +67,7 @@ const ContinuousFeedbackForm = ({ fewEnrolled, onSubmitted, inputRef }) => {
 
   return (
     <Box mb={2}>
-      <Box sx={{ mb: 2 }} data-cy="continuousFeedbackPreambleDisplay">
+      <Box sx={{ mb: 2 }} data-testid="continuousFeedbackPreambleDisplay">
         <Alert severity="info">
           <Typography variant="body2" component="p" sx={{ whiteSpace: 'pre-line' }}>
             {`${t('feedbackView:continuousFeedbackInfo')}${smallCourseInfo}`}
@@ -94,7 +94,7 @@ const ContinuousFeedbackForm = ({ fewEnrolled, onSubmitted, inputRef }) => {
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: '1rem' }}>
               {fewEnrolled && (
                 <ConsentCheckbox
-                  dataCy="continuous-feedback-consent-checkbox"
+                  testId="continuous-feedback-consent-checkbox"
                   label={t('feedbackView:allowSubmitCheckbox', {
                     count: FEEDBACK_HIDDEN_STUDENT_COUNT,
                   })}

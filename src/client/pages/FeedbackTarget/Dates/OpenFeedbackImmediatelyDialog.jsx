@@ -15,7 +15,7 @@ const OpenFeedbackImmediatelyDialog = ({ open = false, onClose, onConfirm, disab
       content={t('editFeedbackTarget:openFeedbackImmediatelyDialogContent')}
       cancelLabel={t('editFeedbackTarget:openFeedbackImmediatelyDialogCancel')}
       confirmLabel={t('editFeedbackTarget:openFeedbackImmediatelyDialogConfirm')}
-      dataCy="feedback-target-open-feedback-immediately"
+      testId="feedback-target-open-feedback-immediately"
     />
   )
 }

@@ -19,11 +19,11 @@ const styles = {
 type InstructionsProps = {
   title: string
   sx?: SxProps<Theme>
-  dataCyPrefix?: string
+  testIdPrefix?: string
   children: ReactNode
 }
 
-const Instructions = ({ title, sx, dataCyPrefix, children }: InstructionsProps) => {
+const Instructions = ({ title, sx, testIdPrefix, children }: InstructionsProps) => {
   const [expanded, setExpanded] = useState(false)
 
   return (
@@ -32,7 +32,7 @@ const Instructions = ({ title, sx, dataCyPrefix, children }: InstructionsProps) 
         severity="info"
         icon={false}
         sx={{ p: 0 }}
-        data-cy={dataCyPrefix ? `${dataCyPrefix}-alert` : undefined}
+        data-testid={testIdPrefix ? `${testIdPrefix}-alert` : undefined}
         role="presentation"
       >
         <Button
@@ -47,14 +47,14 @@ const Instructions = ({ title, sx, dataCyPrefix, children }: InstructionsProps) 
           onClick={() => setExpanded(!expanded)}
           aria-expanded={expanded}
           disableFocusRipple
-          data-cy={dataCyPrefix ? `${dataCyPrefix}-expand-button` : undefined}
+          data-testid={testIdPrefix ? `${testIdPrefix}-expand-button` : undefined}
         >
           <InfoOutlined sx={{ color: '#0288d1', fontSize: '22px' }} aria-hidden="true" />
           <Typography sx={{ fontSize: '0.875rem', color: '#014361', ml: '0.5rem' }}>{title}</Typography>
           {expanded ? <ExpandLess sx={styles.expandIcons} /> : <ExpandMore sx={styles.expandIcons} />}
         </Button>
         {expanded && (
-          <Box sx={{ my: 2, mx: 5.5 }} data-cy={dataCyPrefix ? `${dataCyPrefix}-delimeter-list` : undefined}>
+          <Box sx={{ my: 2, mx: 5.5 }} data-testid={testIdPrefix ? `${testIdPrefix}-delimeter-list` : undefined}>
             {children}
           </Box>
         )}

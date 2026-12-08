@@ -25,7 +25,7 @@ const EditFeedbackTargetDates = () => {
       <NorButton
         ref={editButtonRef}
         sx={{ textAlign: 'center', justifyContent: 'center', maxWidth: 'fit-content' }}
-        data-cy="feedback-target-edit-period"
+        data-testid="feedback-target-edit-period"
         aria-haspopup="dialog"
         onClick={() => setDialogOpen(true)}
         color="primary"

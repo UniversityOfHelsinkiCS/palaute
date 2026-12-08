@@ -55,7 +55,7 @@ const EditInterimFeedback = () => {
     <>
       <NorButton
         sx={{ textAlign: 'center', justifyContent: 'center' }}
-        data-cy="feedback-target-edit-interim-feedback"
+        data-testid="feedback-target-edit-interim-feedback"
         onClick={handleClose}
         color="primary"
         icon={<SettingsOutlined />}

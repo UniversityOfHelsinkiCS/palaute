@@ -83,7 +83,7 @@ const QuestionResults = React.memo(
           title={t('questionResults:multipleChoiceQuestions')}
           count={notOpenQuestions.length}
           inTabPanel={inTabPanel}
-          data-cy={`feedback-target-results-multiple-choice-questions-${notOpenQuestions.length}`}
+          data-testid={`feedback-target-results-multiple-choice-questions-${notOpenQuestions.length}`}
           sx={{
             '@media print': {
               pageBreakBefore: 'always',
@@ -141,7 +141,7 @@ const QuestionResults = React.memo(
             title={t('questionResults:openQuestions')}
             count={openQuestions.length}
             inTabPanel={inTabPanel}
-            data-cy={`feedback-target-results-open-questions-${openQuestions.length}`}
+            data-testid={`feedback-target-results-open-questions-${openQuestions.length}`}
             sx={{
               '@media print': {
                 pageBreakBefore: 'always',

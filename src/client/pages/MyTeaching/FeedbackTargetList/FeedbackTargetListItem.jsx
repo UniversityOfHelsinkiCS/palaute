@@ -27,7 +27,7 @@ const FeedbackTargetPeriodInfo = ({ feedbackTarget }) => {
 
   return (
     <Tooltip title={feedbackPeriod}>
-      <Typography data-cy={`my-teaching-feedback-target-period-info-${id}`}>
+      <Typography data-testid={`my-teaching-feedback-target-period-info-${id}`}>
         {t('feedbackTargetView:coursePeriod')}: {formatDate(startDate)}–{formatDate(endDate)}
       </Typography>
     </Tooltip>
@@ -59,7 +59,7 @@ const FeedbackTargetPrimaryText = ({ feedbackTarget, fetchInterimFeedbackChip })
 
   return (
     <>
-      <Link data-cy={`my-teaching-feedback-target-item-link-${id}`} component={RouterLink} to={`/targets/${id}`}>
+      <Link data-testid={`my-teaching-feedback-target-item-link-${id}`} component={RouterLink} to={`/targets/${id}`}>
         {courseName}
       </Link>
 
@@ -93,7 +93,7 @@ const FeedbackTargetSecondaryText = ({ feedbackTarget }) => {
       variant="body2"
       color="textSecondary"
       component="span"
-      data-cy={`my-teaching-feedback-target-secondary-text-${feedbackTarget.id}`}
+      data-testid={`my-teaching-feedback-target-secondary-text-${feedbackTarget.id}`}
     >
       {parseISO(feedbackTarget.opensAt) < new Date() ? (
         <>
@@ -114,7 +114,7 @@ const FeedbackTargetListItem = ({ feedbackTarget, fetchInterimFeedbackChip, divi
   const { id } = feedbackTarget
 
   return (
-    <ListItem divider={divider} data-cy={`my-teaching-feedback-target-item-${id}`}>
+    <ListItem divider={divider} data-testid={`my-teaching-feedback-target-item-${id}`}>
       <ListItemText
         disableTypography
         primary={

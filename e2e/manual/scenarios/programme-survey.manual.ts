@@ -1,4 +1,4 @@
-import { byDataCy, textField } from '../../support/test'
+import { textField } from '../../support/test'
 import { expect, manualTest } from '../fixtures'
 import { closeNotification } from '../steps'
 import { teacher } from '../users'
@@ -48,7 +48,7 @@ manualTest(
       sv: 'Välj Skapa en ny programenkät.',
       en: 'Choose Create new programme survey.',
     })
-    await click(byDataCy(page, 'organisation-surveys-add-new'))
+    await click(page.getByTestId('organisation-surveys-add-new'))
     const dialog = page.getByRole('dialog')
 
     await caption({ fi: 'Annetaan kyselylle nimi.', sv: 'Ge enkäten ett namn.', en: 'Give the survey a name.' })
@@ -62,14 +62,14 @@ manualTest(
       sv: 'Som standard är enkäten öppen en vecka från och med i morgon. Den kan vara öppen så länge du vill.',
       en: 'By default, the survey is open for a week starting tomorrow. It can be open for as long as you want.',
     })
-    await hover(byDataCy(page, 'formik-date-picker-field-startDate'))
+    await hover(page.getByTestId('formik-date-picker-field-startDate'))
 
     await caption({
       fi: 'Kyselyn ylläpitäjänä määrittelet sen roolit. Olet itse jo vastuuhenkilö, ja muita voi hakea nimellä tai sähköpostiosoitteella.',
       sv: 'Som den som sköter enkäten bestämmer du dess roller. Du är redan ansvarig person, och andra kan du söka med namn eller e-postadress.',
       en: "As the survey's maintainer, you set its roles. You are already a responsible person, and others can be searched by name or email address.",
     })
-    await hover(byDataCy(page, 'formik-responsible-teacher-input'))
+    await hover(page.getByTestId('formik-responsible-teacher-input'))
 
     await caption({
       fi: 'Vastaajiksi voi lisätä opiskelijoita opiskelijanumeroilla tai kursseilta.',
@@ -91,14 +91,14 @@ manualTest(
     // The list stays open for choosing more courses
     await page.keyboard.press('Escape')
     await expect(page.getByRole('listbox')).toBeHidden()
-    await expect(dialog.locator('[data-cy^="formik-course-input-field-chip-"]')).toHaveCount(1)
+    await expect(dialog.locator('[data-testid^="formik-course-input-field-chip-"]')).toHaveCount(1)
 
     await caption({
       fi: 'Tallennetaan kysely. Kurssin opiskelijat kopioidaan kyselyyn tallennettaessa, joten myöhemmin ilmoittautuneet lisätään tallentamalla kysely uudelleen.',
       sv: 'Spara enkäten. Kursens studerande kopieras till enkäten när den sparas, så de som anmäler sig senare läggs till genom att du sparar enkäten på nytt.',
       en: "Save the survey. The course's students are copied to the survey when it's saved, so students who enrol later are added by saving it again.",
     })
-    await click(byDataCy(page, 'organisation-survey-editor-save'))
+    await click(page.getByTestId('organisation-survey-editor-save'))
     // The notification also tells that the course's students are not updated by themselves
     await closeNotification(page, click, new RegExp(`^${t('common:saveSuccess')}`))
 
@@ -107,10 +107,10 @@ manualTest(
       sv: 'Norppa öppnade enkätens flik Redigera frågor. Enkäten har som standard inga frågor på universitetsnivå, men du kan lägga till dem eller egna frågor om du vill.',
       en: "Norppa opened the Edit questions tab of the survey. It has no university-wide questions by default, but you're entitled to add them or your own custom ones.",
     })
-    await click(byDataCy(page, 'question-editor-add-question'))
+    await click(page.getByTestId('question-editor-add-question'))
 
     await caption({ fi: 'Valitaan avoin kysymys.', sv: 'Välj en öppen fråga.', en: 'Choose an open question.' })
-    await click(byDataCy(page, 'question-editor-type-menu-select-open-question'))
+    await click(page.getByTestId('question-editor-type-menu-select-open-question'))
 
     await caption({ fi: 'Kirjoitetaan kysymys.', sv: 'Skriv frågan.', en: 'Write the question.' })
     await fill(
@@ -123,8 +123,8 @@ manualTest(
     )
 
     await caption({ fi: 'Tallennetaan kysymys.', sv: 'Spara frågan.', en: 'Save the question.' })
-    await click(byDataCy(page, 'question-card-save-edit'))
-    await expect(byDataCy(page, 'editQuestion').first()).toBeVisible()
+    await click(page.getByTestId('question-card-save-edit'))
+    await expect(page.getByTestId('editQuestion').first()).toBeVisible()
 
     await caption({
       fi: 'Norppa ei lähetä koulutusohjelman kyselystä automaattista sähköpostimuistutusta, joten lähetä opiskelijoille muistutusviesti tai jaa kyselyn linkki, kun se on auki.',

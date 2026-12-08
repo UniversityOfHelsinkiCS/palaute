@@ -1,4 +1,3 @@
-import { byDataCy } from '../../support/test'
 import { expect, manualTest } from '../fixtures'
 import { teacher } from '../users'
 
@@ -26,7 +25,7 @@ manualTest(
       sv: 'Kurssammanfattningen öppnas från den övre menyn. Välj först perioden.',
       en: 'The course summary opens from the top bar. First, choose the period.',
     })
-    await expect(byDataCy(page, 'navbar-links').locator('a[href="/course-summary"]')).toBeVisible()
+    await expect(page.getByTestId('navbar-links').locator('a[href="/course-summary"]')).toBeVisible()
 
     await caption({ fi: 'Valitaan Lataa XLSX.', sv: 'Välj Exportera som XLSX.', en: 'Choose Download XLSX.' })
     await click(page.getByRole('button', { name: t('common:exportXLSX') }))
@@ -42,7 +41,7 @@ manualTest(
 
     await caption({ fi: 'Ladataan tiedosto.', sv: 'Ladda ner filen.', en: 'Download the file.' })
     const download = page.waitForEvent('download')
-    await click(byDataCy(page, 'export-xlsx-submit'))
+    await click(page.getByTestId('export-xlsx-submit'))
     expect((await download).suggestedFilename()).toMatch(/\.xlsx$/)
 
     await caption({

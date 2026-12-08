@@ -29,7 +29,7 @@ const NoFeedbackActions = ({ editPath }) => {
   const { t } = useTranslation()
 
   return (
-    <ActionButton color="primary" to={editPath} component={Link} data-cy="give-feedback-link">
+    <ActionButton color="primary" to={editPath} component={Link} data-testid="give-feedback-link">
       {t('userFeedbacks:giveFeedbackButton')}
     </ActionButton>
   )

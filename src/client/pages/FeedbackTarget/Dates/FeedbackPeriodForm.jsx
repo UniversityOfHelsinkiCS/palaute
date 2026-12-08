@@ -157,7 +157,7 @@ const FeedbackPeriodForm = ({ onClose, initialFocusRef }) => {
                   the user can change from here, so there is no action to offer. */}
               {openImmediatelyEnabled && (
                 <NorButton
-                  data-cy="feedback-target-open-feedback-immediately"
+                  data-testid="feedback-target-open-feedback-immediately"
                   sx={{ mr: { sm: 'auto' } }}
                   color="secondary"
                   // Deliberately not type="submit": as the first submit button in the form it
@@ -185,7 +185,7 @@ const FeedbackPeriodForm = ({ onClose, initialFocusRef }) => {
                   </NorButton>
                 )}
                 <NorButton
-                  data-cy="feedback-target-edit-period-cancel"
+                  data-testid="feedback-target-edit-period-cancel"
                   color="cancel"
                   type="button"
                   onClick={onClose}

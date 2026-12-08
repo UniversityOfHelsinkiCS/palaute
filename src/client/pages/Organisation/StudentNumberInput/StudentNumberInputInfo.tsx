@@ -7,7 +7,7 @@ const StudentNumberInputInfo = () => {
   const { t } = useTranslation()
 
   return (
-    <Instructions title={t('organisationSurveys:studentNumberInformation')} dataCyPrefix="formik-student-number-input">
+    <Instructions title={t('organisationSurveys:studentNumberInformation')} testIdPrefix="formik-student-number-input">
       <ul>
         <li>{t('organisationSurveys:studentNumberDelimeters:comma')}</li>
         <li>{t('organisationSurveys:studentNumberDelimeters:semicolon')}</li>
@@ -18,7 +18,7 @@ const StudentNumberInputInfo = () => {
         {t('organisationSurveys:studentNumberExampleInput')}
       </Typography>
       <Box
-        data-cy="formik-student-number-input-example"
+        data-testid="formik-student-number-input-example"
         sx={{ background: 'white', maxWidth: 480, p: 1, border: 1, borderRadius: 1 }}
         component="pre"
       >

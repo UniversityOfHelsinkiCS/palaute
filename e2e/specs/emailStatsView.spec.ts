@@ -10,9 +10,9 @@ const openEmailStats = async (page: Page) => {
 
 const addLikertQuestion = async (page: Page, title: string) => {
   await contains(page, 'Add question').click()
-  await page.locator('[data-cy=question-editor-type-menu-select-likert]').click()
+  await page.locator('[data-testid=question-editor-type-menu-select-likert]').click()
   await page.locator('input[id^=likert-label-en-questions]').fill(title)
-  await page.locator('[data-cy=question-card-save-edit]').click()
+  await page.locator('[data-testid=question-card-save-edit]').click()
   await expect(contains(page, title)).toBeAttached()
 }
 
@@ -94,7 +94,7 @@ test.describe('Admin email stats view', () => {
   test('allows to run email cronjob and result in success', async ({ page, loginAs }) => {
     await loginAs(admin)
     await page.goto(`/admin/misc`)
-    await page.locator('[data-cy=run-pate]').click()
+    await page.locator('[data-testid=run-pate]').click()
     await expect(contains(page, 'SUCCESS')).toBeAttached()
   })
 })

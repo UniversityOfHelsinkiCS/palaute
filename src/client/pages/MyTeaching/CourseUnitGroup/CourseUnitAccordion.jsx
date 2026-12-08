@@ -66,7 +66,7 @@ const CourseUnitAccordion = ({ courseUnit }) => {
       sx={{
         ...styles.accordion,
       }}
-      data-cy="my-teaching-course-unit-item"
+      data-testid="my-teaching-course-unit-item"
       disableGutters
       expanded={expanded}
       onChange={(_event, isExpanded) => setExpanded(isExpanded)}
@@ -75,7 +75,7 @@ const CourseUnitAccordion = ({ courseUnit }) => {
         id={`course-unit-accordion-header-${courseCode}`}
         aria-controls={`course-unit-accordion-content-${courseCode}`}
         expandIcon={<ExpandMoreIcon />}
-        data-cy={`my-teaching-course-unit-accordion-${courseCode}`}
+        data-testid={`my-teaching-course-unit-accordion-${courseCode}`}
         sx={{
           ...(disabledCourse && commonStyles.alert),
           '.MuiAccordionSummary-content': { flexDirection: 'column' },

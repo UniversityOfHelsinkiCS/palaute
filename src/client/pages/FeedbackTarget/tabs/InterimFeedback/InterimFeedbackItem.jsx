@@ -64,7 +64,7 @@ const InterimFeedbackItem = ({ interimFeedback }) => {
       <Card variant="outlined" sx={{ mb: 3 }}>
         <CardContent>
           <Typography
-            data-cy={`interim-feedback-item-title-${interimFeedback.id}`}
+            data-testid={`interim-feedback-item-title-${interimFeedback.id}`}
             sx={{ fontWeight: 'light' }}
             variant="h5"
             component="div"
@@ -73,7 +73,7 @@ const InterimFeedbackItem = ({ interimFeedback }) => {
           </Typography>
 
           {Date.parse(opensAt) < new Date() ? (
-            <Box data-cy={`interim-feedback-open-${interimFeedback.id}`} sx={{ mt: 2, ml: -1 }}>
+            <Box data-testid={`interim-feedback-open-${interimFeedback.id}`} sx={{ mt: 2, ml: -1 }}>
               <FeedbackResponseChip
                 id={parentId}
                 interimFeedbackId={interimFeedback.id}
@@ -83,24 +83,24 @@ const InterimFeedbackItem = ({ interimFeedback }) => {
               />
             </Box>
           ) : (
-            <Box data-cy={`interim-feedback-not-open-${interimFeedback.id}`} sx={{ mt: 2 }}>
+            <Box data-testid={`interim-feedback-not-open-${interimFeedback.id}`} sx={{ mt: 2 }}>
               <Typography variant="body2" color="textSecondary" component="span">
                 {t('teacherView:feedbackNotStarted')}
               </Typography>
             </Box>
           )}
 
-          <Typography data-cy={`interim-feedback-period-info-${interimFeedback.id}`} variant="body2" sx={{ mt: 2 }}>
+          <Typography data-testid={`interim-feedback-period-info-${interimFeedback.id}`} variant="body2" sx={{ mt: 2 }}>
             {periodInfo}
           </Typography>
 
           <Box
-            data-cy={`interim-feedback-feedback-count-${interimFeedback.id}`}
+            data-testid={`interim-feedback-feedback-count-${interimFeedback.id}`}
             sx={{ display: 'flex', gap: 1, alignItems: 'center' }}
           >
             <Typography variant="body2">{t('interimFeedback:givenFeedback')}:</Typography>
             <PercentageCell
-              data-cy={`interim-feedback-feedback-count-percentage-${interimFeedback.id}`}
+              data-testid={`interim-feedback-feedback-count-percentage-${interimFeedback.id}`}
               size="small"
               label={`${feedbackCount}/${studentCount}`}
               percent={(feedbackCount / studentCount) * 100}
@@ -110,7 +110,7 @@ const InterimFeedbackItem = ({ interimFeedback }) => {
 
           {teachers.length > 0 && (
             <Box
-              data-cy={`interim-feedback-responsible-persons-${interimFeedback.id}`}
+              data-testid={`interim-feedback-responsible-persons-${interimFeedback.id}`}
               sx={{ my: 2, display: 'flex', flexWrap: 'wrap' }}
             >
               <Typography variant="body2">{t('interimFeedback:responsibleTeachers')}:</Typography>
@@ -121,7 +121,7 @@ const InterimFeedbackItem = ({ interimFeedback }) => {
           )}
 
           <NorButton
-            data-cy={`interim-feedback-show-feedback-${interimFeedback.id}`}
+            data-testid={`interim-feedback-show-feedback-${interimFeedback.id}`}
             color="secondary"
             sx={{ mt: 2 }}
             component={Link}
@@ -132,7 +132,7 @@ const InterimFeedbackItem = ({ interimFeedback }) => {
 
           {feedbackCount > 0 && (
             <NorButton
-              data-cy={`interim-feedback-show-results-${interimFeedback.id}`}
+              data-testid={`interim-feedback-show-results-${interimFeedback.id}`}
               color="secondary"
               sx={{ mt: 2, ml: 2 }}
               component={Link}
@@ -144,7 +144,7 @@ const InterimFeedbackItem = ({ interimFeedback }) => {
 
           {(allowDelete || isAdmin) && (
             <NorButton
-              data-cy={`interim-feedback-delete-${interimFeedback.id}`}
+              data-testid={`interim-feedback-delete-${interimFeedback.id}`}
               color="error"
               sx={{ mt: 2, ml: 2 }}
               onClick={handleDelete}

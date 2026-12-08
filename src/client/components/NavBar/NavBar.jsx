@@ -136,7 +136,12 @@ const NavLabelWrapper = ({ renderBadge, children }) => {
 
   if (renderBadge) {
     return (
-      <Badge data-cy="navbar-notification-badge" aria-label={t('navBar:badgeLabel')} color="secondary" variant="dot">
+      <Badge
+        data-testid="navbar-notification-badge"
+        aria-label={t('navBar:badgeLabel')}
+        color="secondary"
+        variant="dot"
+      >
         {baseElement}
       </Badge>
     )
@@ -313,10 +318,10 @@ const NavBar = ({ guest = false, reloadHome = false }) => {
     }))
 
   const navBarLinks = (
-    <Box component="nav" role="navigation" data-cy="navbar-links" sx={styles.linkContainer}>
+    <Box component="nav" role="navigation" data-testid="navbar-links" sx={styles.linkContainer}>
       {links.map(({ label, to, badgeCount, active }) => (
         <ButtonBase
-          data-cy={`navbar-link-${label}`}
+          data-testid={`navbar-link-${label}`}
           component={Link}
           key={label}
           sx={[styles.link, active && styles.activeLink]}

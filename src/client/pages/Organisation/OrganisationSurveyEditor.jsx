@@ -43,7 +43,7 @@ export const ResponsibleTeachersSelector = ({ name, title, ...props }) => {
 
       <Autocomplete
         {...props}
-        data-cy="formik-responsible-teacher-input"
+        data-testid="formik-responsible-teacher-input"
         id={name}
         name={name}
         multiple
@@ -59,7 +59,7 @@ export const ResponsibleTeachersSelector = ({ name, title, ...props }) => {
         autoHighlight
         slotProps={{
           chip: {
-            'data-cy': `formik-responsible-teacher-input-field-chip`,
+            'data-testid': `formik-responsible-teacher-input-field-chip`,
           },
         }}
         renderInput={params => (
@@ -68,7 +68,7 @@ export const ResponsibleTeachersSelector = ({ name, title, ...props }) => {
             slotProps={{
               htmlInput: {
                 ...params.inputProps,
-                'data-cy': 'formik-responsible-teacher-input-field',
+                'data-testid': 'formik-responsible-teacher-input-field',
               },
               formHelperText: {
                 role: hasError ? 'alert' : undefined,
@@ -143,7 +143,7 @@ const OrganisationSurveyEditor = ({
 
   return (
     <Dialog maxWidth={false} open={editing} onClose={onStopEditing}>
-      <DialogTitle data-cy="organisation-surveys-editor-title">{title}</DialogTitle>
+      <DialogTitle data-testid="organisation-surveys-editor-title">{title}</DialogTitle>
       <Formik
         initialValues={initialValues}
         onSubmit={handleSubmit}
@@ -159,7 +159,7 @@ const OrganisationSurveyEditor = ({
                 <OrganisationSurveyForm organisationCode={organisationCode} editView={editView} />
                 <Box sx={{ mt: 4, display: 'flex', justifyContent: 'right', gap: 2 }}>
                   <NorButton
-                    data-cy="organisation-survey-editor-save"
+                    data-testid="organisation-survey-editor-save"
                     disabled={disabled}
                     color="primary"
                     type="submit"
@@ -167,7 +167,7 @@ const OrganisationSurveyEditor = ({
                     {t('common:save')}
                   </NorButton>
                   <NorButton
-                    data-cy="organisation-survey-editor-cancel"
+                    data-testid="organisation-survey-editor-cancel"
                     color="cancel"
                     type="button"
                     onClick={onStopEditing}

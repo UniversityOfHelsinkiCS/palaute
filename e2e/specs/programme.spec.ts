@@ -37,7 +37,7 @@ test.describe('Organisation settings', () => {
     test('User with write access can ADD programme level questions', async ({ page }) => {
       await contains(page, 'Add textual content').click()
       await page.locator('textarea[id^=textual-context-text-en-questions]').fill('Test question programme level')
-      await page.locator('[data-cy=question-card-save-edit]').click()
+      await page.locator('[data-testid=question-card-save-edit]').click()
 
       await page.goto(`/organisations/TEST_ORG/survey`)
       await expect(contains(page, 'Test question programme level')).toBeAttached()
@@ -46,13 +46,13 @@ test.describe('Organisation settings', () => {
     test('User with write access can EDIT programme level questions', async ({ page }) => {
       await contains(page, 'Add textual content').click()
       await page.locator('textarea[id^=textual-context-text-en-questions]').fill('Test question programme level')
-      await page.locator('[data-cy=question-card-save-edit]').click()
-      await expect(page.locator('[data-cy=editQuestion]').first()).toBeAttached()
+      await page.locator('[data-testid=question-card-save-edit]').click()
+      await expect(page.locator('[data-testid=editQuestion]').first()).toBeAttached()
       await page.reload()
 
-      await page.locator('[data-cy=editQuestion]').first().click()
+      await page.locator('[data-testid=editQuestion]').first().click()
       await append(page.locator('textarea[id^=textual-context-text-en-questions]'), ' edited question')
-      await page.locator('[data-cy=question-card-save-edit]').click()
+      await page.locator('[data-testid=question-card-save-edit]').click()
       await page.goto(`/organisations/TEST_ORG/survey`)
       await expect(contains(page, 'edited question')).toBeAttached()
     })
@@ -60,17 +60,17 @@ test.describe('Organisation settings', () => {
     test('Edited programme level question appears in feedback target survey', async ({ page, api }) => {
       await contains(page, 'Add textual content').click()
       await page.locator('textarea[id^=textual-context-text-en-questions]').fill('Test question programme level')
-      await page.locator('[data-cy=question-card-save-edit]').click()
-      await expect(page.locator('[data-cy=editQuestion]').first()).toBeAttached()
+      await page.locator('[data-testid=question-card-save-edit]').click()
+      await expect(page.locator('[data-testid=editQuestion]').first()).toBeAttached()
 
       const id = await api.getTestFbtId()
       await page.goto(`/targets/${id}`)
       await expect(contains(page, 'Test question programme level')).toBeAttached()
 
       await page.goto(`/organisations/TEST_ORG/survey`)
-      await page.locator('[data-cy=editQuestion]').first().click()
+      await page.locator('[data-testid=editQuestion]').first().click()
       await append(page.locator('textarea[id^=textual-context-text-en-questions]'), ' edited question')
-      await page.locator('[data-cy=question-card-save-edit]').click()
+      await page.locator('[data-testid=question-card-save-edit]').click()
       await page.goto(`/organisations/TEST_ORG/survey`)
       await expect(contains(page, 'edited question')).toBeAttached()
 
@@ -80,10 +80,10 @@ test.describe('Organisation settings', () => {
 
     test('New likert question appears in programmesummary', async ({ page }) => {
       await contains(page, 'Add question').click()
-      await page.locator('[data-cy=question-editor-type-menu-select-likert]').click()
+      await page.locator('[data-testid=question-editor-type-menu-select-likert]').click()
       await page.locator('input[id^=likert-label-en-questions]').fill('LIKERT TEST')
-      await page.locator('[data-cy=question-card-save-edit]').click()
-      await expect(page.locator('[data-cy=editQuestion]').first()).toBeAttached()
+      await page.locator('[data-testid=question-card-save-edit]').click()
+      await expect(page.locator('[data-testid=editQuestion]').first()).toBeAttached()
 
       await page.goto(`/organisations/TEST_ORG/summary`)
       await expect(contains(page, 'LIKERT TEST')).toBeAttached()

@@ -60,20 +60,20 @@ const FormikDatePicker = ({ name, ...props }: FormikDatePickerProps) => {
             },
           },
           inputProps: {
-            'data-cy': `formik-date-picker-field-${name}-input`,
+            'data-testid': `formik-date-picker-field-${name}-input`,
           },
         },
-        // These three slots' MUI prop types don't include `data-cy` (only used for e2e test
+        // These three slots' MUI prop types don't include `data-testid` (only used for e2e test
         // selectors, has no runtime meaning to MUI), so a cast to the real slot prop type is
         // needed to attach it.
         field: {
-          'data-cy': `formik-date-picker-field-${name}`,
+          'data-testid': `formik-date-picker-field-${name}`,
         } as DatePickerSlotProps['field'],
         inputAdornment: {
-          'data-cy': `formik-date-picker-keyboard-field-${name}`,
+          'data-testid': `formik-date-picker-keyboard-field-${name}`,
         } as DatePickerSlotProps['inputAdornment'],
         openPickerButton: {
-          'data-cy': `formik-date-picker-field-${name}-popper`,
+          'data-testid': `formik-date-picker-field-${name}-popper`,
           disableFocusRipple: true,
           sx: focusIndicatorStyle(),
         } as DatePickerSlotProps['openPickerButton'],
