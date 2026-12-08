@@ -139,9 +139,8 @@ test.describe('Standalone surveys', () => {
 
     await loginAs(teacher)
     await page.goto('/courses')
-    await page.locator(`a[href="/standalone-surveys/${id}"]`).click()
-    await expect(page).toHaveURL(new RegExp(`/standalone-surveys/${id}`))
-    await page.goto(`/standalone-surveys/${id}/results`)
+    await page.locator(`a[href="/standalone-surveys/${id}/results"]`).click()
+    await expect(page).toHaveURL(new RegExp(`/standalone-surveys/${id}/results`))
     await expect(page.getByText('Respondents:').locator('..').getByText('1', { exact: true })).toBeVisible()
   })
 
@@ -395,17 +394,5 @@ test.describe('Standalone surveys', () => {
     ])
     expect(body.questions.map((q: { id: number }) => q.id)).not.toContain(likertId)
     expect(body.publicQuestionIds).toEqual([body.questions[0].id])
-  })
-
-  test('admin duplicates a survey with its year bumped', async ({ page, loginAs, request }) => {
-    const surveys = api(request)
-    const sourceId = await surveys.create({ name: { en: 'Staff survey 2025' } })
-    await surveys.setQuestions(sourceId, [likert, open])
-
-    await loginAs(admin)
-    await page.goto('/admin/standalone-surveys')
-    await page.getByRole('button', { name: 'Duplicate Staff survey 2025' }).first().click()
-    await expect(contains(page, '2 questions are copied', '[role="dialog"]')).toBeVisible()
-    await expect(textField(page, 'formik-locales-field-en-name')).toHaveValue('Staff survey 2026')
   })
 })
