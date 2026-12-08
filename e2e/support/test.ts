@@ -5,7 +5,7 @@ import { createApi, type Api } from './api'
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-// Like cy.contains: case-sensitive substring match, first match. Whitespace is optional
+// Case-sensitive substring match, first match. Whitespace is optional
 // because text split across elements may have none in the DOM.
 export const contains = (scope: Page | Locator, text: string | RegExp, selector?: string) => {
   const pattern = typeof text === 'string' ? new RegExp(escapeRegExp(text).replace(/\s+/g, '\\s*')) : text
@@ -66,7 +66,7 @@ export const test = base.extend<Fixtures>({
     { auto: true },
   ],
 
-  // Like Cypress: accept confirm dialogs and fail on uncaught app errors
+  // Accept confirm dialogs and fail on uncaught app errors
   page: async ({ page }, use) => {
     const errors: Error[] = []
     page.on('dialog', dialog => dialog.accept())
