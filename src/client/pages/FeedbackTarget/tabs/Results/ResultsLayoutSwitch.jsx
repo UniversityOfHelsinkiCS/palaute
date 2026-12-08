@@ -38,6 +38,9 @@ const ResultsLayoutSwitch = ({ ordered, setOrdered }) => {
       sx={{
         mb: 3,
         alignItems: 'center',
+        // On narrow screens the switch moves below the message instead of squeezing it
+        flexWrap: 'wrap',
+        '& .MuiAlert-message': { flex: '1 1 10rem' },
         '& .MuiAlert-action': { pt: 0, mr: 0 },
         '@media print': { display: 'none' },
       }}
