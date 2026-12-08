@@ -354,6 +354,7 @@ test.describe('Standalone surveys', () => {
 
     await loginAs(teacher)
     await page.goto(`/standalone-surveys/${targetId}/edit`)
+    await contains(page, 'Copy the questions from an earlier survey', 'button').click()
     await page
       .getByRole('listitem')
       .filter({ hasText: 'Staff survey 2025' })
@@ -366,19 +367,24 @@ test.describe('Standalone surveys', () => {
     await expect(contains(page, 'How would you like to start?')).toBeHidden()
   })
 
-  test('without earlier surveys the start screen only offers starting from scratch', async ({
-    page,
-    loginAs,
-    request,
-  }) => {
+  test('starting from scratch opens the editor', async ({ page, loginAs, request }) => {
+    const surveys = api(request)
+    await setupSurvey(request)
+    const targetId = await surveys.create({ opensAt: addDays(new Date(), 1) })
+
+    await loginAs(teacher)
+    await page.goto(`/standalone-surveys/${targetId}/edit`)
+    await contains(page, 'Start from scratch', 'button').click()
+    await expect(page.getByTestId('question-editor-add-question')).toBeVisible()
+    await expect(contains(page, 'How would you like to start?')).toBeHidden()
+  })
+
+  test('without earlier surveys the editor opens without the start screen', async ({ page, loginAs, request }) => {
     const targetId = await api(request).create({ opensAt: addDays(new Date(), 1) })
 
     await loginAs(teacher)
     await page.goto(`/standalone-surveys/${targetId}/edit`)
-    await expect(contains(page, 'Start from scratch')).toBeVisible()
-    await expect(contains(page, 'Copy the questions from an earlier survey')).toBeHidden()
-
-    await contains(page, 'Add textual content', 'button').click()
+    await expect(page.getByTestId('question-editor-add-question')).toBeVisible()
     await expect(contains(page, 'How would you like to start?')).toBeHidden()
   })
 

@@ -157,9 +157,9 @@ export const useSetQuestionPublicity = (id: number | string) =>
 export const useCopyQuestions = (id: number | string) =>
   useSurveyUpdate<{ sourceSurveyId: number }>(id, '/copy-questions', 'post')
 
-export const useCopySources = () =>
-  // Not cached, so question counts are current each time the dialog opens
-  useGet<CopySource[]>(['standaloneSurveyCopySources'], '/standalone-surveys/copy-sources', { gcTime: 0 })
+export const useCopySources = (enabled: boolean) =>
+  // Not cached, so question counts are current each time the start screen opens
+  useGet<CopySource[]>(['standaloneSurveyCopySources'], '/standalone-surveys/copy-sources', { gcTime: 0, enabled })
 
 export const useUpdateResponsibleUsers = (id: number | string) =>
   useSurveyUpdate<{ userIds: string[] }>(id, '/responsible-users')

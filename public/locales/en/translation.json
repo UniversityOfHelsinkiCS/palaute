@@ -980,6 +980,7 @@
     "copyQuestionsDone": "The questions were copied",
     "startTitle": "How would you like to start?",
     "startCopy": "Copy the questions from an earlier survey",
+    "startCopyTitle": "Choose the survey to copy the questions from",
     "startFromScratch": "Start from scratch",
     "startShowAll": "Show all your surveys ({{count}})",
     "startCopySource": "Copy",

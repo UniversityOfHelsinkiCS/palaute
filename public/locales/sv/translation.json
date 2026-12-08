@@ -967,6 +967,7 @@
     "copyQuestionsDone": "Frågorna kopierades",
     "startTitle": "Hur vill du börja?",
     "startCopy": "Kopiera frågorna från en tidigare enkät",
+    "startCopyTitle": "Välj enkäten vars frågor kopieras",
     "startFromScratch": "Börja från början",
     "startShowAll": "Visa alla dina enkäter ({{count}})",
     "startCopySource": "Kopiera",

@@ -1,6 +1,4 @@
-import type { ReactNode } from 'react'
-
-import { FileCopyOutlined } from '@mui/icons-material'
+import { Add, ArrowBack, FileCopyOutlined } from '@mui/icons-material'
 import {
   Alert,
   Box,
@@ -8,16 +6,11 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  Divider,
   List,
   ListItem,
   ListItemText,
   Paper,
-  Skeleton,
-  Stack,
-  type Theme,
   Typography,
-  useMediaQuery,
 } from '@mui/material'
 import { isAxiosError } from 'axios'
 import { useSnackbar } from 'notistack'
@@ -28,9 +21,9 @@ import { LoadingProgress } from '../../../components/common/LoadingProgress'
 import { NorButton } from '../../../components/common/NorButton'
 import { getLanguageValue } from '../../../util/languageUtils'
 import { formatDate } from '../../FeedbackTarget/tabs/FeedbackView/utils'
-import { type CopySource, type ManagedSurvey, useCopyQuestions, useCopySources, useManagedSurvey } from '../api'
+import { type CopySource, type ManagedSurvey, useCopyQuestions, useManagedSurvey } from '../api'
 
-const LISTED_SOURCES = 3
+const LISTED_SOURCES = 10
 
 const TYPE_KEYS = {
   LIKERT: 'questionEditor:likertQuestion',
@@ -133,90 +126,129 @@ const CopyQuestionsDialog = ({ surveyId, source, onClose, onCopied }: CopyQuesti
   )
 }
 
-const StartChoice = ({ title, grow = false, children }: { title: string; grow?: boolean; children: ReactNode }) => (
-  <Box sx={{ flex: grow ? 1 : 'none', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-    <Typography variant="h6" component="h3">
-      {title}
-    </Typography>
-    {children}
-  </Box>
-)
-
-type StartScreenProps = {
-  surveyId: number
-  addButtons: ReactNode
-  onCopied: (survey: ManagedSurvey) => void
+type SourceListProps = {
+  sources: CopySource[]
+  onChoose: (source: CopySource) => void
 }
 
-/** Shown while the survey has no questions, copying is allowed only into an empty survey */
-const StartScreen = ({ surveyId, addButtons, onCopied }: StartScreenProps) => {
+const SourceList = ({ sources, onChoose }: SourceListProps) => {
   const { t } = useTranslation()
   const { getName, getDates } = useSourceText()
-  const { data: sources = [], isLoading } = useCopySources()
-  const [dialogSource, setDialogSource] = useState<CopySource | null>(null)
   const [showAll, setShowAll] = useState(false)
   const firstRevealedRef = useRef<HTMLButtonElement>(null)
-  const showCopy = isLoading || sources.length > 0
-  const listed = showAll ? sources : sources.slice(0, LISTED_SOURCES)
+  // Show all uncovers at least two surveys, so with 11 only 9 are listed
+  const collapsed = !showAll && sources.length > LISTED_SOURCES
+  const shownCount = Math.min(LISTED_SOURCES, sources.length - 2)
+  const listed = collapsed ? sources.slice(0, shownCount) : sources
+
   // The show all button disappears, so focus moves to the first revealed survey
   useEffect(() => {
     if (showAll) firstRevealedRef.current?.focus()
   }, [showAll])
 
-  const sideBySide = useMediaQuery<Theme>(theme => theme.breakpoints.up('md'))
+  return (
+    <>
+      <List disablePadding>
+        {listed.map((source, index) => (
+          <ListItem key={source.id} disableGutters divider={index < listed.length - 1} sx={{ gap: 2 }}>
+            <ListItemText
+              primary={getName(source)}
+              secondary={`${getDates(source)} · ${t('standaloneSurvey:questionCount', { count: source.questionCount })}`}
+              sx={{ minWidth: 0 }}
+              slotProps={{
+                primary: { id: `copy-source-${source.id}`, noWrap: true, title: getName(source) },
+                secondary: { noWrap: true },
+              }}
+            />
+            <NorButton
+              color="secondary"
+              icon={<FileCopyOutlined />}
+              aria-describedby={`copy-source-${source.id}`}
+              ref={index === shownCount ? firstRevealedRef : undefined}
+              sx={{ flexShrink: 0 }}
+              onClick={() => onChoose(source)}
+            >
+              {t('standaloneSurvey:startCopySource')}
+            </NorButton>
+          </ListItem>
+        ))}
+      </List>
+      {collapsed && (
+        <NorButton color="empty" onClick={() => setShowAll(true)} sx={{ alignSelf: 'flex-start' }}>
+          {t('standaloneSurvey:startShowAll', { count: sources.length })}
+        </NorButton>
+      )}
+    </>
+  )
+}
+
+type StartScreenProps = {
+  surveyId: number
+  sources: CopySource[]
+  onStartFromScratch: () => void
+  onCopied: (survey: ManagedSurvey) => void
+}
+
+const choiceSx = { flex: 1, py: 3 }
+
+/** Offered for a survey without questions, copying is allowed only into an empty survey */
+const StartScreen = ({ surveyId, sources, onStartFromScratch, onCopied }: StartScreenProps) => {
+  const { t } = useTranslation()
+  const [copying, setCopying] = useState(false)
+  const [dialogSource, setDialogSource] = useState<CopySource | null>(null)
+  const copyTitleRef = useRef<HTMLHeadingElement>(null)
+  const copyChoiceRef = useRef<HTMLButtonElement>(null)
+  const switched = useRef(false)
+
+  // The step's content is replaced, so focus moves to the new step or back to the choice that left it
+  useEffect(() => {
+    if (switched.current) (copying ? copyTitleRef : copyChoiceRef).current?.focus()
+  }, [copying])
+
+  const switchStep = (toCopying: boolean) => {
+    switched.current = true
+    setCopying(toCopying)
+  }
 
   return (
     <Paper variant="outlined" sx={{ p: { xs: 2, sm: 4 }, display: 'flex', flexDirection: 'column', gap: 3 }}>
-      <Typography variant="h5" component="h2">
-        {t('standaloneSurvey:startTitle')}
-      </Typography>
-      <Stack
-        direction={sideBySide ? 'row' : 'column'}
-        spacing={4}
-        divider={<Divider orientation={sideBySide ? 'vertical' : 'horizontal'} flexItem />}
-      >
-        <StartChoice title={t('standaloneSurvey:startFromScratch')}>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>{addButtons}</Box>
-        </StartChoice>
-        {showCopy && (
-          <StartChoice title={t('standaloneSurvey:startCopy')} grow>
-            <List disablePadding>
-              {isLoading
-                ? Array.from({ length: LISTED_SOURCES }, (_, index) => (
-                    <Skeleton key={index} variant="rounded" height={56} sx={{ my: 1 }} />
-                  ))
-                : listed.map((source, index) => (
-                    <ListItem key={source.id} disableGutters divider={index < listed.length - 1} sx={{ gap: 2 }}>
-                      <ListItemText
-                        primary={getName(source)}
-                        secondary={`${getDates(source)} · ${t('standaloneSurvey:questionCount', { count: source.questionCount })}`}
-                        sx={{ minWidth: 0 }}
-                        slotProps={{
-                          primary: { id: `copy-source-${source.id}`, noWrap: true, title: getName(source) },
-                          secondary: { noWrap: true },
-                        }}
-                      />
-                      <NorButton
-                        color="secondary"
-                        icon={<FileCopyOutlined />}
-                        aria-describedby={`copy-source-${source.id}`}
-                        ref={index === LISTED_SOURCES ? firstRevealedRef : undefined}
-                        sx={{ flexShrink: 0 }}
-                        onClick={() => setDialogSource(source)}
-                      >
-                        {t('standaloneSurvey:startCopySource')}
-                      </NorButton>
-                    </ListItem>
-                  ))}
-            </List>
-            {!showAll && sources.length > LISTED_SOURCES && (
-              <NorButton color="empty" onClick={() => setShowAll(true)} sx={{ alignSelf: 'flex-start' }}>
-                {t('standaloneSurvey:startShowAll', { count: sources.length })}
-              </NorButton>
-            )}
-          </StartChoice>
-        )}
-      </Stack>
+      {copying ? (
+        <>
+          <NorButton
+            color="empty"
+            icon={<ArrowBack />}
+            onClick={() => switchStep(false)}
+            sx={{ alignSelf: 'flex-start' }}
+          >
+            {t('common:goBack')}
+          </NorButton>
+          <Typography variant="h5" component="h2" ref={copyTitleRef} tabIndex={-1}>
+            {t('standaloneSurvey:startCopyTitle')}
+          </Typography>
+          <SourceList sources={sources} onChoose={setDialogSource} />
+        </>
+      ) : (
+        <>
+          <Typography variant="h5" component="h2">
+            {t('standaloneSurvey:startTitle')}
+          </Typography>
+          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
+            <NorButton color="secondary" size="large" icon={<Add />} onClick={onStartFromScratch} sx={choiceSx}>
+              {t('standaloneSurvey:startFromScratch')}
+            </NorButton>
+            <NorButton
+              color="secondary"
+              size="large"
+              icon={<FileCopyOutlined />}
+              ref={copyChoiceRef}
+              onClick={() => switchStep(true)}
+              sx={choiceSx}
+            >
+              {t('standaloneSurvey:startCopy')}
+            </NorButton>
+          </Box>
+        </>
+      )}
       {dialogSource && (
         <CopyQuestionsDialog
           surveyId={surveyId}

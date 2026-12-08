@@ -11,7 +11,7 @@ Surveys not tied to a course, as an alternative to E-lomake. Respondents get a s
 - One answer per person, editable or removable while open. `user_id` is stored only to enforce this and is never exposed.
 - Questions are `PUBLIC` or `PRIVATE`. Respondents see public results after answering, and anyone with the link sees them once the survey has closed. Open answers can be made public only after closing, enforced on the server. No minimum answer count, no emails.
 - One optional grouping question, with options written by the managers instead of Sisu groups. Results can be filtered by it; the server filters before shuffling, so a response's answers still can't be linked.
-- A survey with no questions shows a start screen: copy all questions of another survey its user manages, or start from scratch. Open questions become private, others keep their visibility.
+- When the Questions tab opens on a survey with no questions and its user manages another survey with questions, a start screen asks whether to start from scratch or copy all questions of such a survey. Open questions become private, others keep their visibility.
 
 ## Code
 
