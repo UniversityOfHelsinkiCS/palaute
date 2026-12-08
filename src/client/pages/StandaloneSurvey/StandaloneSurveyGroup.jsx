@@ -1,12 +1,18 @@
-import { Box, Link as MuiLink, Typography } from '@mui/material'
+import { Box, Chip, Link as MuiLink, List, ListItem, ListItemText, Typography } from '@mui/material'
+import { useTheme } from '@mui/material/styles'
+import { chunk } from 'lodash-es'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
+import styles from '../../util/chipStyles'
 import { getLanguageValue } from '../../util/languageUtils'
-import { formatDate } from '../FeedbackTarget/tabs/FeedbackView/utils'
 import CourseUnitGroup from '../MyTeaching/CourseUnitGroup/CourseUnitGroup'
+import CourseUnitGroupGrid from '../MyTeaching/CourseUnitGroup/CourseUnitGroupGrid'
+import CourseUnitGroupGridColumn from '../MyTeaching/CourseUnitGroup/CourseUnitGroupGridColumn'
 import CourseUnitGroupTitle from '../MyTeaching/CourseUnitGroup/CourseUnitGroupTitle'
 import CourseUnitItemContainer from '../MyTeaching/CourseUnitGroup/CourseUnitItemContainer'
+import useCourseUnitGridColumns from '../MyTeaching/useCourseUnitGridColumns'
+import { formatDate } from '../MyTeaching/utils/utils'
 import { useMySurveys } from './api'
 import { getManagePath } from './paths'
 
@@ -31,29 +37,64 @@ export const useMySurveysWithStatus = (status, yearRange) => {
   return { surveys }
 }
 
-const StandaloneSurveyGroup = ({ surveys }) => {
+const SurveyItem = ({ survey }) => {
   const { t, i18n } = useTranslation()
+
+  return (
+    <List sx={{ m: 0, p: 0 }}>
+      <ListItem>
+        <ListItemText
+          disableTypography
+          primary={
+            <>
+              <MuiLink component={Link} to={getManagePath(survey)}>
+                {getLanguageValue(survey.name, i18n.language)}
+              </MuiLink>
+              {matchesStatus(survey, 'active') && (
+                <Box>
+                  <Chip variant="outlined" size="small" label={t('standaloneSurvey:openChip')} sx={styles.shimmering} />
+                </Box>
+              )}
+              <Typography>
+                {t('standaloneSurvey:dates', {
+                  opensAt: formatDate(survey.opensAt),
+                  closesAt: formatDate(survey.closesAt),
+                })}
+              </Typography>
+            </>
+          }
+          secondary={
+            <Typography variant="body2" color="textSecondary" component="span">
+              {t('standaloneSurvey:responseCount', { count: survey.responseCount })}
+            </Typography>
+          }
+        />
+      </ListItem>
+    </List>
+  )
+}
+
+const StandaloneSurveyGroup = ({ surveys }) => {
+  const { t } = useTranslation()
+  const theme = useTheme()
+  const gridColumns = useCourseUnitGridColumns(theme)
+
+  const columns = chunk(surveys, Math.ceil(surveys.length / gridColumns))
 
   return (
     <CourseUnitGroup>
       <CourseUnitGroupTitle title={t('standaloneSurvey:groupTitle')} badgeContent={surveys.length} />
-      {surveys.map(survey => (
-        <CourseUnitItemContainer key={survey.id}>
-          <Box sx={{ px: 2, py: 1.5 }}>
-            <MuiLink component={Link} to={getManagePath(survey)} sx={{ fontWeight: 'bold' }}>
-              {getLanguageValue(survey.name, i18n.language)}
-            </MuiLink>
-            <Typography variant="body2" color="textSecondary">
-              {t('standaloneSurvey:dates', {
-                opensAt: formatDate(new Date(survey.opensAt)),
-                closesAt: formatDate(new Date(survey.closesAt)),
-              })}
-              {' · '}
-              {t('standaloneSurvey:responseCount', { count: survey.responseCount })}
-            </Typography>
-          </Box>
-        </CourseUnitItemContainer>
-      ))}
+      <CourseUnitGroupGrid>
+        {columns.map((column, i) => (
+          <CourseUnitGroupGridColumn key={`standalone-survey-grid-column-${i + 1}`}>
+            {column.map(survey => (
+              <CourseUnitItemContainer key={survey.id}>
+                <SurveyItem survey={survey} />
+              </CourseUnitItemContainer>
+            ))}
+          </CourseUnitGroupGridColumn>
+        ))}
+      </CourseUnitGroupGrid>
     </CourseUnitGroup>
   )
 }

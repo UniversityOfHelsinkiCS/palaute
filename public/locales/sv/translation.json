@@ -933,6 +933,7 @@
     "notFound": "Hittade du inte det du letade efter?"
   },
   "standaloneSurvey": {
+    "openChip": "Enkäten pågår",
     "dates": "Svarstid {{opensAt}}–{{closesAt}}",
     "manage": "Hantera enkäten",
     "editAnswerTab": "Redigera svar",
