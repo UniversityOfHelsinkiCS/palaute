@@ -8,7 +8,7 @@ import { pate } from '../pateClient'
 
 const getStudentWithContinuousFeedbackResponse = async (continuousFeedbackId: number) => {
   const continuousFeedback = await ContinuousFeedback.findByPk(continuousFeedbackId, {
-    attributes: ['id', 'response'],
+    attributes: ['id', 'response', 'responseEmailSent'],
     include: [
       {
         model: FeedbackTarget,
