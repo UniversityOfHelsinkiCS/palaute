@@ -211,14 +211,15 @@ const StartScreen = ({ surveyId, sources, onStartFromScratch, onCopied }: StartS
   }
 
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 2, sm: 4 }, display: 'flex', flexDirection: 'column', gap: 3 }}>
+    <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, display: 'flex', flexDirection: 'column', gap: 3 }}>
       {copying ? (
         <>
           <NorButton
             color="empty"
             icon={<ArrowBack />}
             onClick={() => switchStep(false)}
-            sx={{ alignSelf: 'flex-start' }}
+            // The text button's own padding would push it in from the card's edges
+            sx={{ alignSelf: 'flex-start', ml: -1, mt: -0.75 }}
           >
             {t('common:goBack')}
           </NorButton>
