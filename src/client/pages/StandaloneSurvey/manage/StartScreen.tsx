@@ -9,7 +9,6 @@ import {
   List,
   ListItem,
   ListItemText,
-  Paper,
   Typography,
 } from '@mui/material'
 import { isAxiosError } from 'axios'
@@ -17,6 +16,8 @@ import { useSnackbar } from 'notistack'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { CardHeading } from '../../../components/common/CardHeading'
+import { ContentCard } from '../../../components/common/ContentCard'
 import { LoadingProgress } from '../../../components/common/LoadingProgress'
 import { NorButton } from '../../../components/common/NorButton'
 import { getLanguageValue } from '../../../util/languageUtils'
@@ -211,7 +212,7 @@ const StartScreen = ({ surveyId, sources, onStartFromScratch, onCopied }: StartS
   }
 
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, display: 'flex', flexDirection: 'column', gap: 3 }}>
+    <ContentCard variant="outlined" sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {copying ? (
         <>
           <NorButton
@@ -230,9 +231,9 @@ const StartScreen = ({ surveyId, sources, onStartFromScratch, onCopied }: StartS
         </>
       ) : (
         <>
-          <Typography variant="h5" component="h2">
+          <CardHeading variant="h5" component="h2" sx={{ mb: 0 }}>
             {t('standaloneSurvey:startTitle')}
-          </Typography>
+          </CardHeading>
           <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
             <NorButton color="secondary" size="large" icon={<Add />} onClick={onStartFromScratch} sx={choiceSx}>
               {t('standaloneSurvey:startFromScratch')}
@@ -258,7 +259,7 @@ const StartScreen = ({ surveyId, sources, onStartFromScratch, onCopied }: StartS
           onCopied={onCopied}
         />
       )}
-    </Paper>
+    </ContentCard>
   )
 }
 

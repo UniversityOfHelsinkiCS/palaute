@@ -4,6 +4,7 @@ import { useSnackbar } from 'notistack'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom'
 
+import { ContentCard } from '../../../components/common/ContentCard'
 import { LoadingProgress } from '../../../components/common/LoadingProgress'
 import Markdown from '../../../components/common/Markdown'
 import { NorButton } from '../../../components/common/NorButton'
@@ -49,7 +50,7 @@ const Share = ({ survey }) => {
   const link = `https://${window.location.host}${getAnswerPath(survey)}`
 
   return (
-    <Box id="feedback-target-tab-content" sx={{ my: 3 }}>
+    <ContentCard id="feedback-target-tab-content">
       <Alert severity="info" sx={{ mb: 4 }}>
         {t('standaloneSurvey:shareInfo')}
       </Alert>
@@ -63,7 +64,7 @@ const Share = ({ survey }) => {
           enqueueSnackbar(t('feedbackTargetView:linkCopied'), { variant: 'info' })
         }}
       />
-    </Box>
+    </ContentCard>
   )
 }
 
@@ -90,12 +91,12 @@ const Logs = ({ survey }) => {
   if (isLoading) return <LoadingProgress />
 
   return (
-    <Box id="feedback-target-tab-content" display="flex" flexDirection="column">
+    <ContentCard id="feedback-target-tab-content" sx={{ display: 'flex', flexDirection: 'column' }}>
       {!logs?.length && <Alert severity="info">No logs yet</Alert>}
       {logs?.map(log => (
         <LogItem key={log.id} log={log} parseLogMessage={parseLogMessage} />
       ))}
-    </Box>
+    </ContentCard>
   )
 }
 

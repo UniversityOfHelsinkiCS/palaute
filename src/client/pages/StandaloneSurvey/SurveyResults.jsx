@@ -1,6 +1,7 @@
-import { Alert, Box, Card, CardContent, Chip, Typography } from '@mui/material'
+import { Alert, Box, Chip, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 
+import { ContentCard } from '../../components/common/ContentCard'
 import { LoadingProgress } from '../../components/common/LoadingProgress'
 import { boxPrintStyle } from '../../util/printStyle'
 import ChartTableToggle, { useShowTable } from '../FeedbackTarget/tabs/Results/ChartTableToggle'
@@ -28,54 +29,52 @@ const SurveyResults = ({
   const responseCount = results?.responseCount ?? 0
 
   return (
-    <Card id="feedback-target-tab-content" sx={boxPrintStyle}>
-      <CardContent sx={{ px: { md: 4 }, pt: { md: 3 } }}>
-        {groupSelector && <Box sx={{ mb: 2, '@media print': { display: 'none' } }}>{groupSelector}</Box>}
-        {selectedGroupName && (
-          <Typography sx={{ display: 'none', mb: 2, '@media print': { display: 'block' } }}>
-            {t('standaloneSurvey:selectedGroup', { group: selectedGroupName, interpolation: { escapeValue: false } })}
-          </Typography>
-        )}
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mr: 'auto' }}>
-            <Typography>{t('feedbackTargetView:respondents')}:</Typography>
-            <Chip
-              label={responseCount}
-              color={responseCount ? 'primary' : 'default'}
-              variant={responseCount ? 'filled' : 'outlined'}
-              sx={{ px: '6px' }}
-            />
-          </Box>
-          <ResultsButtons>
-            {responseCount > 0 && (
-              <ChartTableToggle showTable={showTable} setShowTable={setShowTable} color="secondary" />
-            )}
-            {exportMenu}
-          </ResultsButtons>
-        </Box>
-        {responseCount === 0 ? (
-          <Alert severity="info" sx={{ mt: 2 }}>
-            {t('standaloneSurvey:noAnswersYet')}
-          </Alert>
-        ) : (
-          <OrderedQuestionResults
-            publicityConfigurableQuestionIds={
-              isResponsibleUser ? questions.filter(q => q.secondaryType !== 'GROUPING').map(q => q.id) : []
-            }
-            publicQuestionIds={publicQuestionIds}
-            questions={questions}
-            feedbacks={results.feedbacks}
-            isResponsibleTeacher={isResponsibleUser}
-            isOrganisationUser={false}
-            isOpen={isOpen}
-            feedbackCount={responseCount}
-            setQuestionPublicity={setQuestionPublicity}
-            openAnswerActions={openAnswerActions}
-            showTable={showTable}
+    <ContentCard id="feedback-target-tab-content" sx={boxPrintStyle}>
+      {groupSelector && <Box sx={{ mb: 2, '@media print': { display: 'none' } }}>{groupSelector}</Box>}
+      {selectedGroupName && (
+        <Typography sx={{ display: 'none', mb: 2, '@media print': { display: 'block' } }}>
+          {t('standaloneSurvey:selectedGroup', { group: selectedGroupName, interpolation: { escapeValue: false } })}
+        </Typography>
+      )}
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mr: 'auto' }}>
+          <Typography>{t('feedbackTargetView:respondents')}:</Typography>
+          <Chip
+            label={responseCount}
+            color={responseCount ? 'primary' : 'default'}
+            variant={responseCount ? 'filled' : 'outlined'}
+            sx={{ px: '6px' }}
           />
-        )}
-      </CardContent>
-    </Card>
+        </Box>
+        <ResultsButtons>
+          {responseCount > 0 && (
+            <ChartTableToggle showTable={showTable} setShowTable={setShowTable} color="secondary" />
+          )}
+          {exportMenu}
+        </ResultsButtons>
+      </Box>
+      {responseCount === 0 ? (
+        <Alert severity="info" sx={{ mt: 2 }}>
+          {t('standaloneSurvey:noAnswersYet')}
+        </Alert>
+      ) : (
+        <OrderedQuestionResults
+          publicityConfigurableQuestionIds={
+            isResponsibleUser ? questions.filter(q => q.secondaryType !== 'GROUPING').map(q => q.id) : []
+          }
+          publicQuestionIds={publicQuestionIds}
+          questions={questions}
+          feedbacks={results.feedbacks}
+          isResponsibleTeacher={isResponsibleUser}
+          isOrganisationUser={false}
+          isOpen={isOpen}
+          feedbackCount={responseCount}
+          setQuestionPublicity={setQuestionPublicity}
+          openAnswerActions={openAnswerActions}
+          showTable={showTable}
+        />
+      )}
+    </ContentCard>
   )
 }
 
