@@ -2,28 +2,21 @@ import EndedIcon from '@mui/icons-material/Done'
 import UpcomingIcon from '@mui/icons-material/Event'
 import OngoingIcon from '@mui/icons-material/Schedule'
 import { Alert, Box, Typography, Skeleton } from '@mui/material'
-import { useTheme } from '@mui/material/styles'
 import { format, isValid } from 'date-fns'
-import { chunk } from 'lodash-es'
 import qs from 'qs'
 import React, { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 
+import CardGroup from '../../components/common/CardGroup'
 import { StatusTabs, StatusTab } from '../../components/common/StatusTabs'
 import Title from '../../components/common/Title'
 import { YearSelector } from '../../components/common/YearSemesterPeriodSelector'
 import useURLSearchParams from '../../hooks/useURLSearchParams'
 import { useAcademicYears, getYearRange } from '../../util/yearUtils'
-import StandaloneSurveyGroup, { useMySurveysWithStatus } from '../StandaloneSurvey/StandaloneSurveyGroup'
+import StandaloneSurveyCard, { useMySurveysWithStatus } from '../StandaloneSurvey/StandaloneSurveyCard'
 import CourseUnitAccordion from './CourseUnitGroup/CourseUnitAccordion'
-import CourseUnitGroup from './CourseUnitGroup/CourseUnitGroup'
-import CourseUnitGroupGrid from './CourseUnitGroup/CourseUnitGroupGrid'
-import CourseUnitGroupGridColumn from './CourseUnitGroup/CourseUnitGroupGridColumn'
-import CourseUnitGroupTitle from './CourseUnitGroup/CourseUnitGroupTitle'
 import CourseUnitItem from './CourseUnitGroup/CourseUnitItem'
-import CourseUnitItemContainer from './CourseUnitGroup/CourseUnitItemContainer'
-import useCourseUnitGridColumns from './useCourseUnitGridColumns'
 import { useMyTeachingTabCounts } from './useMyTeachingTabCounts'
 import { useTeacherCourseUnits, useTeacherOrganisatioSurveys } from './useTeacherCourseUnits'
 
@@ -39,32 +32,6 @@ const CourseUnitGroupSkeleton = () => (
     <Skeleton variant="rectangular" height={250} />
   </>
 )
-
-const RenderCourseUnitGroup = ({ groupTitle, courseUnits, status }) => {
-  const theme = useTheme()
-  const gridColumns = useCourseUnitGridColumns(theme)
-
-  const columnCourseUnits = chunk(courseUnits, Math.ceil(courseUnits.length / gridColumns))
-
-  const CourseUnitComponent = status === 'active' ? CourseUnitItem : CourseUnitAccordion
-
-  return (
-    <CourseUnitGroup>
-      <CourseUnitGroupTitle title={groupTitle} badgeContent={courseUnits?.length} />
-      <CourseUnitGroupGrid>
-        {columnCourseUnits.map((courseUnitColumn, i) => (
-          <CourseUnitGroupGridColumn key={`course-unit-grid-column-${i + 1}`}>
-            {courseUnitColumn.map(courseUnit => (
-              <CourseUnitItemContainer key={courseUnit.id}>
-                <CourseUnitComponent courseUnit={courseUnit} />
-              </CourseUnitItemContainer>
-            ))}
-          </CourseUnitGroupGridColumn>
-        ))}
-      </CourseUnitGroupGrid>
-    </CourseUnitGroup>
-  )
-}
 
 const FilterRow = ({ dateRange, setDateRange, showAllYears, setShowAllYears }) => {
   const [params, setParams] = useURLSearchParams()
@@ -153,6 +120,7 @@ const MyTeaching = () => {
   const status = typeof rawStatus === 'string' ? rawStatus : 'active'
 
   const useYearFilter = status === 'ended' && !showAllYears
+  const CourseUnitComponent = status === 'active' ? CourseUnitItem : CourseUnitAccordion
 
   const queryParams = {
     status,
@@ -236,23 +204,23 @@ const MyTeaching = () => {
           />
         )}
 
-        {standaloneSurveys?.length > 0 && <StandaloneSurveyGroup surveys={standaloneSurveys} />}
+        <CardGroup title={t('standaloneSurvey:groupTitle')}>
+          {standaloneSurveys?.map(survey => (
+            <StandaloneSurveyCard key={survey.id} survey={survey} />
+          ))}
+        </CardGroup>
 
-        {orgSurveyCourseUnits?.length > 0 && (
-          <RenderCourseUnitGroup
-            groupTitle={t('teacherView:organisationSurveys')}
-            courseUnits={orgSurveyCourseUnits}
-            status={status}
-          />
-        )}
+        <CardGroup title={t('teacherView:organisationSurveys')}>
+          {orgSurveyCourseUnits?.map(courseUnit => (
+            <CourseUnitComponent key={courseUnit.id} courseUnit={courseUnit} />
+          ))}
+        </CardGroup>
 
-        {courseUnits?.length > 0 && (
-          <RenderCourseUnitGroup
-            groupTitle={t('teacherView:courseSurveys')}
-            courseUnits={courseUnits}
-            status={status}
-          />
-        )}
+        <CardGroup title={t('teacherView:courseSurveys')}>
+          {courseUnits?.map(courseUnit => (
+            <CourseUnitComponent key={courseUnit.id} courseUnit={courseUnit} />
+          ))}
+        </CardGroup>
       </Box>
     </Box>
   )
