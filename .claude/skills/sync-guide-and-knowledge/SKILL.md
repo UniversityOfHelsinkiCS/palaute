@@ -24,6 +24,7 @@ The documents are `src/server/services/helpChatbot/knowledge.md` and the guide i
 
 - Read every listed commit; nothing gets skipped. Judge the net change (`git diff <base> <head> -- <files>`) and use the commits for intent: what was reworked or reverted within the range counts only in its end state.
 - For each change users can see, grep both documents for its labels (`[[section:key]]`), terms and behaviour, and decide: edit, add, remove or no doc impact. Don't re-check facts the range didn't touch.
+- A new, moved or changed control, dialog or marker (symbol, icon, colour, chip, greyed-out or hidden state) counts as a change users can see. The knowledge base must say how to reach and use it and what it means, as its header says, even where the guide leaves it out as obvious.
 - Renamed labels update themselves. Check prose that paraphrases a changed label, and removed keys that the documents use.
 - Check what HY users can reach (`config/hy.js`, the role that gates it), as the document rules say.
 - Grep `e2e/manual/scenarios` captions for UI that changed, to report them.
