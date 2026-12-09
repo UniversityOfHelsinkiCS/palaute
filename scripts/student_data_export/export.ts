@@ -26,6 +26,9 @@ const LIKERT: Record<string, string> = {
   '4': '4 (osin samaa mieltä)',
   '5': '5 (täysin samaa mieltä)',
 }
+// Based on feedbackView:feedbackInfoContent, which students see in the app
+const INTRO =
+  'Vastauksia kurssipalautekyselyihin käytetään kurssien sisällön ja opetuksen kehittämiseen. Norpassa vastaukset näytetään aina nimettöminä, eikä niitä voi yhdistää yksittäisiin opiskelijoihin. Vastaukset näkevät kurssin opettajat ja kurssin järjestävän organisaation vastuuhenkilöt. Osa vastauksista voidaan näyttää myös kurssin muille opiskelijoille. Kirjautumistietoja käytetään siihen, että opiskelijalle näytetään oikeat palautekyselyt. Henkilö- ja kurssitiedot tulevat opintotietojärjestelmä Sisusta.'
 const LANGUAGES: Record<string, string> = { fi: 'suomi', sv: 'ruotsi', en: 'englanti' }
 
 const esc = (value: Value) =>
@@ -245,11 +248,13 @@ const main = async () => {
     dt, dd { break-inside: avoid; }
     .text { white-space: pre-wrap; overflow-wrap: anywhere; }
     .meta { color: #444; margin: 0; }
+    .intro { margin: 12pt 0 0; }
     hr { border: 0; border-top: 1px solid #ddd; margin: 10pt 0; }
   </style></head><body>
     <h1>Norppaan tallennetut tiedot</h1>
     <p class="meta">${esc(`${user.first_name ?? ''} ${user.last_name ?? ''}`.trim())}, ${esc(user.student_number)}</p>
     <p class="meta">Tiedot ${asOf} tilanteen mukaan</p>
+    <p class="intro">${esc(INTRO)}</p>
     ${sections.map(s => `<h2>${esc(s.title)}</h2>${s.html}`).join('')}
   </body></html>`
 
