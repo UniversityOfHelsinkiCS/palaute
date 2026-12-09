@@ -25,6 +25,7 @@ export type SummaryData = {
   hiddenCount: number
   result: Record<string, SummaryResult>
   feedbackResponsePercentage: number
+  feedbackTargetCount?: number
 }
 
 /**

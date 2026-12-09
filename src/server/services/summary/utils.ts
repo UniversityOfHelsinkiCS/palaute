@@ -45,13 +45,22 @@ const sumSummaryDatas = (summaryDatas: SummaryData[]) => {
     hiddenCount: 0,
     feedbackCount: 0,
     feedbackResponsePercentage: 0,
+    feedbackTargetCount: 0,
   }
+
+  // The percentage of each summary is weighted by its number of feedback targets,
+  // so that e.g. the open university and the rest of an organisation are combined correctly.
+  let feedbackTargetCount = 0
+  let feedbackResponseCount = 0
 
   for (const summaryData of summaryDatas) {
     data.studentCount += summaryData.studentCount
     data.hiddenCount += summaryData.hiddenCount
     data.feedbackCount += summaryData.feedbackCount
-    data.feedbackResponsePercentage += summaryData.feedbackResponsePercentage
+
+    const weight = summaryData.feedbackTargetCount ?? 1
+    feedbackTargetCount += weight
+    feedbackResponseCount += summaryData.feedbackResponsePercentage * weight
 
     for (const questionId of Object.keys(summaryData.result)) {
       if (!data.result[questionId]) {
@@ -68,7 +77,8 @@ const sumSummaryDatas = (summaryDatas: SummaryData[]) => {
     }
   }
 
-  data.feedbackResponsePercentage /= summaryDatas.length
+  data.feedbackTargetCount = feedbackTargetCount
+  data.feedbackResponsePercentage = feedbackTargetCount > 0 ? feedbackResponseCount / feedbackTargetCount : 0
 
   return data
 }
