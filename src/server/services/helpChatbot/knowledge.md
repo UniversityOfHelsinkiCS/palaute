@@ -141,8 +141,8 @@ Opening a survey or course feedback (e.g. "how do I open the course feedback", "
 
 The course page shows [[feedbackTargetView:coursePeriod]] and [[feedbackTargetView:feedbackPeriod]]. A responsible teacher changes the dates with [[feedbackTargetSettings:editTimingButton]] under the feedback period, which opens [[feedbackTargetSettings:editPeriodTitle]] with [[editFeedbackTarget:opensAt]] and [[editFeedbackTarget:closesAt]]:
 
-- Before the survey opens, both dates can be changed, and [[editFeedbackTarget:openImmediately]] opens it right away and emails the students.
-- While it's open, only the closing date can be changed (the opening date is greyed out and [[editFeedbackTarget:openImmediately]] is gone), e.g. extended past grading or moved to today to close it that evening. There's no maximum length and no button to close it at once.
+- The closing date can be changed at any time until the survey has closed, both before and while it's open, e.g. extended past grading or moved to today to close it that evening. There's no maximum length and no button to close it at once.
+- The opening date can be changed only until the survey opens; after that it's greyed out. Until then, [[editFeedbackTarget:openImmediately]] opens it right away and emails the students.
 - It must be open at least one day, and dates can't be in the past.
 - After it has closed, its dates can't be changed; only support can reopen it.
 - Dates saved in Norppa are never overwritten by Sisu. Dates never edited in Norppa follow the course dates in Sisu every night, which is why changing the course dates in Sisu can move the feedback period.
