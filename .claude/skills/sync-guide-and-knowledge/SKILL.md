@@ -55,7 +55,7 @@ Spawn one general-purpose agent, giving it the documents' diff and not your tria
 ## 6. Verify and commit
 
 - `npx vitest run src/client/pages/UserGuide src/server/services/helpChatbot`, `npm run lint -- --format=agent`, `npm run format`.
-- Write the HEAD from step 1 into `last_synced`, and commit it with the document changes: `docs: sync user guide and knowledge base with code`.
+- Write the HEAD from step 1 into `last_synced`, and commit it with the document changes: `fix: sync user guide and knowledge base with code`.
 
 ## 7. Report
 
