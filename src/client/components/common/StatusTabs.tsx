@@ -63,21 +63,18 @@ export const StatusTab = ({ status, count, countLabel, badgeColor, label, ...pro
     />
   )
 
-  if (count) {
-    return (
-      <Tooltip
-        data-testid="status-tab-badge-tooltip"
-        title={`${label}: ${countLabel}`}
-        placement="top"
-        arrow
-        describeChild
-      >
-        {tabElement}
-      </Tooltip>
-    )
-  }
-
-  return tabElement
+  // Always wrapped, so the tab isn't remounted and doesn't lose focus when the count loads. An empty title shows no tooltip.
+  return (
+    <Tooltip
+      data-testid="status-tab-badge-tooltip"
+      title={count ? `${label}: ${countLabel}` : ''}
+      placement="top"
+      arrow
+      describeChild
+    >
+      {tabElement}
+    </Tooltip>
+  )
 }
 
 type StatusTabsProps = TabsProps & {
