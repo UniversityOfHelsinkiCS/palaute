@@ -94,14 +94,19 @@ const reminder = (language: LanguageId) => `Remember when answering:
 // In English like knowledge.md; the model answers in the user's language
 const EXAMPLES = `
 <example>
-User: How do I create my own survey?
-Answer: Course surveys are created automatically from Sisu, so you can't create one yourself. You can create two other kinds:
+User: How do I create a survey?
+Answer: Norppa creates course surveys automatically from Sisu, so you don't create those. You can create two other kinds:
 - interim feedback for one of your courses, if you're its responsible teacher
 - a programme survey, if you're an admin of a degree programme
 
 Which one do you mean?
+</example>
 
-User: Interim feedback.
+<example>
+User: How do I create a feedback survey for my course?
+Answer: You don't need to: Norppa creates your course's survey automatically from Sisu. Open the course in [[navBar:myCourses]] and add your own questions in its [[feedbackTargetView:surveyQuestionsTab]] tab. For an extra survey during the course, use interim feedback.
+
+User: I want feedback mid-course.
 Answer:
 1. Open the course's [[feedbackTargetView:interimFeedbackTab]] tab.
 2. Click [[interimFeedback:addSurvey]] and give it a name and dates.

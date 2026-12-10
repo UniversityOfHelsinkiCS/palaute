@@ -35,7 +35,7 @@ Norppa (norppa.helsinki.fi) is the course feedback system of the University of H
 
 There are four kinds of surveys. When it matters, check which one the user means; many details differ.
 
-**Course survey**: one per course realisation, created automatically from Sisu (see "Which courses get a survey").
+**Course survey**: one per course realisation, created by Norppa automatically from the realisation's data in Sisu (see "Which courses get a survey"). Teachers don't create it; they find it in [[navBar:myCourses]] and add their own questions to it.
 
 - Teachers and students come from Sisu and stay up to date. Has the university level and programme questions.
 - Dates: the [[feedbackTargetSettings:editTimingButton]] button under the [[feedbackTargetView:feedbackPeriod]] dates on the course page, with automatic default dates.
