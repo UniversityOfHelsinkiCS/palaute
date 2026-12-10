@@ -430,7 +430,7 @@ const UsageView = () => {
             <Box sx={{ flex: '1 1 520px', minWidth: 0 }}>
               <Section
                 title="Prices"
-                description="Per million tokens, in the currency quoted. Costs sum euros and dollars as equal. Reasoning is billed as output. Each question is priced with the price valid when it was asked. Set in src/server/services/helpChatbotAdmin/prices.ts."
+                description="Per million tokens, in the currency quoted. Costs sum euros and dollars as equal, shown in dollars. Reasoning is billed as output. Each question is priced with the price valid when it was asked. Set in src/server/services/helpChatbotAdmin/prices.ts."
               >
                 <PriceTable prices={usage.prices} />
               </Section>
