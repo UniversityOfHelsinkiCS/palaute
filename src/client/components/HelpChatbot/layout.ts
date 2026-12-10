@@ -98,7 +98,7 @@ export const getLayout = ({ view, pillWidth, menuHeight, chatSize, fullScreen }:
   return fixedBox(px(380), px(560), 12, [15, 15, 0.8])
 }
 
-// Above the sticky NavBar and FixedContainer toolbars, below modals, snackbars and tooltips
+// Above the sticky NavBar, below modals, snackbars and tooltips
 export const widgetZIndex = (theme: Theme) => theme.zIndex.appBar + 1
 
 // The footer's padding above its divider, so the box is as far from it as from the viewport's edge

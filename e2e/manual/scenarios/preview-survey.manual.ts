@@ -38,7 +38,7 @@ manualTest(
       en: 'The preview shows the whole survey in the order the student sees it. The preview form cannot be submitted.',
     })
 
-    const language = page.getByRole('combobox', { name: t('feedbackView:translationLanguage') }).last()
+    const language = page.getByRole('combobox', { name: t('feedbackView:translationLanguage') })
     await scrollTo(language)
 
     await caption({
@@ -64,7 +64,7 @@ manualTest(
     })
     await click(page.getByTestId('feedback-target-settings-tab'))
     await expect(page.getByTestId('question-editor-add-question')).toBeVisible()
-    await scrollTo(page.getByRole('combobox', { name: t('editFeedbackTarget:translationLanguage') }).last())
+    await scrollTo(page.getByRole('combobox', { name: t('editFeedbackTarget:translationLanguage') }))
 
     await caption({
       fi: 'Kysymysten muokkauksen ja esikatselun välillä voi siirtyä vaihtamalla välilehteä. Palataan Esikatselu-välilehdelle.',

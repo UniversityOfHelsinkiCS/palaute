@@ -60,7 +60,7 @@ const FeedbackView = ({ questionsUneditableInfo }) => {
   const showClosedAlert = isOngoing
   const showForm = isOrganisationAdmin || isTeacher || isOpen || isEnded
   const formIsDisabled = !isOpen || isTeacher || isOutsider || isOrganisationAdmin
-  const showToolbar = (isOrganisationAdmin || isTeacher) && !isOpen && !isEnded
+  const showToolbar = isOrganisationAdmin || isTeacher
   const questions = getQuestions(feedbackTarget)
   const initialValues = getInitialValues(questions, feedbackTarget.feedback)
   const validate = makeValidate(questions)
@@ -171,7 +171,7 @@ const FeedbackView = ({ questionsUneditableInfo }) => {
         )}
 
         {questionsUneditableInfo && (
-          <Alert severity="warning" role="presentation" sx={{ mt: 2 }}>
+          <Alert severity="warning" role="presentation" sx={{ mt: 2, mb: 3 }}>
             {questionsUneditableInfo}
           </Alert>
         )}
