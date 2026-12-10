@@ -13,7 +13,7 @@ npm run manual:check               # only runs the scenarios, see CI
 
 `manual:check` needs only the app, `docker compose -f docker-compose.ci.yml -f docker-compose.manual.yml up -d` starts it without the voice service.
 
-Videos go to `public/manual/<lang>/<scenario>.mp4` (gitignored), so the dev server serves them at `/manual/<lang>/<scenario>.mp4`. Without `ffmpeg` you get `.webm`. Failed scenarios write nothing there, see `test-results/manual/`.
+Videos go to `public/manual/<lang>/<scenario>.mp4` (gitignored), so the dev server serves them at `/manual/<lang>/<scenario>.mp4`. Recording needs `ffmpeg`. Failed scenarios write nothing there, see `test-results/manual/`.
 
 `public/manual/<lang>/index.json` lists the videos with title, URL, duration and captions.
 
@@ -41,7 +41,7 @@ manualTest(
 )
 ```
 
-- `caption(text, minMs?)` shows the text and plays its narration.
+- `caption(text, minMs?)` shows the text and plays its narration. A caption longer than two lines fails the scenario, split it into two captions.
 - `click` / `fill` move the cursor to the element first, `fill` types character by character.
 - `hover(locator)` points at an element without clicking, to show what a caption is about.
 - `scrollTo(locator)` scrolls smoothly, `pause(ms?)` waits.

@@ -15,52 +15,58 @@ export type VideoInfo = {
   captions: string[]
 }
 
-const narrationArgs = (clips: PlacedClip[]) => {
-  if (clips.length === 0) return ['-map', '0:v']
+const narrationFilters = (clips: PlacedClip[], durationMs: number) => {
+  if (clips.length === 0) return []
   const delayed = clips.map((clip, i) => `[${i + 1}:a]adelay=${clip.offsetMs}:all=1[a${i}]`)
   const mixInputs = clips.map((_, i) => `[a${i}]`).join('')
-  const filter = `${delayed.join(';')};${mixInputs}amix=inputs=${clips.length}:duration=longest:normalize=0,apad[narration]`
   return [
-    ...clips.flatMap(clip => ['-i', clip.path]),
-    '-filter_complex',
-    filter,
-    '-map',
-    '0:v',
-    '-map',
-    '[narration]',
-    '-c:a',
-    'aac',
-    '-b:a',
-    '128k',
-    '-shortest',
+    ...delayed,
+    `${mixInputs}amix=inputs=${clips.length}:duration=longest:normalize=0,apad=whole_dur=${durationMs}ms[narration]`,
   ]
 }
 
-// Playwright only records .webm, keep it if ffmpeg is unavailable
-export const encodeVideo = async (webmPath: string, clips: PlacedClip[], trimMs = 0) => {
+// Stacks the caption band from band.ts under the video and mixes in the narration
+export const encodeVideo = async (
+  webmPath: string,
+  { clips, bandList, trimMs, durationMs }: { clips: PlacedClip[]; bandList: string; trimMs: number; durationMs: number }
+) => {
   const mp4Path = webmPath.replace(/\.webm$/, '.mp4')
-  try {
-    await execFileAsync('ffmpeg', [
-      '-y',
-      '-ss',
-      (trimMs / 1000).toFixed(3),
-      '-i',
-      webmPath,
-      ...narrationArgs(clips),
-      '-c:v',
-      'libx264',
-      '-pix_fmt',
-      'yuv420p',
-      '-movflags',
-      '+faststart',
-      mp4Path,
-    ])
-    await fs.rm(webmPath)
-    return mp4Path
-  } catch (error) {
-    console.warn(`Could not encode mp4, keeping ${webmPath}:`, (error as Error).message)
-    return webmPath
-  }
+  const band = clips.length + 1
+  const filters = [
+    `[${band}:v]fps=25,format=yuv420p[band]`,
+    '[0:v][band]vstack=shortest=1[video]',
+    // Padded only to the video's length, endless padding overflows ffmpeg's queue next to the band
+    ...narrationFilters(clips, durationMs),
+  ]
+  await execFileAsync('ffmpeg', [
+    '-y',
+    '-ss',
+    (trimMs / 1000).toFixed(3),
+    '-i',
+    webmPath,
+    ...clips.flatMap(clip => ['-i', clip.path]),
+    '-f',
+    'concat',
+    '-safe',
+    '0',
+    '-i',
+    bandList,
+    '-filter_complex',
+    filters.join(';'),
+    '-map',
+    '[video]',
+    ...(clips.length ? ['-map', '[narration]', '-c:a', 'aac', '-b:a', '128k'] : []),
+    '-shortest',
+    '-c:v',
+    'libx264',
+    '-pix_fmt',
+    'yuv420p',
+    '-movflags',
+    '+faststart',
+    mp4Path,
+  ])
+  await fs.rm(webmPath)
+  return mp4Path
 }
 
 export const updateIndex = async (dir: string, video: VideoInfo) => {

@@ -28,9 +28,14 @@ manualTest(
     })
 
     await caption({
-      fi: 'Jos kurssin opetusryhmät ovat Sisussa, Norppa tunnistaa ne suoraan ja voit ottaa ne käyttöön. Voit myös luoda täysin omat ryhmät ryhmittelykysymyksellä.',
-      sv: 'Om kursens undervisningsgrupper finns i Sisu känner Norppa igen dem och du kan ta dem i bruk. Du kan också skapa helt egna grupper med en grupperingsfråga.',
-      en: "If the course's teaching groups are in Sisu, Norppa recognises them and you can take them into use. You can also create groups of your own with a grouping question.",
+      fi: 'Jos kurssin opetusryhmät ovat Sisussa, Norppa tunnistaa ne suoraan ja voit ottaa ne käyttöön.',
+      sv: 'Om kursens undervisningsgrupper finns i Sisu känner Norppa igen dem och du kan ta dem i bruk.',
+      en: "If the course's teaching groups are in Sisu, Norppa recognises them and you can take them into use.",
+    })
+    await caption({
+      fi: 'Voit myös luoda täysin omat ryhmät ryhmittelykysymyksellä.',
+      sv: 'Du kan också skapa helt egna grupper med en grupperingsfråga.',
+      en: 'You can also create groups of your own with a grouping question.',
     })
     await openFromMyTeaching(page, click, caption, fbtId, 'active')
 
@@ -70,9 +75,14 @@ manualTest(
     await expect(dialog).toBeHidden()
 
     await caption({
-      fi: 'Valmista! Jotta yksittäistä vastaajaa ei voi tunnistaa, vastaukset näytetään ryhmittäin vain, jos jokaisessa vastauksia saaneessa ryhmässä on vähintään viisi vastaajaa.',
-      sv: 'Klart! För att ingen enskild svarande ska kunna identifieras visas svaren per grupp bara om varje grupp som har fått svar har minst fem svarande.',
-      en: 'Done! So that no single respondent can be identified, answers are shown by group only if every group with answers has at least five respondents.',
+      fi: 'Valmista! Vastaukset näytetään ryhmittäin vain, jos jokaisessa vastauksia saaneessa ryhmässä on vähintään viisi vastaajaa.',
+      sv: 'Klart! Svaren visas per grupp bara om varje grupp som har fått svar har minst fem svarande.',
+      en: 'Done! Answers are shown by group only if every group with answers has at least five respondents.',
+    })
+    await caption({
+      fi: 'Näin yksittäistä vastaajaa ei voi tunnistaa.',
+      sv: 'På så sätt kan ingen enskild svarande identifieras.',
+      en: 'This way, no single respondent can be identified.',
     })
   }
 )

@@ -4,10 +4,11 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 
 import { expect, test } from '../support/test'
+import { type Band, type Cue, openBand } from './band'
 import { createDemo, type Demo } from './demo'
 import { getNarrator } from './narration'
 import { encodeVideo, type PlacedClip, updateIndex } from './output'
-import { CURTAIN_FADE_MS, installOverlay, showCaption, showCurtain } from './overlay'
+import { CURTAIN_FADE_MS, installOverlay, showCurtain } from './overlay'
 import { createTranslate, type Translate } from './translate'
 
 export type Language = 'fi' | 'sv' | 'en'
@@ -22,23 +23,29 @@ type Recording = {
   firstCaptionMs: number | null
   clips: PlacedClip[]
   captions: string[]
+  // Drawn on the band below the video, times in ms from the start
+  cues: Cue[]
+  // Curtains end the caption before them
+  curtainsMs: number[]
 }
 
 type ManualFixtures = {
   demo: Demo
-  // A UI label in the video's language, like t('common:save')
+  /** A UI label in the video's language, like t('common:save') */
   t: Translate
-  // Text the user types, in the video's language
+  /** Text the user types, in the video's language */
   localize: (text: Caption) => string
+  band: Band
   recording: Recording
+  /** Shows the text and plays its narration. Each language must fit on two lines, about 150 characters, or the scenario fails: split a longer one into two captions. */
   caption: (text: Caption, minMs?: number) => Promise<void>
-  // Points the cursor at an element without clicking, to show what a caption is about
+  /** Points the cursor at an element without clicking, to show what a caption is about */
   hover: (locator: Locator) => Promise<void>
   click: (locator: Locator) => Promise<void>
   fill: (locator: Locator, text: string) => Promise<void>
   scrollTo: (locator: Locator) => Promise<void>
   pause: (ms?: number) => Promise<void>
-  // Covers changes the viewer should not see, like seeding data, with a card telling what happens meanwhile.
+  /** Covers changes the viewer should not see, like seeding data, with a card telling what happens meanwhile. */
   curtain: (text: Caption, change: () => Promise<void>) => Promise<void>
 }
 
@@ -141,8 +148,14 @@ export const manualTest = test.extend<ManualOptions & ManualFixtures>({
     expect(blocked).toEqual([])
   },
 
+  band: async ({ browser, page }, use) => {
+    const band = await openBand(browser, page.viewportSize()!.width)
+    await use(band)
+    await band.close()
+  },
+
   recording: [
-    async ({ page, lang }, use, testInfo) => {
+    async ({ page, band, lang }, use, testInfo) => {
       await installOverlay(page)
       const recording: Recording = {
         startedAt: Date.now(),
@@ -150,6 +163,8 @@ export const manualTest = test.extend<ManualOptions & ManualFixtures>({
         firstCaptionMs: null,
         clips: [],
         captions: [],
+        cues: [],
+        curtainsMs: [],
       }
 
       await use(recording)
@@ -173,7 +188,13 @@ export const manualTest = test.extend<ManualOptions & ManualFixtures>({
       await fs.mkdir(dir, { recursive: true })
       const webmPath = path.join(dir, `${slug}.webm`)
       await video.saveAs(webmPath)
-      const videoPath = await encodeVideo(webmPath, clips, trimMs)
+      const bandList = await band.draw({
+        dir: testInfo.outputPath('band'),
+        cues: recording.cues.map(cue => ({ ...cue, startMs: cue.startMs - trimMs })),
+        stopsMs: recording.curtainsMs.map(ms => ms - trimMs),
+        durationMs,
+      })
+      const videoPath = await encodeVideo(webmPath, { clips, bandList, trimMs, durationMs })
       await updateIndex(dir, {
         slug,
         // The title is in Finnish, the other languages are annotations like { type: 'en', description: 'Title' }
@@ -187,10 +208,11 @@ export const manualTest = test.extend<ManualOptions & ManualFixtures>({
     { auto: true },
   ],
 
-  caption: async ({ page, lang, recording }, use, testInfo) => {
+  caption: async ({ page, lang, band, recording }, use, testInfo) => {
     await use(async (caption, minMs = 0) => {
-      if (checkPass) return
       const text = caption[lang] ?? caption.fi
+      await band.assertFits(text)
+      if (checkPass) return
       if (!caption[lang]) console.warn(`No ${lang} caption, using fi: ${caption.fi}`)
 
       const narrator = await getNarrator()
@@ -210,7 +232,7 @@ export const manualTest = test.extend<ManualOptions & ManualFixtures>({
       recording.firstCaptionMs ??= startMs
       recording.captions.push(text)
       if (clip) recording.clips.push({ path: clip.path, offsetMs: startMs })
-      await showCaption(page, text)
+      recording.cues.push({ text, startMs })
       recording.speakingUntil = Date.now() + (clip ? clip.durationMs : readingTime(text))
       await page.waitForTimeout(Math.max(minMs, CAPTION_LEAD_MS))
     })
@@ -264,7 +286,7 @@ export const manualTest = test.extend<ManualOptions & ManualFixtures>({
     await use(async (text, change) => {
       // A quiet pause between the scenes, so the caption before it is finished and removed first
       await page.waitForTimeout(pace(Math.max(0, recording.speakingUntil + NARRATION_GAP_MS - Date.now())))
-      await showCaption(page, '')
+      recording.curtainsMs.push(Date.now() - recording.startedAt)
       const shownAt = Date.now()
       recording.captions.push(text[lang] ?? text.fi)
       await showCurtain(page, text[lang] ?? text.fi)

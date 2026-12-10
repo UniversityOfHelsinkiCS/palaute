@@ -1,16 +1,12 @@
 import type { Page } from '@playwright/test'
 
 export const CURSOR_ID = 'manual-cursor'
-export const CAPTION_ID = 'manual-caption'
-export const CAPTION_STORAGE_KEY = 'manualCaption'
 export const CURTAIN_ID = 'manual-curtain'
 export const CURTAIN_STORAGE_KEY = 'manualCurtain'
 export const CURTAIN_FADE_MS = 400
 
 type OverlayIds = {
   cursorId: string
-  captionId: string
-  captionStorageKey: string
   curtainId: string
   curtainStorageKey: string
   curtainFadeMs: number
@@ -18,23 +14,14 @@ type OverlayIds = {
 
 const overlayIds: OverlayIds = {
   cursorId: CURSOR_ID,
-  captionId: CAPTION_ID,
-  captionStorageKey: CAPTION_STORAGE_KEY,
   curtainId: CURTAIN_ID,
   curtainStorageKey: CURTAIN_STORAGE_KEY,
   curtainFadeMs: CURTAIN_FADE_MS,
 }
 
 // Runs in the browser on every page load, so it must not reference anything outside itself
-const drawOverlay = ({
-  cursorId,
-  captionId,
-  captionStorageKey,
-  curtainId,
-  curtainStorageKey,
-  curtainFadeMs,
-}: OverlayIds) => {
-  // Attached before the page renders, so a reload behind the curtain never shows and the caption stays on it.
+const drawOverlay = ({ cursorId, curtainId, curtainStorageKey, curtainFadeMs }: OverlayIds) => {
+  // Attached before the page renders, so a reload behind the curtain never shows.
   // The script can run before the document has a root element.
   const whenRoot = (attach: () => void) => {
     if (document.documentElement) return attach()
@@ -104,35 +91,7 @@ const drawOverlay = ({
       transition: 'transform 80ms ease',
     })
 
-    const caption = document.createElement('div')
-    caption.id = captionId
-    Object.assign(caption.style, {
-      position: 'fixed',
-      left: '50%',
-      bottom: '32px',
-      transform: 'translateX(-50%)',
-      width: 'max-content',
-      maxWidth: 'calc(100% - 64px)',
-      boxSizing: 'border-box',
-      padding: '14px 28px',
-      borderRadius: '12px',
-      background: 'rgba(0, 0, 0, 0.55)',
-      textShadow: '0 1px 3px #000',
-      color: '#ffffff',
-      font: '600 32px/1.35 system-ui, sans-serif',
-      textAlign: 'center',
-      opacity: '0',
-      transition: 'opacity 220ms ease',
-      pointerEvents: 'none',
-      zIndex: '2147483647',
-    })
-    const text = sessionStorage.getItem(captionStorageKey)
-    if (text) {
-      caption.textContent = text
-      caption.style.opacity = '1'
-    }
-
-    document.documentElement.append(cursor, curtain, caption)
+    document.documentElement.append(cursor, curtain)
 
     document.addEventListener(
       'mousemove',
@@ -151,18 +110,6 @@ const drawOverlay = ({
 }
 
 export const installOverlay = (page: Page) => page.addInitScript(drawOverlay, overlayIds)
-
-export const showCaption = (page: Page, text: string) =>
-  page.evaluate(
-    ({ captionId, captionStorageKey, text }) => {
-      sessionStorage.setItem(captionStorageKey, text)
-      const caption = document.getElementById(captionId)
-      if (!caption) return
-      caption.textContent = text
-      caption.style.opacity = text ? '1' : '0'
-    },
-    { captionId: CAPTION_ID, captionStorageKey: CAPTION_STORAGE_KEY, text }
-  )
 
 // Null lifts the curtain
 export const showCurtain = (page: Page, text: string | null) =>

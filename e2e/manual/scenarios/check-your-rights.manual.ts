@@ -51,9 +51,14 @@ manualTest(
     await hover(page.getByTestId('feedback-target-responsible-teacher-list'))
 
     await caption({
-      fi: 'Hallintohenkilöillä on samat oikeudet. Koulutusohjelman kyselyssä roolit määrittelee kyselyn ylläpitäjä, ja vastuuhenkilöt ovat tämän otsikon alla.',
-      sv: 'Administratörerna har samma rättigheter. I en programenkät bestämmer den som sköter enkäten rollerna, och de ansvariga personerna står under den här rubriken.',
-      en: "Administrative persons have the same rights. In a programme's survey, the roles are set by the survey's maintainer, and the responsible persons are under this heading.",
+      fi: 'Hallintohenkilöillä on samat oikeudet.',
+      sv: 'Administratörerna har samma rättigheter.',
+      en: 'Administrative persons have the same rights.',
+    })
+    await caption({
+      fi: 'Koulutusohjelman kyselyssä roolit määrittelee kyselyn ylläpitäjä, ja vastuuhenkilöt ovat tämän otsikon alla.',
+      sv: 'I en programenkät bestämmer den som sköter enkäten rollerna, och de ansvariga personerna står under den här rubriken.',
+      en: "In a programme's survey, the roles are set by the survey's maintainer, and the responsible persons are under this heading.",
     })
     await hover(page.getByTestId('feedback-target-responsible-administrative-person-list'))
 
@@ -83,9 +88,14 @@ manualTest(
     })
 
     await caption({
-      fi: 'Koodin vieressä on oikeutesi. Read on lukuoikeus: näet organisaation sivun ja julkiset vastaukset. Admin antaa lisäksi kaikki vastaukset ja organisaation asetukset.',
-      sv: 'Bredvid koden står din rättighet. Read är läsrättighet: du ser organisationens sida och de publika svaren. Admin ger dessutom alla svar och organisationens inställningar.',
-      en: "Next to the code is your right. Read lets you see the organisation's page and public answers. Admin also gives you all answers and the organisation's settings.",
+      fi: 'Koodin vieressä on oikeutesi. Read on lukuoikeus: näet organisaation sivun ja julkiset vastaukset.',
+      sv: 'Bredvid koden står din rättighet. Read är läsrättighet: du ser organisationens sida och de publika svaren.',
+      en: "Next to the code is your right. Read lets you see the organisation's page and public answers.",
+    })
+    await caption({
+      fi: 'Admin antaa lisäksi kaikki vastaukset ja organisaation asetukset.',
+      sv: 'Admin ger dessutom alla svar och organisationens inställningar.',
+      en: "Admin also gives you all answers and the organisation's settings.",
     })
 
     await caption({

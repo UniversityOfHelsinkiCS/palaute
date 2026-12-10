@@ -103,9 +103,14 @@ manualTest(
     await closeNotification(page, click, new RegExp(`^${t('common:saveSuccess')}`))
 
     await caption({
-      fi: 'Norppa avasi kyselyn Muokkaa kysymyksiä -välilehden. Kyselyssä ei ole oletusarvoisesti yliopistotason kysymyksiä, mutta voit halutessasi lisätä ne tai omat kysymyksesi.',
-      sv: 'Norppa öppnade enkätens flik Redigera frågor. Enkäten har som standard inga frågor på universitetsnivå, men du kan lägga till dem eller egna frågor om du vill.',
-      en: "Norppa opened the Edit questions tab of the survey. It has no university-wide questions by default, but you're entitled to add them or your own custom ones.",
+      fi: 'Norppa avasi kyselyn Muokkaa kysymyksiä -välilehden.',
+      sv: 'Norppa öppnade enkätens flik Redigera frågor.',
+      en: 'Norppa opened the Edit questions tab of the survey.',
+    })
+    await caption({
+      fi: 'Kyselyssä ei ole oletusarvoisesti yliopistotason kysymyksiä, mutta voit halutessasi lisätä ne tai omat kysymyksesi.',
+      sv: 'Enkäten har som standard inga frågor på universitetsnivå, men du kan lägga till dem eller egna frågor om du vill.',
+      en: "The survey has no university-wide questions by default, but you're entitled to add them or your own custom ones.",
     })
     await click(page.getByTestId('question-editor-add-question'))
 
@@ -127,9 +132,14 @@ manualTest(
     await expect(page.getByTestId('editQuestion').first()).toBeVisible()
 
     await caption({
-      fi: 'Norppa ei lähetä koulutusohjelman kyselystä automaattista sähköpostimuistutusta, joten lähetä opiskelijoille muistutusviesti tai jaa kyselyn linkki, kun se on auki.',
-      sv: 'Norppa skickar inga automatiska påminnelser om programenkäten, så skicka studerandena en påminnelse eller dela enkätens länk när den är öppen.',
-      en: "Norppa sends no automatic emails about the programme survey, so send the students a reminder or share the survey's link once it's open.",
+      fi: 'Norppa ei lähetä koulutusohjelman kyselystä automaattista sähköpostimuistutusta.',
+      sv: 'Norppa skickar inga automatiska påminnelser om programenkäten.',
+      en: 'Norppa sends no automatic emails about the programme survey.',
+    })
+    await caption({
+      fi: 'Lähetä siis opiskelijoille muistutusviesti tai jaa kyselyn linkki, kun se on auki.',
+      sv: 'Skicka därför studerandena en påminnelse eller dela enkätens länk när den är öppen.',
+      en: "Instead, send the students a reminder or share the survey's link once it's open.",
     })
 
     await caption({
