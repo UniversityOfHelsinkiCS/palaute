@@ -1,3 +1,4 @@
+import { getVisibleQuestionIds } from '@common/questionConditions'
 import { useMutation } from '@tanstack/react-query'
 import { parseISO, lightFormat } from 'date-fns'
 import { isEqualWith, partition } from 'lodash-es'
@@ -19,6 +20,15 @@ const isEmpty = value => {
   return !value
 }
 
+/** Follow-up questions that the answers don't show */
+export const getHiddenQuestionIds = (questions, answers) => {
+  const visibleIds = getVisibleQuestionIds(questions, id => answers[id])
+  return new Set(questions.filter(q => !visibleIds.has(q.id)).map(q => String(q.id)))
+}
+
+export const omitHidden = (answers, hiddenIds) =>
+  Object.fromEntries(Object.entries(answers).filter(([questionId]) => !hiddenIds.has(questionId)))
+
 export const makeValidate = questions => {
   const questionById = new Map()
 
@@ -28,10 +38,11 @@ export const makeValidate = questions => {
 
   return values => {
     const errors = {}
+    const hiddenIds = getHiddenQuestionIds(questions, values.answers)
 
     Object.entries(values.answers).forEach(([questionId, answer]) => {
       const question = questionById.get(questionId)
-      const hasError = question.required && isEmpty(answer)
+      const hasError = question.required && !hiddenIds.has(questionId) && isEmpty(answer)
 
       if (hasError) {
         errors.answers = errors.answers ?? {}

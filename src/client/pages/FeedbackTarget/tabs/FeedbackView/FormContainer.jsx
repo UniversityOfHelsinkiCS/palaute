@@ -13,7 +13,7 @@ import { useTranslationContext } from '../../../../util/translationContext'
 import { ConsentCheckbox } from './ConsentCheckbox'
 import ErrorSummary from './ErrorSummary'
 import FeedbackForm from './FeedbackForm'
-import { answersEqual, clearDraft, loadDraft, mergeDraft, saveDraft } from './utils'
+import { answersEqual, clearDraft, getHiddenQuestionIds, loadDraft, mergeDraft, omitHidden, saveDraft } from './utils'
 
 // Keeps the user's unsaved changes in sessionStorage while they fill in the form.
 // Only changed answers are saved, so restoring a draft doesn't revert answers that were
@@ -108,13 +108,17 @@ const FormContainer = ({
     focusTarget?.focus()
   }
 
+  // Answers to hidden follow-ups stay in the form, so that showing the follow-up again brings them back
   const handleSubmit = async (values, formikHelpers) => {
-    if (isEdit && answersEqual(values.answers, initialValues.answers)) {
+    const hiddenIds = getHiddenQuestionIds(questions, values.answers)
+    const answers = omitHidden(values.answers, hiddenIds)
+
+    if (isEdit && answersEqual(answers, omitHidden(initialValues.answers, hiddenIds))) {
       enqueueSnackbar(t('feedbackView:noUnsavedChanges'), { variant: 'info' })
       return
     }
 
-    await onSubmit(values, formikHelpers)
+    await onSubmit({ ...values, answers }, formikHelpers)
   }
 
   return (
@@ -128,7 +132,11 @@ const FormContainer = ({
         const disabled = isSubmitting || disabledProp
 
         const submitDisabled = disabled || (fewEnrolled && !values.activateSubmit && !isEdit)
-        const hasChanges = !answersEqual(values.answers, initialValues.answers)
+        const hiddenIds = getHiddenQuestionIds(questions, values.answers)
+        const hasChanges = !answersEqual(
+          omitHidden(values.answers, hiddenIds),
+          omitHidden(initialValues.answers, hiddenIds)
+        )
         const showDiscardButton = Boolean(draftKey) && hasChanges && !isSubmitting
 
         const handleConfirmDiscard = () => {
@@ -205,7 +213,11 @@ const FormContainer = ({
             </Stack>
 
             <Box ref={questionsRef}>
-              <FeedbackForm questions={questions} name="answers" disabled={disabledProp && showSubmitButton} />
+              <FeedbackForm
+                questions={questions.filter(q => !hiddenIds.has(String(q.id)))}
+                name="answers"
+                disabled={disabledProp && showSubmitButton}
+              />
             </Box>
           </>
         )
