@@ -12,7 +12,7 @@ const fall = keyframes`
 `
 
 const FLAKES = Array.from({ length: 18 }, (_, i) => ({
-  left: `${(i * 37 + 11) % 100}%`,
+  left: (i * 37 + 11) % 100,
   restingTop: `${(i * 23) % 70}%`,
   size: 13 + ((i * 7) % 8),
   duration: 7 + ((i * 5) % 6),
@@ -20,6 +20,13 @@ const FLAKES = Array.from({ length: 18 }, (_, i) => ({
   opacity: 0.75 + ((i * 3) % 5) * 0.0625,
   spin: i % 2 ? '180deg' : '-180deg',
 }))
+
+// Every third from the left, so the rest stay evenly spread
+const HIDDEN_WHEN_NARROW = new Set(
+  FLAKES.map((_, i) => i)
+    .sort((a, b) => FLAKES[a].left - FLAKES[b].left)
+    .filter((_, rank) => rank % 3 === 2)
+)
 
 const Snowflakes = () =>
   FLAKES.map(({ left, restingTop, size, duration, delay, opacity, spin }, i) => (
@@ -29,7 +36,8 @@ const Snowflakes = () =>
       sx={{
         position: 'absolute',
         top: 0,
-        left,
+        left: `${left}%`,
+        ...(HIDDEN_WHEN_NARROW.has(i) && { display: { xs: 'none', md: 'inline' } }),
         fontSize: size,
         lineHeight: 1,
         color: 'white',
