@@ -85,8 +85,27 @@ const GroupInformation = ({ groups }) => {
   )
 }
 
-const GroupingQuestionChips = ({ questionId, isPublic, questionLabel }) => {
+const GroupingQuestionChips = ({ questionId, isPublic, questionLabel, flat }) => {
   const { t } = useTranslation()
+  const publicityToggle = questionId && (
+    <QuestionPublicityToggle
+      questionId={questionId}
+      checked={isPublic}
+      disabled={true}
+      disabledInfo={t('groups:groupingPublicityInfo')}
+      onChange={() => {}}
+      questionLabel={questionLabel}
+    />
+  )
+
+  if (flat) {
+    return (
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mb: 1 }}>
+        <Chip label={t('groups:groupingQuestion')} variant="outlined" />
+        {publicityToggle}
+      </Box>
+    )
+  }
 
   return (
     <Box>
@@ -102,16 +121,7 @@ const GroupingQuestionChips = ({ questionId, isPublic, questionLabel }) => {
           </Box>
         </Grid>
         <Grid size={{ xs: 12, sm: 4 }} sx={{ display: 'flex', justifyContent: { xs: 'start', sm: 'center' } }}>
-          {questionId && (
-            <QuestionPublicityToggle
-              questionId={questionId}
-              checked={isPublic}
-              disabled={true}
-              disabledInfo={t('groups:groupingPublicityInfo')}
-              onChange={() => {}}
-              questionLabel={questionLabel}
-            />
-          )}
+          {publicityToggle}
         </Grid>
         <Grid size={{ xs: 12, sm: 4 }} sx={{ display: 'flex', justifyContent: { xs: 'start', sm: 'end' } }}></Grid>
       </Grid>
@@ -140,6 +150,7 @@ const GroupingQuestionSettings = ({
   onAddQuestion,
   onRemove,
   onCancelEditing,
+  flat = false,
   ...cardProps
 }) => {
   const { t } = useTranslation()
@@ -158,13 +169,16 @@ const GroupingQuestionSettings = ({
     automaticGroupingInfo = t('groups:automaticGroupingInfo')
   }
 
+  const Container = flat ? Box : ContentCard
+
   return (
-    <ContentCard>
+    <Container>
       <Box>
         <GroupingQuestionChips
           questionId={groupingQuestion?.id}
           isPublic={Boolean(groupingQuestion?.public)}
           questionLabel={getQuestionLabel(groupingQuestion, language)}
+          flat={flat}
         />
         <Accordion
           elevation={0}
@@ -192,7 +206,7 @@ const GroupingQuestionSettings = ({
             {groups.length > 0 && <GroupInformation groups={groups} />}
           </AccordionDetails>
         </Accordion>
-        <Divider sx={{ mt: '0.5rem' }} />
+        {!flat && <Divider sx={{ mt: '0.5rem' }} />}
         <Box>
           {!groupingQuestion && (
             <Box sx={{ pt: 2 }}>
@@ -208,6 +222,7 @@ const GroupingQuestionSettings = ({
         {groupingQuestion && (
           <QuestionCard
             {...cardProps}
+            flat={flat}
             onRemove={() => {
               onRemove()
               // The add button only appears once the question is removed, see onCancelEditing below
@@ -222,7 +237,7 @@ const GroupingQuestionSettings = ({
           />
         )}
       </Box>
-    </ContentCard>
+    </Container>
   )
 }
 

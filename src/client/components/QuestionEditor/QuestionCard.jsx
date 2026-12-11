@@ -66,12 +66,12 @@ const getTitleByType = (question, t) => {
   return grouping ? t('groups:groupingQuestion') : mapping[question.type]
 }
 
-const ActionsContainer = ({ children }) => (
+const ActionsContainer = ({ divider, children }) => (
   <div>
-    <Divider />
+    {divider && <Divider />}
     <Box
       sx={{
-        mt: 2,
+        mt: divider ? 2 : 0,
         display: 'flex',
         flexDirection: { xs: 'column', sm: 'row' },
         justifyContent: 'space-between',
@@ -142,6 +142,7 @@ const QuestionCard = ({
   onPublicityToggle,
   editorLevel,
   onCancelledNewExited,
+  flat = false,
 }) => {
   const { t } = useTranslation()
   const language = useQuestionLanguage()
@@ -292,12 +293,33 @@ const QuestionCard = ({
   const editTitle = question.type === 'TEXT' ? t('questionEditor:editTextualContent') : t('questionEditor:editQuestion')
   const dialogTitle = isNew ? t('questionEditor:addQuestionType', { type: title.toLowerCase() }) : editTitle
 
+  const publicityToggle = question.type !== 'TEXT' && question.type !== 'OPEN' && !isEditing && (
+    <QuestionPublicityToggle
+      questionId={question.id}
+      checked={question.public}
+      disabled={!question.publicityConfigurable || !question.id}
+      onChange={() => void handlePublicityToggle(!question.public)}
+      questionLabel={questionLabel}
+    />
+  )
+  const sourceChip = question.chip && <Chip label={t(question.chip)} variant="outlined" />
+
   // The grouping question is a section of the grouping card, not a card of its own
-  const Container = isGrouping ? Box : ContentCard
+  const Container = isGrouping || flat ? Box : ContentCard
+  let containerSx = { mt: '0.5rem' }
+  if (isGrouping) containerSx = { pt: 2 }
+  else if (flat) containerSx = undefined
 
   return (
-    <Container sx={isGrouping ? { pt: 2 } : { mt: '0.5rem' }}>
-      {!isGrouping && (
+    <Container sx={containerSx}>
+      {!isGrouping && flat && (
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mb: 2 }}>
+          <Chip label={title} variant="outlined" />
+          {publicityToggle}
+          {sourceChip}
+        </Box>
+      )}
+      {!isGrouping && !flat && (
         <Grid
           container
           direction="row"
@@ -310,18 +332,10 @@ const QuestionCard = ({
             </Box>
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }} sx={{ display: 'flex', justifyContent: { xs: 'start', sm: 'center' } }}>
-            {question.type !== 'TEXT' && question.type !== 'OPEN' && !isEditing && (
-              <QuestionPublicityToggle
-                questionId={question.id}
-                checked={question.public}
-                disabled={!question.publicityConfigurable || !question.id}
-                onChange={() => void handlePublicityToggle(!question.public)}
-                questionLabel={questionLabel}
-              />
-            )}
+            {publicityToggle}
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }} sx={{ display: 'flex', justifyContent: { xs: 'start', sm: 'end' } }}>
-            {question.chip && <Chip label={t(question.chip)} variant="outlined" />}
+            {sourceChip}
           </Grid>
         </Grid>
       )}
@@ -431,7 +445,7 @@ const QuestionCard = ({
         <PreviewComponent question={question} language={language} />
       </Box>
       {canEdit && (
-        <ActionsContainer>
+        <ActionsContainer divider={!flat}>
           <Box
             sx={{
               display: 'flex',

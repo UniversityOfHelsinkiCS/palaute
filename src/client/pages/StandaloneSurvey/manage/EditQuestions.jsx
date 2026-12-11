@@ -79,6 +79,7 @@ const EditQuestions = ({ survey }) => {
         handlePublicityToggle={handlePublicityToggle}
         groupingQuestionSettings
         movableGroupingQuestion
+        singleCard
         groups={[]}
       />
     </Box>

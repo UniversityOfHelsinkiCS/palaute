@@ -5,6 +5,7 @@ import React, { useState, useRef, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { focusIndicatorStyle } from '../../util/accessibility'
+import { ContentCard } from '../common/ContentCard'
 import { NorButton } from '../common/NorButton'
 import GroupingQuestionSettings from './GroupingQuestionSettings'
 import QuestionCard from './QuestionCard'
@@ -71,6 +72,7 @@ const QuestionEditorForm = ({
   groups,
   editorLevel,
   movableGroupingQuestion = false,
+  singleCard = false,
 }) => {
   const addButtonRef = useRef()
   const textContentButtonRef = useRef()
@@ -144,157 +146,159 @@ const QuestionEditorForm = ({
       isNew={newQuestionId === getQuestionId(groupingQuestion)}
       onStartEditing={() => setEditingQuestionId(getQuestionId(groupingQuestion))}
       onStopEditing={handleStopEditing}
+      flat={singleCard}
       {...cardProps}
     />
   )
 
-  return (
-    <Form>
-      <Box display="flex" flexDirection="column" gap="1.5rem">
-        {groupingQuestionSettings &&
-          !(movableGroupingQuestion && groupingQuestion) &&
-          renderGroupingQuestionSettings({ name: 'groupingQuestion' })}
-        <FieldArray
-          name="questions"
-          render={arrayHelpers => (
-            <>
-              {questionsField.value.length > 0 && (
-                <Box
-                  component="ul"
-                  role="list"
-                  sx={{
-                    listStyle: 'none',
-                    p: 0,
-                    m: 0,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '1.5rem',
-                  }}
-                >
-                  {questionsField.value.map((question, index) => {
-                    const listCardProps = {
-                      name: `questions.${index}`,
-                      onMoveUp: () => {
-                        arrayHelpers.swap(index - 1, index)
-                        saveChanges()
-                      },
-                      onMoveDown: () => {
-                        arrayHelpers.swap(index + 1, index)
-                        saveChanges()
-                      },
-                      moveUpDisabled: !questionCanMoveUp(questionsField.value, index),
-                      moveDownDisabled: !questionCanMoveDown(questionsField.value, index),
-                    }
+  const separator = { borderTop: 1, borderColor: 'divider', mt: 3, pt: 3 }
+  // Doubled to win over the list's own margin and padding
+  const separated = { '&& > * + *': separator }
 
-                    const isMovableGroupingQuestion = movableGroupingQuestion && isGroupingQuestion(question)
-
-                    return (
-                      <Box component="li" key={getQuestionId(question)}>
-                        {isMovableGroupingQuestion ? (
-                          renderGroupingQuestionSettings(listCardProps)
-                        ) : (
-                          <QuestionCard
-                            {...listCardProps}
-                            onRemove={() => {
-                              // Move focus out of the card before removing it, otherwise Firefox does not
-                              // announce the newly focused button
-                              getAddButtonRef(question.type).current?.focus()
-                              arrayHelpers.remove(index)
-                              handleStopEditing()
-                              saveChanges()
-                            }}
-                            onCopy={() => {
-                              arrayHelpers.insert(index + 1, copyQuestion(question))
-                              saveChanges()
-                            }}
-                            isEditing={editingQuestionId === getQuestionId(question)}
-                            isNew={newQuestionId === getQuestionId(question)}
-                            onStopEditing={isNew => {
-                              handleStopEditing()
-                              if (isNew) requestAnimationFrame(() => getAddButtonRef(question.type).current?.focus())
-                            }}
-                            onCancelEditing={cancelEditing}
-                            onCancelledNewExited={() => {
-                              // Move focus out of the closed dialog before removing its card, otherwise
-                              // Firefox does not announce the newly focused button
-                              getAddButtonRef(question.type).current?.focus()
-                              arrayHelpers.remove(index)
-                            }}
-                            onStartEditing={() => setEditingQuestionId(getQuestionId(question))}
-                            onPublicityToggle={makePublicityToggle(question)}
-                            editorLevel={editorLevel}
-                          />
-                        )}
-                      </Box>
-                    )
-                  })}
-                </Box>
-              )}
-
-              <TypeMenu
-                id={typeMenuId}
-                labelledBy={addButtonId}
-                open={menuOpen}
-                anchorEl={addButtonRef.current}
-                onClose={() => setMenuOpen(false)}
-                onChooseType={type => {
-                  // New programme questions start private, university question publicity isn't configurable
-                  const newQuestion = createQuestion({
-                    type,
-                    options:
-                      { programme: { public: false }, university: { publicityConfigurable: false } }[editorLevel] ?? {},
-                  })
-                  arrayHelpers.push(newQuestion)
-                  startEditingNew(newQuestion)
-                }}
-                language={i18n.language}
-              />
-
+  const content = (
+    <Box display="flex" flexDirection="column" gap={singleCard ? 0 : '1.5rem'} sx={singleCard ? separated : undefined}>
+      {groupingQuestionSettings &&
+        !(movableGroupingQuestion && groupingQuestion) &&
+        renderGroupingQuestionSettings({ name: 'groupingQuestion' })}
+      <FieldArray
+        name="questions"
+        render={arrayHelpers => (
+          <>
+            {questionsField.value.length > 0 && (
               <Box
-                sx={{
-                  display: 'flex',
-                  flexDirection: { xs: 'column', sm: 'row' },
-                  flexWrap: 'wrap',
-                  gap: 2,
-                  '& button': { width: { xs: '100%', sm: 'auto' } },
-                }}
+                component="ul"
+                role="list"
+                sx={[
+                  { listStyle: 'none', p: 0, m: 0, display: 'flex', flexDirection: 'column' },
+                  singleCard ? { '& > li + li': separator } : { gap: '1.5rem' },
+                ]}
               >
-                <NorButton
-                  data-testid="question-editor-add-question"
-                  id={addButtonId}
-                  aria-haspopup="true"
-                  aria-expanded={menuOpen}
-                  aria-controls={menuOpen ? typeMenuId : undefined}
-                  icon={<Add />}
-                  color="primary"
-                  onClick={() => {
-                    setMenuOpen(true)
-                    handleStopEditing()
-                  }}
-                  ref={addButtonRef}
-                >
-                  {t('questionEditor:addQuestion')}
-                </NorButton>
-                <NorButton
-                  icon={<Add />}
-                  color="primary"
-                  onClick={() => {
-                    const textContent = createQuestion({ type: 'TEXT' })
-                    arrayHelpers.push(textContent)
-                    startEditingNew(textContent)
-                  }}
-                  ref={textContentButtonRef}
-                >
-                  {t('questionEditor:addTextualContent')}
-                </NorButton>
-                {actions && React.cloneElement(actions, { disabled: Boolean(editingQuestionId) })}
+                {questionsField.value.map((question, index) => {
+                  const listCardProps = {
+                    name: `questions.${index}`,
+                    onMoveUp: () => {
+                      arrayHelpers.swap(index - 1, index)
+                      saveChanges()
+                    },
+                    onMoveDown: () => {
+                      arrayHelpers.swap(index + 1, index)
+                      saveChanges()
+                    },
+                    moveUpDisabled: !questionCanMoveUp(questionsField.value, index),
+                    moveDownDisabled: !questionCanMoveDown(questionsField.value, index),
+                  }
+
+                  const isMovableGroupingQuestion = movableGroupingQuestion && isGroupingQuestion(question)
+
+                  return (
+                    <Box component="li" key={getQuestionId(question)}>
+                      {isMovableGroupingQuestion ? (
+                        renderGroupingQuestionSettings(listCardProps)
+                      ) : (
+                        <QuestionCard
+                          {...listCardProps}
+                          onRemove={() => {
+                            // Move focus out of the card before removing it, otherwise Firefox does not
+                            // announce the newly focused button
+                            getAddButtonRef(question.type).current?.focus()
+                            arrayHelpers.remove(index)
+                            handleStopEditing()
+                            saveChanges()
+                          }}
+                          onCopy={() => {
+                            arrayHelpers.insert(index + 1, copyQuestion(question))
+                            saveChanges()
+                          }}
+                          isEditing={editingQuestionId === getQuestionId(question)}
+                          isNew={newQuestionId === getQuestionId(question)}
+                          onStopEditing={isNew => {
+                            handleStopEditing()
+                            if (isNew) requestAnimationFrame(() => getAddButtonRef(question.type).current?.focus())
+                          }}
+                          onCancelEditing={cancelEditing}
+                          onCancelledNewExited={() => {
+                            // Move focus out of the closed dialog before removing its card, otherwise
+                            // Firefox does not announce the newly focused button
+                            getAddButtonRef(question.type).current?.focus()
+                            arrayHelpers.remove(index)
+                          }}
+                          onStartEditing={() => setEditingQuestionId(getQuestionId(question))}
+                          onPublicityToggle={makePublicityToggle(question)}
+                          editorLevel={editorLevel}
+                          flat={singleCard}
+                        />
+                      )}
+                    </Box>
+                  )
+                })}
               </Box>
-            </>
-          )}
-        />
-      </Box>
-    </Form>
+            )}
+
+            <TypeMenu
+              id={typeMenuId}
+              labelledBy={addButtonId}
+              open={menuOpen}
+              anchorEl={addButtonRef.current}
+              onClose={() => setMenuOpen(false)}
+              onChooseType={type => {
+                // New programme questions start private, university question publicity isn't configurable
+                const newQuestion = createQuestion({
+                  type,
+                  options:
+                    { programme: { public: false }, university: { publicityConfigurable: false } }[editorLevel] ?? {},
+                })
+                arrayHelpers.push(newQuestion)
+                startEditingNew(newQuestion)
+              }}
+              language={i18n.language}
+            />
+
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: { xs: 'column', sm: 'row' },
+                flexWrap: 'wrap',
+                gap: 2,
+                '& button': { width: { xs: '100%', sm: 'auto' } },
+              }}
+            >
+              <NorButton
+                data-testid="question-editor-add-question"
+                id={addButtonId}
+                aria-haspopup="true"
+                aria-expanded={menuOpen}
+                aria-controls={menuOpen ? typeMenuId : undefined}
+                icon={<Add />}
+                color="primary"
+                onClick={() => {
+                  setMenuOpen(true)
+                  handleStopEditing()
+                }}
+                ref={addButtonRef}
+              >
+                {t('questionEditor:addQuestion')}
+              </NorButton>
+              <NorButton
+                icon={<Add />}
+                color="primary"
+                onClick={() => {
+                  const textContent = createQuestion({ type: 'TEXT' })
+                  arrayHelpers.push(textContent)
+                  startEditingNew(textContent)
+                }}
+                ref={textContentButtonRef}
+              >
+                {t('questionEditor:addTextualContent')}
+              </NorButton>
+              {actions && React.cloneElement(actions, { disabled: Boolean(editingQuestionId) })}
+            </Box>
+          </>
+        )}
+      />
+    </Box>
   )
+
+  return <Form>{singleCard ? <ContentCard>{content}</ContentCard> : content}</Form>
 }
 
 /** The form is filled from initialValues once, server data that changes later doesn't reset it */
