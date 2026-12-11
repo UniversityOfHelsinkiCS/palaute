@@ -24,6 +24,12 @@ export type QuestionOption = {
   label: LocalizedString
 }
 
+// A follow-up is shown when its parent is shown and the parent's answer includes any of the options
+export type QuestionCondition = {
+  questionId: number
+  optionIds: string[]
+}
+
 // Non-discriminated base — used where the Sequelize model (type: QuestionType) must be assignable
 export type QuestionBase = {
   id: number
@@ -31,6 +37,7 @@ export type QuestionBase = {
   secondaryType: QuestionSecondaryType
   required: boolean
   data: QuestionData
+  condition?: QuestionCondition | null
 }
 
 // Discriminated union — use in client code for narrowing by type
@@ -38,6 +45,7 @@ export type Question = {
   id: number
   secondaryType: QuestionSecondaryType
   required: boolean
+  condition?: QuestionCondition | null
 } & (
   | {
       type: Exclude<QuestionType, 'TEXT'>

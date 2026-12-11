@@ -1,4 +1,4 @@
-import type { QuestionData } from '@common/types/question'
+import type { QuestionCondition, QuestionData } from '@common/types/question'
 import type { Transaction } from 'sequelize'
 
 import _ from 'lodash'
@@ -8,7 +8,17 @@ import { Question, Survey } from '../../models'
 import { ApplicationError } from '../../util/ApplicationError'
 import { validateGroupingQuestions } from '../../util/groupingQuestion'
 import { logger } from '../../util/logger'
+import { validateConditions } from '../../util/questionConditions'
 import { assertOwnQuestionIds } from '../../util/surveyQuestions'
+
+// A parent saved in the same request is referred to by its clientId
+const ConditionInputSchema = z
+  .object({
+    questionId: z.number().int().positive().optional(),
+    clientId: z.string().min(1).max(64).optional(),
+    optionIds: z.array(z.string().min(1).max(64)).min(1),
+  })
+  .refine(c => Boolean(c.questionId) !== Boolean(c.clientId), 'A condition needs either a questionId or a clientId')
 
 const QuestionInputSchema = z
   .object({
@@ -19,6 +29,7 @@ const QuestionInputSchema = z
     required: z.boolean().optional(),
     data: z.record(z.string(), z.any()),
     public: z.boolean().optional(),
+    condition: ConditionInputSchema.nullish(),
   })
   .refine(q => Boolean(q.id) !== Boolean(q.clientId), 'A question needs either an id or a clientId')
 
@@ -40,6 +51,18 @@ export const assertQuestionsVersion = (row: { questionsVersion: number }, questi
   }
 }
 
+type ConditionInput = z.infer<typeof ConditionInputSchema>
+
+const resolveCondition = (
+  condition: ConditionInput | null,
+  createdIds: Record<string, number>
+): QuestionCondition | null => {
+  if (!condition) return null
+  const questionId = condition.questionId ?? createdIds[condition.clientId!]
+  if (!questionId) throw ApplicationError.BadRequest('A follow-up question must come right after its parent')
+  return { questionId, optionIds: condition.optionIds }
+}
+
 type SaveQuestionListParams = {
   currentIds: number[]
   questions: QuestionInput[]
@@ -53,8 +76,14 @@ export const saveQuestionList = async ({ currentIds, questions, transaction }: S
   const createdIds: Record<string, number> = {}
   const questionIds: number[] = []
 
-  for (const { id, clientId, type, secondaryType, required, data } of questions) {
-    const values = { type, required: required ?? false, data: data as QuestionData }
+  for (const { id, clientId, type, secondaryType, required, data, condition } of questions) {
+    const values = {
+      type,
+      required: required ?? false,
+      data: data as QuestionData,
+      // Left alone when not sent, so that a client unaware of follow-ups doesn't clear them
+      ...(condition !== undefined && { condition: resolveCondition(condition, createdIds) }),
+    }
 
     if (id) {
       // secondaryType is left alone: a question never changes it, and the API returns null as 'OTHER'
@@ -74,6 +103,7 @@ export const saveQuestionList = async ({ currentIds, questions, transaction }: S
   const rowsById = _.keyBy(rows, 'id')
   const savedQuestions = questionIds.map(id => rowsById[id])
   validateGroupingQuestions(savedQuestions)
+  validateConditions(savedQuestions)
 
   return {
     questions: savedQuestions,
@@ -103,6 +133,7 @@ export const saveSurveyQuestions = async (
   transaction: Transaction
 ) => {
   assertQuestionsVersion(survey, questionsVersion)
+  if (questions.some(q => q.condition)) throw ApplicationError.BadRequest('Course surveys have no follow-up questions')
   const saved = await saveQuestionList({ currentIds: survey.questionIds, questions, transaction })
 
   survey.questionIds = saved.questionIds

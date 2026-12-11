@@ -34,15 +34,31 @@ export const getCopySources = async (user: User) => {
 
 /** Creates copies of the source's questions in a survey that has none */
 export const insertQuestionCopies = async (surveyId: number, source: StandaloneSurvey, transaction: Transaction) => {
+  const copyIds: Record<number, number> = {}
+  const copiedVisibilities: Record<number, StandaloneQuestionVisibility> = {}
+
   for (const [position, { question: sourceQuestion, visibility }] of (source.surveyQuestions ?? []).entries()) {
-    const { type, secondaryType, required, data } = sourceQuestion!
+    const { id: sourceId, type, secondaryType, required, data, condition } = sourceQuestion!
     const isGrouping = secondaryType === 'GROUPING'
+    // A parent comes before its follow-ups, so its copy exists already
+    const copiedCondition = condition && { ...condition, questionId: copyIds[condition.questionId] }
     const question = await Question.create(
-      { type, secondaryType: isGrouping ? 'GROUPING' : null, required, data: _.cloneDeep(data) },
+      {
+        type,
+        secondaryType: isGrouping ? 'GROUPING' : null,
+        required,
+        data: _.cloneDeep(data),
+        condition: copiedCondition,
+      },
       { transaction }
     )
+    copyIds[sourceId] = question.id
+
     // Open answers can be published only after closing
-    const copiedVisibility: StandaloneQuestionVisibility = type === 'OPEN' || isGrouping ? 'PRIVATE' : visibility
+    const privateParent = copiedCondition && copiedVisibilities[copiedCondition.questionId] !== 'PUBLIC'
+    const copiedVisibility: StandaloneQuestionVisibility =
+      type === 'OPEN' || isGrouping || privateParent ? 'PRIVATE' : visibility
+    copiedVisibilities[question.id] = copiedVisibility
     await StandaloneSurveyQuestion.create(
       { standaloneSurveyId: surveyId, questionId: question.id, position, visibility: copiedVisibility },
       { transaction }

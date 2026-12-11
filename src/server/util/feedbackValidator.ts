@@ -46,7 +46,7 @@ const mapTypeToValidator: Record<string, (data: any, question: Question) => bool
   MULTIPLE_CHOICE: validateMultiChoice,
 }
 
-export const validateAnswers = (data: QuestionAnswer[], questions: Question[]) => {
+export const validateAnswers = (data: QuestionAnswer[], questions: Question[], visibleIds?: Set<number>) => {
   try {
     const idToQuestion: Record<number, Question> = {}
     questions.forEach(question => {
@@ -67,7 +67,7 @@ export const validateAnswers = (data: QuestionAnswer[], questions: Question[]) =
       }
     })
     questions.forEach(q => {
-      if (q.required && mapTypeToValidator[q.type] && !answerIds.has(q.id)) {
+      if (q.required && mapTypeToValidator[q.type] && !answerIds.has(q.id) && (!visibleIds || visibleIds.has(q.id))) {
         valid = false
       }
     })

@@ -58,20 +58,30 @@ export const updateQuestions = async (
       })
     }
 
+    const existingById = _.keyBy(existing, 'questionId')
+    const visibilityById: Record<number, StandaloneQuestionVisibility> = {}
+
     for (const [position, questionId] of saved.questionIds.entries()) {
       const input = newQuestions.find(q => saved.createdIds[q.clientId!] === questionId)
+      const { condition } = saved.questions[position]
+      // A follow-up of a private parent would reveal what the parent's respondents answered
+      const privateParent = condition && visibilityById[condition.questionId] !== 'PUBLIC'
+
       if (input) {
         const visibility: StandaloneQuestionVisibility =
-          input.public && input.secondaryType !== 'GROUPING' ? 'PUBLIC' : 'PRIVATE'
+          input.public && input.secondaryType !== 'GROUPING' && !privateParent ? 'PUBLIC' : 'PRIVATE'
         await StandaloneSurveyQuestion.create(
           { standaloneSurveyId: survey.id, questionId, position, visibility },
           { transaction }
         )
+        visibilityById[questionId] = visibility
       } else {
+        const visibility = privateParent ? 'PRIVATE' : existingById[questionId].visibility
         await StandaloneSurveyQuestion.update(
-          { position },
+          { position, visibility },
           { where: { standaloneSurveyId: survey.id, questionId }, transaction }
         )
+        visibilityById[questionId] = visibility
       }
     }
 
@@ -112,13 +122,29 @@ export const setQuestionPublicity = async (
   }
   if (isPublic) assertCanPublish(survey, [question.type])
 
+  const parent =
+    question.condition && survey.surveyQuestions?.find(sq => sq.questionId === question.condition!.questionId)
+  if (isPublic && parent && parent.visibility !== 'PUBLIC') {
+    throw ApplicationError.Forbidden('A follow-up question can be public only if its parent is')
+  }
+
   const visibility: StandaloneQuestionVisibility = isPublic ? 'PUBLIC' : 'PRIVATE'
   if (surveyQuestion.visibility === visibility) return
 
-  await StandaloneSurveyQuestion.update({ visibility }, { where: { id: surveyQuestion.id } })
+  const publicFollowUps = isPublic
+    ? []
+    : (survey.surveyQuestions ?? []).filter(
+        sq => sq.question?.condition?.questionId === questionId && sq.visibility === 'PUBLIC'
+      )
+  const changed = [surveyQuestion, ...publicFollowUps]
+
+  await StandaloneSurveyQuestion.update({ visibility }, { where: { id: changed.map(sq => sq.id) } })
   await logAfterSave(() =>
     createLog(survey.id, user, {
-      [isPublic ? 'enabledPublicQuestions' : 'disabledPublicQuestions']: [{ id: questionId, data: question.data }],
+      [isPublic ? 'enabledPublicQuestions' : 'disabledPublicQuestions']: changed.map(sq => ({
+        id: sq.questionId,
+        data: sq.question?.data,
+      })),
     })
   )
 }

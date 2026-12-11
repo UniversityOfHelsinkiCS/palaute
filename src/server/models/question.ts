@@ -1,4 +1,10 @@
-import type { Question as QuestionDTO, QuestionData, QuestionSecondaryType, QuestionType } from '@common/types/question'
+import type {
+  Question as QuestionDTO,
+  QuestionCondition,
+  QuestionData,
+  QuestionSecondaryType,
+  QuestionType,
+} from '@common/types/question'
 
 import {
   Model,
@@ -23,12 +29,13 @@ class Question extends Model<InferAttributes<Question>, InferCreationAttributes<
   declare secondaryType: QuestionSecondaryType
   declare required: boolean
   declare data: QuestionData
+  declare condition: CreationOptional<QuestionCondition | null>
 
   toPublicObject(): QuestionDTO {
-    const { id, type, secondaryType, required, data } = this
+    const { id, type, secondaryType, required, data, condition } = this
     // type is QuestionType (union) at compile time but always a specific literal at runtime —
     // the DB ENUM enforces the discriminant, TypeScript cannot verify it statically
-    return { id, type, secondaryType, required, data } as QuestionDTO
+    return { id, type, secondaryType, required, data, condition } as QuestionDTO
   }
 }
 
@@ -58,6 +65,10 @@ Question.init(
     data: {
       type: JSONB,
       allowNull: false,
+    },
+    condition: {
+      type: JSONB,
+      allowNull: true,
     },
   },
   {

@@ -1,5 +1,6 @@
 import type { QuestionAnswer } from '@common/types/question'
 
+import { getVisibleQuestionIds } from '../../../common/questionConditions'
 import { StandaloneSurvey, StandaloneSurveyResponse, User } from '../../models'
 import { ApplicationError } from '../../util/ApplicationError'
 import { validateAnswers } from '../../util/feedbackValidator'
@@ -19,8 +20,13 @@ const assertCanAnswer = (survey: StandaloneSurvey) => {
 export const saveResponse = async (survey: StandaloneSurvey, user: User, data: QuestionAnswer[]) => {
   assertCanAnswer(survey)
 
-  const cleanData = data.map(({ questionId, data: answer }) => ({ questionId, data: answer }))
-  if (!validateAnswers(cleanData, getQuestions(survey))) throw ApplicationError.BadRequest('Form data not valid')
+  const questions = getQuestions(survey)
+  const answerById = new Map(data.map(answer => [answer.questionId, answer.data]))
+  const visibleIds = getVisibleQuestionIds(questions, id => answerById.get(id))
+  const cleanData = data
+    .filter(answer => visibleIds.has(answer.questionId))
+    .map(({ questionId, data: answer }) => ({ questionId, data: answer }))
+  if (!validateAnswers(cleanData, questions, visibleIds)) throw ApplicationError.BadRequest('Form data not valid')
   if (cleanData.every(({ data: answer }) => isBlank(answer))) throw ApplicationError.BadRequest('Answer is empty')
 
   const [response, created] = await StandaloneSurveyResponse.findOrCreate({
