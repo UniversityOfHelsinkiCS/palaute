@@ -11,6 +11,7 @@ Surveys not tied to a course, as an alternative to E-lomake. Respondents get a s
 - One answer per person, editable or removable while open. `user_id` is stored only to enforce this and is never exposed.
 - Questions are `PUBLIC` or `PRIVATE`. Respondents see public results after answering, and anyone with the link sees them once the survey has closed. Open answers can be made public only after closing, enforced on the server. No minimum answer count, no emails.
 - One optional grouping question, with options written by the managers instead of Sisu groups. Results can be filtered by it; the server filters before shuffling, so a response's answers still can't be linked.
+- A choice or Likert question can have follow-up questions, one level deep, shown when the answer includes any of the chosen options or values. Respondents see them as ordinary questions, and answers to hidden ones are dropped. The editor groups a question's follow-ups by condition, in the order of its options. A follow-up can be public only if its parent is. Results show follow-ups under a heading naming who was shown them, counted from the parent's answers.
 - When the Questions tab opens on a survey with no questions and its user manages another survey with questions, a start screen asks whether to start from scratch or copy all questions of such a survey. Open questions become private, others keep their visibility.
 
 ## Code
@@ -21,7 +22,7 @@ Surveys not tied to a course, as an alternative to E-lomake. Respondents get a s
 
 Respondent routes (`/answer/:token/...`) never return user ids or anything identifying an answer. Management routes (`/:id/...`) go through `assertCanManage`.
 
-Questions are rows in the shared `questions` table, linked through `standalone_survey_questions`. Removing a question leaves its `questions` row, since answers refer to it. `standalone_survey_responses.data` has the same shape as `feedbacks.data`. A hidden open answer stays hidden when its respondent re-saves the same text.
+Questions are rows in the shared `questions` table, linked through `standalone_survey_questions`. A follow-up's `questions.condition` is `{ questionId, optionIds }`, and it comes right after its parent (`validateConditions`). Which questions are shown is decided by `getVisibleQuestionIds` in `src/common/questionConditions.ts`, shared by the server, the form and the results. Course surveys reject conditions for now. Removing a question leaves its `questions` row, since answers refer to it. `standalone_survey_responses.data` has the same shape as `feedbacks.data`. A hidden open answer stays hidden when its respondent re-saves the same text.
 
 ## Shared with course feedback
 
