@@ -10,7 +10,8 @@ import { useQuestionLanguage } from '../../util/questionLanguageContext'
 import ConfirmDialog from '../common/ConfirmDialog'
 import FormikTextField from '../common/FormikTextField'
 import { NorButton } from '../common/NorButton'
-import { createOption, getOptionLabel } from './utils'
+import { NO_ESCAPE, RemoveFollowUpsChoice, useFollowUps } from './FollowUps'
+import { createOption, getOptionLabel, getQuestionLabel } from './utils'
 
 const styles = {
   optionsContainer: {
@@ -85,11 +86,16 @@ const OptionEditor = ({
   const [removeIndex, setRemoveIndex] = useState(null)
   const [removeDialogOpen, setRemoveDialogOpen] = useState(false)
   const [removeConfirmed, setRemoveConfirmed] = useState(false)
+  const [removeFollowUps, setRemoveFollowUps] = useState(true)
+  const { followUps, onOptionRemoved } = useFollowUps()
   const missingOptionsErrorId = useId()
   const hasOptions = options.length > 0
   const missingOptionsErrorDescribedBy = showMissingOptionsError ? missingOptionsErrorId : undefined
   const language = useQuestionLanguage()
   const removeOptionLabel = removeIndex === null ? undefined : getOptionLabel(options[removeIndex], language)
+  const removeOptionId = options[removeIndex]?.id
+  // Follow-ups that only this option shows
+  const dependents = followUps.filter(q => q.condition.optionIds.every(id => id === removeOptionId))
 
   const handleRemoveClick = (index, arrayHelpers) => {
     // An option that is empty in every language has nothing to lose, so remove it without confirmation
@@ -101,6 +107,7 @@ const OptionEditor = ({
 
     setRemoveIndex(index)
     setRemoveConfirmed(false)
+    setRemoveFollowUps(true)
     setRemoveDialogOpen(true)
   }
 
@@ -157,6 +164,7 @@ const OptionEditor = ({
             disableRestoreFocus={removeConfirmed}
             onExited={() => {
               if (removeConfirmed) {
+                onOptionRemoved(removeOptionId, removeFollowUps)
                 arrayHelpers.remove(removeIndex)
                 addButtonRef.current?.focus()
               }
@@ -164,7 +172,23 @@ const OptionEditor = ({
               setRemoveConfirmed(false)
             }}
             title={t('questionEditor:removeQuestionConfirmationTitle')}
-            content={t('questionEditor:removeOptionLabelConfirmation', { label: removeOptionLabel })}
+            content={
+              <>
+                {t('questionEditor:removeOptionLabelConfirmation', { label: removeOptionLabel })}
+                {dependents.length > 0 && (
+                  <RemoveFollowUpsChoice
+                    intro={t('questionEditor:optionFollowUps', {
+                      count: dependents.length,
+                      label: getQuestionLabel(dependents[0], language),
+                      ...NO_ESCAPE,
+                    })}
+                    count={dependents.length}
+                    checked={removeFollowUps}
+                    onChange={setRemoveFollowUps}
+                  />
+                )}
+              </>
+            }
             confirmLabel={t('questionEditor:removeOption')}
             confirmColor="error"
             testId="option-editor-remove-option"

@@ -1,4 +1,5 @@
-import { DeleteOutlined, EditOutlined, FileCopyOutlined } from '@mui/icons-material'
+import { canHaveFollowUps } from '@common/questionConditions'
+import { Add, DeleteOutlined, EditOutlined, FileCopyOutlined } from '@mui/icons-material'
 import {
   Box,
   Chip,
@@ -16,6 +17,7 @@ import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LANGUAGES } from '../../util/common'
+import { getLanguageValue } from '../../util/languageUtils'
 import { useQuestionLanguage } from '../../util/questionLanguageContext'
 import { useTranslationContext } from '../../util/translationContext'
 import ConfirmDialog from '../common/ConfirmDialog'
@@ -25,6 +27,7 @@ import FormikSwitch from '../common/FormikSwitch'
 import { NorButton } from '../common/NorButton'
 import QuestionPublicityToggle from '../common/QuestionPublicityToggle'
 import ChoiceEditor from './ChoiceEditor'
+import { ConditionEditor, FOLLOW_UP_ROW_INDENT, FollowUpsContext, NO_ESCAPE, RemoveFollowUpsChoice } from './FollowUps'
 import LikertEditor from './LikertEditor'
 import LikertPreview from './LikertPreview'
 import MultipleChoicePreview from './MultipleChoicePreview'
@@ -34,7 +37,7 @@ import OrderButtons from './OrderButtons'
 import SingleChoicePreview from './SingleChoicePreview'
 import TextEditor from './TextEditor'
 import TextPreview from './TextPreview'
-import { getEmptyOptions, getQuestionLabel, hasMissingOptions, isEmptyOption } from './utils'
+import { getEmptyOptions, getQuestionId, getQuestionLabel, hasMissingOptions, isEmptyOption } from './utils'
 
 const editorComponentByType = {
   LIKERT: LikertEditor,
@@ -143,6 +146,9 @@ const QuestionCard = ({
   editorLevel,
   onCancelledNewExited,
   flat = false,
+  parent,
+  followUps = [],
+  onAddFollowUp,
 }) => {
   const { t } = useTranslation()
   const language = useQuestionLanguage()
@@ -164,6 +170,7 @@ const QuestionCard = ({
   const publicityConfigurable = question.publicityConfigurable && question.type !== 'TEXT' && question.type !== 'OPEN'
 
   const questionLabel = getQuestionLabel(question, language)
+  const isFollowUp = Boolean(question.condition)
 
   const actionLabel = key => (questionLabel ? t(key, { label: questionLabel }) : undefined)
 
@@ -187,6 +194,12 @@ const QuestionCard = ({
 
   const [removeDialogOpen, setRemoveDialogOpen] = useState(false)
   const [removeConfirmed, setRemoveConfirmed] = useState(false)
+  const [removeFollowUps, setRemoveFollowUps] = useState(true)
+
+  const openRemoveDialog = () => {
+    setRemoveFollowUps(true)
+    setRemoveDialogOpen(true)
+  }
 
   const handleConfirmRemove = () => {
     setRemoveConfirmed(true)
@@ -196,13 +209,28 @@ const QuestionCard = ({
   // Remove only after the transition: while the dialog is open the rest of the page is
   // aria-hidden, and Firefox does not announce focus moved into hidden content
   const handleRemoveDialogExited = () => {
-    if (removeConfirmed) onRemove()
+    if (removeConfirmed) onRemove(removeFollowUps)
   }
 
   // The question as it was when editing started, Cancel restores it
   const snapshotRef = useRef(question)
+  // Whether the follow-ups of each removed option are removed too, applied when the edit is done
+  const removedOptionsRef = useRef({})
+  const followUpsContext = {
+    followUps,
+    onOptionRemoved: (optionId, removeOptionFollowUps) => {
+      removedOptionsRef.current[optionId] = removeOptionFollowUps
+    },
+  }
+
+  const startEditing = () => {
+    snapshotRef.current = question
+    removedOptionsRef.current = {}
+    onStartEditing()
+  }
 
   const editorRef = useRef(null)
+  const conditionRef = useRef(null)
   const editButtonRef = useRef(null)
   const skipEditButtonFocusRef = useRef(false)
   const cancelledNewRef = useRef(false)
@@ -210,6 +238,7 @@ const QuestionCard = ({
   // Shown only after a save attempt, and hidden again as soon as an option gets some text
   const [missingOptionsErrorRequested, setMissingOptionsErrorRequested] = useState(false)
   const showMissingOptionsError = missingOptionsErrorRequested && hasMissingOptions(question)
+  const [conditionErrorRequested, setConditionErrorRequested] = useState(false)
   const [emptyOptionsDialogOpen, setEmptyOptionsDialogOpen] = useState(false)
   const [emptyOptionsRemovalConfirmed, setEmptyOptionsRemovalConfirmed] = useState(false)
   const emptyOptionCount = getEmptyOptions(question).length
@@ -221,6 +250,8 @@ const QuestionCard = ({
       helpers.setValue(question.id && !snapshot.id ? { ...snapshot, id: question.id } : snapshot)
     }
     setMissingOptionsErrorRequested(false)
+    setConditionErrorRequested(false)
+    removedOptionsRef.current = {}
     skipEditButtonFocusRef.current = false
     cancelledNewRef.current = isNew
     onCancelEditing(isNew)
@@ -235,14 +266,25 @@ const QuestionCard = ({
       return
     }
     setMissingOptionsErrorRequested(false)
+    setConditionErrorRequested(false)
     // A new question's dialog was opened from an add button, which QuestionEditor focuses again.
     // The grouping question's add button is gone by then, so its edit button is focused
     skipEditButtonFocusRef.current = isNew && !isGrouping
     cancelledNewRef.current = false
-    onStopEditing(isNew)
+    onStopEditing(isNew, {
+      question: current,
+      previous: snapshotRef.current,
+      removedOptions: removedOptionsRef.current,
+    })
   }
 
   const handleStopEditing = () => {
+    if (isFollowUp && question.condition.optionIds.length === 0) {
+      setConditionErrorRequested(true)
+      requestAnimationFrame(() => conditionRef.current?.focus())
+      return
+    }
+
     if (hasMissingOptions(question)) {
       setMissingOptionsErrorRequested(true)
       // Wait for the error text to render, so that it is read as the button's description
@@ -304,41 +346,8 @@ const QuestionCard = ({
   )
   const sourceChip = question.chip && <Chip label={t(question.chip)} variant="outlined" />
 
-  // The grouping question is a section of the grouping card, not a card of its own
-  const Container = isGrouping || flat ? Box : ContentCard
-  let containerSx = { mt: '0.5rem' }
-  if (isGrouping) containerSx = { pt: 2 }
-  else if (flat) containerSx = undefined
-
-  return (
-    <Container sx={containerSx}>
-      {!isGrouping && flat && (
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mb: 2 }}>
-          <Chip label={title} variant="outlined" />
-          {publicityToggle}
-          {sourceChip}
-        </Box>
-      )}
-      {!isGrouping && !flat && (
-        <Grid
-          container
-          direction="row"
-          spacing="0.5rem"
-          sx={{ justifyContent: 'space-between', alignItems: 'center', mb: '1.5rem' }}
-        >
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <Box sx={{ display: 'flex', gap: '0.5rem' }}>
-              <Chip label={title} variant="outlined" />
-            </Box>
-          </Grid>
-          <Grid size={{ xs: 12, sm: 4 }} sx={{ display: 'flex', justifyContent: { xs: 'start', sm: 'center' } }}>
-            {publicityToggle}
-          </Grid>
-          <Grid size={{ xs: 12, sm: 4 }} sx={{ display: 'flex', justifyContent: { xs: 'start', sm: 'end' } }}>
-            {sourceChip}
-          </Grid>
-        </Grid>
-      )}
+  const dialogs = (
+    <>
       <Dialog
         open={isEditing}
         onClose={handleCancelEditing}
@@ -357,13 +366,18 @@ const QuestionCard = ({
       >
         <DialogTitle id={dialogTitleId}>{dialogTitle}</DialogTitle>
         <DialogContent>
-          <EditorComponent
-            ref={editorRef}
-            name={name}
-            languages={LANGUAGES}
-            editorLevel={editorLevel}
-            showMissingOptionsError={showMissingOptionsError}
-          />
+          {isFollowUp && parent && (
+            <ConditionEditor ref={conditionRef} name={name} parent={parent} showError={conditionErrorRequested} />
+          )}
+          <FollowUpsContext value={followUpsContext}>
+            <EditorComponent
+              ref={editorRef}
+              name={name}
+              languages={LANGUAGES}
+              editorLevel={editorLevel}
+              showMissingOptionsError={showMissingOptionsError}
+            />
+          </FollowUpsContext>
         </DialogContent>
         <DialogActions sx={{ p: '1.5rem' }}>
           <Box
@@ -379,7 +393,9 @@ const QuestionCard = ({
             <EditActions
               showPublicity={!isText}
               // Until the question's first save returns, the save would ignore a publicity change
-              publicityConfigurable={publicityConfigurable && (isNew || Boolean(question.id))}
+              publicityConfigurable={
+                publicityConfigurable && (isNew || Boolean(question.id)) && (!parent || Boolean(parent.public))
+              }
               isPublic={question.public}
               showRequiredToggle={requiredConfigurable}
               name={name}
@@ -426,21 +442,116 @@ const QuestionCard = ({
         onExited={handleRemoveDialogExited}
         title={t('questionEditor:removeQuestionConfirmationTitle')}
         content={
-          questionLabel
-            ? t(
-                isText
-                  ? 'questionEditor:removeTextualContentLabelConfirmation'
-                  : 'questionEditor:removeQuestionLabelConfirmation',
-                { label: questionLabel }
-              )
-            : t(
-                isText ? 'questionEditor:removeTextualContentConfirmation' : 'questionEditor:removeQuestionConfirmation'
-              )
+          <>
+            {questionLabel
+              ? t(
+                  isText
+                    ? 'questionEditor:removeTextualContentLabelConfirmation'
+                    : 'questionEditor:removeQuestionLabelConfirmation',
+                  { label: questionLabel }
+                )
+              : t(
+                  isText
+                    ? 'questionEditor:removeTextualContentConfirmation'
+                    : 'questionEditor:removeQuestionConfirmation'
+                )}
+            {followUps.length > 0 && (
+              <RemoveFollowUpsChoice count={followUps.length} checked={removeFollowUps} onChange={setRemoveFollowUps} />
+            )}
+          </>
         }
         confirmLabel={removeLabel}
         confirmColor="error"
         testId="question-card-remove"
       />
+    </>
+  )
+
+  if (flat && isFollowUp) {
+    const label = getLanguageValue(question.data?.label, language) || t('questionEditor:label')
+    const publicity = t(question.public ? 'common:public' : 'common:notPublic')
+
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: { xs: 'wrap', sm: 'nowrap' },
+          alignItems: 'flex-start',
+          gap: 2,
+          py: 1,
+          pl: FOLLOW_UP_ROW_INDENT,
+          pr: 1,
+        }}
+      >
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography fontWeight="medium">{label}</Typography>
+          <Typography variant="body2" color="textSecondary" sx={{ mt: 0.25 }}>
+            {title} · {publicity}
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <NorButton
+            color="secondary"
+            size="small"
+            onClick={startEditing}
+            ref={editButtonRef}
+            aria-label={actionLabel('questionEditor:editQuestionLabel')}
+          >
+            {t('common:edit')}
+          </NorButton>
+          <NorButton
+            color="cancel"
+            size="small"
+            onClick={openRemoveDialog}
+            aria-label={actionLabel('questionEditor:removeQuestionLabel')}
+          >
+            {removeLabel}
+          </NorButton>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', minWidth: 96 }}>
+            <OrderButtons {...orderButtonsProps} />
+          </Box>
+        </Box>
+        {dialogs}
+      </Box>
+    )
+  }
+
+  // The grouping question is a section of the grouping card, not a card of its own
+  const Container = isGrouping || flat ? Box : ContentCard
+  let containerSx = { mt: '0.5rem' }
+  if (isGrouping) containerSx = { pt: 2 }
+  else if (flat) containerSx = undefined
+
+  return (
+    <Container sx={containerSx}>
+      {!isGrouping && flat && (
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mb: 2 }}>
+          <Chip label={title} variant="outlined" />
+          {publicityToggle}
+          {sourceChip}
+        </Box>
+      )}
+      {!isGrouping && !flat && (
+        <Grid
+          container
+          direction="row"
+          spacing="0.5rem"
+          sx={{ justifyContent: 'space-between', alignItems: 'center', mb: '1.5rem' }}
+        >
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <Box sx={{ display: 'flex', gap: '0.5rem' }}>
+              <Chip label={title} variant="outlined" />
+            </Box>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }} sx={{ display: 'flex', justifyContent: { xs: 'start', sm: 'center' } }}>
+            {publicityToggle}
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }} sx={{ display: 'flex', justifyContent: { xs: 'start', sm: 'end' } }}>
+            {sourceChip}
+          </Grid>
+        </Grid>
+      )}
+      {dialogs}
       <Box sx={{ mb: canEdit ? 2 : 0 }}>
         <PreviewComponent question={question} language={language} />
       </Box>
@@ -469,10 +580,7 @@ const QuestionCard = ({
             )}
             <NorButton
               color="secondary"
-              onClick={() => {
-                snapshotRef.current = question
-                onStartEditing()
-              }}
+              onClick={startEditing}
               data-testid="editQuestion"
               ref={editButtonRef}
               icon={<EditOutlined />}
@@ -484,7 +592,7 @@ const QuestionCard = ({
             </NorButton>
             <NorButton
               color="cancel"
-              onClick={() => setRemoveDialogOpen(true)}
+              onClick={openRemoveDialog}
               data-testid="removeQuestion"
               icon={<DeleteOutlined />}
               aria-label={actionLabel(
@@ -493,6 +601,22 @@ const QuestionCard = ({
             >
               {removeLabel}
             </NorButton>
+            {onAddFollowUp && canHaveFollowUps(question) && !isFollowUp && (
+              <NorButton
+                id={`add-follow-up-${getQuestionId(question)}`}
+                color="secondary"
+                icon={<Add />}
+                onClick={onAddFollowUp}
+                aria-haspopup="true"
+                aria-label={
+                  questionLabel
+                    ? t('questionEditor:addFollowUpLabel', { label: questionLabel, ...NO_ESCAPE })
+                    : undefined
+                }
+              >
+                {t('questionEditor:addFollowUp')}
+              </NorButton>
+            )}
           </Box>
           {onMoveUp && <OrderButtons {...orderButtonsProps} />}
         </ActionsContainer>

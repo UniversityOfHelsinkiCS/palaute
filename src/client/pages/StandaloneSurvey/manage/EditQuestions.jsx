@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { LoadingProgress } from '../../../components/common/LoadingProgress'
 import QuestionEditor from '../../../components/QuestionEditor/QuestionEditor'
 import { SaveRejected } from '../../../components/QuestionEditor/useQuestionSaving'
-import { validateQuestions } from '../../../components/QuestionEditor/utils'
+import { sortAllFollowUps, validateQuestions } from '../../../components/QuestionEditor/utils'
 import useInteractiveMutation from '../../../hooks/useInteractiveMutation'
 import { useCopySources, useSetQuestionPublicity, useUpdateQuestions } from '../api'
 import StartScreen from './StartScreen'
@@ -27,11 +27,14 @@ const EditQuestions = ({ survey }) => {
 
   const initialValues = useMemo(
     () => ({
-      questions: withPublicity(survey, survey.publicQuestionIds).map(q => ({
-        ...q,
-        editable: true,
-        publicityConfigurable: q.secondaryType !== 'GROUPING',
-      })),
+      // Follow-ups saved in another order are grouped by condition as the editor keeps them
+      questions: sortAllFollowUps(
+        withPublicity(survey, survey.publicQuestionIds).map(q => ({
+          ...q,
+          editable: true,
+          publicityConfigurable: q.secondaryType !== 'GROUPING',
+        }))
+      ),
       groupingQuestion: null,
     }),
     [survey]
@@ -80,6 +83,7 @@ const EditQuestions = ({ survey }) => {
         groupingQuestionSettings
         movableGroupingQuestion
         singleCard
+        withFollowUps
         groups={[]}
       />
     </Box>

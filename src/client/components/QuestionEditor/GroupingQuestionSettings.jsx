@@ -223,8 +223,8 @@ const GroupingQuestionSettings = ({
           <QuestionCard
             {...cardProps}
             flat={flat}
-            onRemove={() => {
-              onRemove()
+            onRemove={removeFollowUps => {
+              onRemove(removeFollowUps)
               // The add button only appears once the question is removed, see onCancelEditing below
               setTimeout(() => addButtonRef.current?.focus(), 100)
             }}

@@ -281,7 +281,21 @@
     "selectAll": "Markera alla",
     "deselectAll": "Avmarkera alla",
     "saveFailed": "Ändringarna kunde inte sparas.",
-    "changedElsewhere": "Frågorna har ändrats någon annanstans. Ladda om sidan och försök igen."
+    "changedElsewhere": "Frågorna har ändrats någon annanstans. Ladda om sidan och försök igen.",
+    "addFollowUp": "Lägg till följdfråga",
+    "addFollowUpLabel": "Lägg till följdfråga till frågan {{label}}",
+    "followUps": "Följdfrågor",
+    "ifAnswerIs": "Om svaret är",
+    "conditionLegend": "Visas om svaret på frågan ”{{label}}” är",
+    "conditionRequired": "Välj minst ett alternativ.",
+    "removeFollowUpsToo_one": "Ta också bort följdfrågan",
+    "removeFollowUpsToo_other": "Ta också bort följdfrågorna ({{count}})",
+    "keepFollowUpsInfo_one": "Om du inte tar bort den blir den en vanlig fråga.",
+    "keepFollowUpsInfo_other": "Om du inte tar bort dem blir de vanliga frågor.",
+    "optionFollowUps_one": "Följdfrågan ”{{label}}” visas bara med detta alternativ.",
+    "optionFollowUps_other": "{{count}} följdfrågor visas bara med detta alternativ.",
+    "addToGroup": "Lägg till",
+    "addFollowUpToGroup": "Lägg till en följdfråga som visas om svaret är {{options}}"
   },
   "editFeedbackTarget": {
     "closesAt": "Stängs",

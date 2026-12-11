@@ -2,7 +2,7 @@ import { useSnackbar } from 'notistack'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { getClientId } from './utils'
+import { getClientId, getQuestionId } from './utils'
 
 /** Thrown by a save function when the user declines to save, the change is then discarded */
 export class SaveCancelled extends Error {}
@@ -19,13 +19,22 @@ const mapQuestions = (values, fn) => ({
 const getEditableQuestions = ({ questions, groupingQuestion }) =>
   [...questions, groupingQuestion].filter(question => question?.editable)
 
-const toPayload = question => ({
+// A follow-up refers to its parent by the parent's form identity, which the server knows by id or clientId
+const toCondition = (condition, questions) => {
+  if (!condition) return null
+  const parent = questions.find(q => getQuestionId(q) === condition.questionId)
+  const reference = parent?.id ? { questionId: parent.id } : { clientId: getClientId(parent) }
+  return { ...reference, optionIds: condition.optionIds }
+}
+
+const toPayload = (question, questions) => ({
   ...(question.id ? { id: question.id } : { clientId: getClientId(question) }),
   type: question.type,
   secondaryType: question.secondaryType,
   required: Boolean(question.required),
   data: question.data,
   public: question.public,
+  condition: toCondition(question.condition, questions),
 })
 
 const getErrorKey = error => {
@@ -73,7 +82,7 @@ const useQuestionSaving = ({ initialValues, questionsVersion, saveQuestions }) =
 
       try {
         const payload = {
-          questions: getEditableQuestions(snapshot).map(toPayload),
+          questions: getEditableQuestions(snapshot).map(question => toPayload(question, snapshot.questions)),
           questionsVersion: versionRef.current,
         }
         const result = await saveRef.current(payload, snapshot)

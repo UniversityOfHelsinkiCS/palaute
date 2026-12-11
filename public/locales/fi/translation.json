@@ -287,7 +287,21 @@
     "selectAll": "Valitse kaikki",
     "deselectAll": "Tyhjennä valinnat",
     "saveFailed": "Muutosten tallentaminen epäonnistui.",
-    "changedElsewhere": "Kysymyksiä on muutettu muualla. Päivitä sivu ja yritä uudelleen."
+    "changedElsewhere": "Kysymyksiä on muutettu muualla. Päivitä sivu ja yritä uudelleen.",
+    "addFollowUp": "Lisää jatkokysymys",
+    "addFollowUpLabel": "Lisää jatkokysymys kysymykseen {{label}}",
+    "followUps": "Jatkokysymykset",
+    "ifAnswerIs": "Jos vastaus on",
+    "conditionLegend": "Näytetään, jos vastaus kysymykseen ”{{label}}” on",
+    "conditionRequired": "Valitse vähintään yksi vaihtoehto.",
+    "removeFollowUpsToo_one": "Poista myös jatkokysymys",
+    "removeFollowUpsToo_other": "Poista myös jatkokysymykset ({{count}})",
+    "keepFollowUpsInfo_one": "Jos et poista sitä, siitä tulee tavallinen kysymys.",
+    "keepFollowUpsInfo_other": "Jos et poista niitä, niistä tulee tavallisia kysymyksiä.",
+    "optionFollowUps_one": "Jatkokysymys ”{{label}}” näytetään vain tällä vaihtoehdolla.",
+    "optionFollowUps_other": "{{count}} jatkokysymystä näytetään vain tällä vaihtoehdolla.",
+    "addToGroup": "Lisää",
+    "addFollowUpToGroup": "Lisää jatkokysymys, joka näytetään, jos vastaus on {{options}}"
   },
   "editFeedbackTarget": {
     "closesAt": "Sulkeutuu",

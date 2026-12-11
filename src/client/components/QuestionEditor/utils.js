@@ -1,3 +1,4 @@
+import { getConditionValues } from '@common/questionConditions'
 import { sortBy } from 'lodash-es'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -103,27 +104,101 @@ export const createOption = () => ({
   label: createTranslationObject(),
 })
 
+// Follow-ups come right after their parent, the two make up a block that moves together
+export const getFollowUpIndexes = (questions, index) => {
+  const parentId = getQuestionId(questions[index])
+  const indexes = []
+  for (let i = index + 1; questions[i]?.condition?.questionId === parentId; i += 1) indexes.push(i)
+  return indexes
+}
+
+const getBlockLength = (questions, index) => 1 + getFollowUpIndexes(questions, index).length
+
+const getPreviousBlockStart = (questions, index) => {
+  let start = index - 1
+  while (start > 0 && questions[start].condition) start -= 1
+  return start
+}
+
 export const questionCanMoveUp = (questions, index) => {
   if (index === 0) {
     return false
   }
 
-  const previousQuestion = questions[index - 1]
+  const previousQuestion = questions[getPreviousBlockStart(questions, index)]
 
   return previousQuestion?.editable ?? true
 }
 
 export const questionCanMoveDown = (questions, index) => {
-  if (index === questions.length - 1) {
+  const nextIndex = index + getBlockLength(questions, index)
+  if (nextIndex >= questions.length) {
     return false
   }
 
-  const nextQuestion = questions[index + 1]
-
-  return nextQuestion?.editable ?? true
+  return questions[nextIndex]?.editable ?? true
 }
 
-const isChoiceQuestion = question => question?.type === 'SINGLE_CHOICE' || question?.type === 'MULTIPLE_CHOICE'
+/** Moves a question and its follow-ups past the neighbouring question and its follow-ups */
+export const moveBlock = (questions, index, direction) => {
+  const [first, second] =
+    direction < 0 ? [getPreviousBlockStart(questions, index), index] : [index, index + getBlockLength(questions, index)]
+  const secondEnd = second + getBlockLength(questions, second)
+
+  return [
+    ...questions.slice(0, first),
+    ...questions.slice(second, secondEnd),
+    ...questions.slice(first, second),
+    ...questions.slice(secondEnd),
+  ]
+}
+
+export const isChoiceQuestion = question => question?.type === 'SINGLE_CHOICE' || question?.type === 'MULTIPLE_CHOICE'
+
+export const createFollowUp = (parent, type, optionIds = []) =>
+  createQuestion({
+    type,
+    options: {
+      condition: { questionId: getQuestionId(parent), optionIds },
+      public: Boolean(parent.public) && type !== 'OPEN',
+    },
+  })
+
+const conditionKey = condition => [...condition.optionIds].sort((a, b) => a.localeCompare(b)).join(' ')
+
+/** Whether two follow-ups depend on the same options of the same parent */
+export const sameFollowUpGroup = (a, b) =>
+  Boolean(a?.condition && b?.condition) &&
+  a.condition.questionId === b.condition.questionId &&
+  conditionKey(a.condition) === conditionKey(b.condition)
+
+/** A parent's follow-ups grouped by condition, the groups in the order of the parent's options */
+export const sortFollowUps = (questions, parentIndex) => {
+  const indexes = getFollowUpIndexes(questions, parentIndex)
+  const values = getConditionValues(questions[parentIndex])
+  const rank = followUp => Math.min(...followUp.condition.optionIds.map(id => values.indexOf(id)).filter(i => i >= 0))
+
+  const groups = new Map()
+  for (const followUp of indexes.map(i => questions[i])) {
+    const key = conditionKey(followUp.condition)
+    groups.set(key, [...(groups.get(key) ?? []), followUp])
+  }
+  const sorted = [...groups.values()].sort((a, b) => rank(a[0]) - rank(b[0])).flat()
+
+  return [...questions.slice(0, parentIndex + 1), ...sorted, ...questions.slice(parentIndex + 1 + indexes.length)]
+}
+
+export const sortAllFollowUps = questions =>
+  questions.reduce((sorted, question, index) => (question.condition ? sorted : sortFollowUps(sorted, index)), questions)
+
+/** Consecutive follow-ups of a parent with the same condition, as lists of their indexes */
+export const getFollowUpGroups = (questions, parentIndex) =>
+  getFollowUpIndexes(questions, parentIndex).reduce((groups, index) => {
+    const last = groups.at(-1)
+    if (last && sameFollowUpGroup(questions[last.at(-1)], questions[index])) last.push(index)
+    else groups.push([index])
+    return groups
+  }, [])
 
 // An option is empty when its label has no text in any language
 export const isEmptyOption = option =>
@@ -137,7 +212,7 @@ export const hasMissingOptions = question =>
 export const validateQuestions = ({ questions, groupingQuestion }) => {
   const editableQuestions = [...questions, groupingQuestion].filter(question => question?.editable)
 
-  return !editableQuestions.some(hasMissingOptions)
+  return !editableQuestions.some(q => hasMissingOptions(q) || q?.condition?.optionIds.length === 0)
 }
 
 export const copyQuestionsFromFeedbackTarget = feedbackTarget => {
