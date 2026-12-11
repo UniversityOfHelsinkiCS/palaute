@@ -32,8 +32,19 @@ const question = (id: number, type: 'LIKERT' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOIC
 const build = (questions: Question[], options: Partial<Parameters<typeof buildBlocks>[0]> = {}) =>
   buildBlocks({ questions, feedbacks: [], isVisible: () => true, ...options })
 
-const shape = (blocks: ReturnType<typeof buildBlocks>) =>
-  blocks.map(block => (block.type === 'LIKERT' ? block.questions.map(q => q.id) : `${block.type}:${block.question.id}`))
+type Shape = string | number[] | Shape[]
+
+const shape = (blocks: ReturnType<typeof buildBlocks>): Shape[] =>
+  blocks.map(block => {
+    if (block.type === 'LIKERT') return block.questions.map(q => q.id)
+    if (block.type === 'FOLLOW_UP') return [`FOLLOW_UP:${block.condition.optionIds.join(',')}`, ...shape(block.blocks)]
+    return `${block.type}:${block.question.id}`
+  })
+
+const followUp = (id: number, type: 'LIKERT' | 'OPEN', optionIds: string[], parentId = 1): Question => ({
+  ...question(id, type),
+  condition: { questionId: parentId, optionIds },
+})
 
 describe('buildBlocks', () => {
   it('keeps survey order and merges consecutive Likert questions', () => {
@@ -98,6 +109,55 @@ describe('buildBlocks', () => {
     expect(shape(build([text(1, 'Only text'), text(2, 'More text')]))).toEqual(['TEXT:1', 'TEXT:2'])
   })
 
+  it('groups follow-ups with the same condition, counting who was shown them', () => {
+    const feedbacks = ['opt-b', 'opt-b', 'opt-a'].map(data => ({ data: [{ questionId: 1, data }] }))
+    const blocks = build(
+      [
+        question(1, 'SINGLE_CHOICE'),
+        followUp(2, 'OPEN', ['opt-b']),
+        followUp(3, 'LIKERT', ['opt-b']),
+        followUp(4, 'LIKERT', ['opt-a']),
+        followUp(5, 'LIKERT', ['opt-a']),
+        question(6, 'LIKERT'),
+      ],
+      { feedbacks }
+    )
+
+    expect(shape(blocks)).toEqual(['CHOICE:1', ['FOLLOW_UP:opt-b', 'OPEN:2', [3]], ['FOLLOW_UP:opt-a', [4, 5]], [6]])
+    const counts = (list: typeof blocks): unknown[] =>
+      list.map(block => {
+        if (block.type === 'TEXT') return undefined
+        return block.type === 'FOLLOW_UP' ? [block.shownCount, ...counts(block.blocks)] : block.shownCount
+      })
+    expect(counts(blocks)).toEqual([undefined, [2, 2, 2], [1, 1], undefined])
+  })
+
+  it('groups follow-ups by condition however they are ordered', () => {
+    const blocks = build([
+      question(1, 'SINGLE_CHOICE'),
+      followUp(2, 'OPEN', ['opt-b']),
+      followUp(3, 'OPEN', ['opt-a']),
+      followUp(4, 'OPEN', ['opt-b']),
+      question(5, 'SINGLE_CHOICE'),
+      followUp(6, 'OPEN', ['opt-b'], 5),
+    ])
+
+    expect(shape(blocks)).toEqual([
+      'CHOICE:1',
+      ['FOLLOW_UP:opt-b', 'OPEN:2', 'OPEN:4'],
+      ['FOLLOW_UP:opt-a', 'OPEN:3'],
+      'CHOICE:5',
+      ['FOLLOW_UP:opt-b', 'OPEN:6'],
+    ])
+  })
+
+  it('leaves the count out when the parent is not visible', () => {
+    const blocks = build([question(1, 'SINGLE_CHOICE'), followUp(2, 'OPEN', ['opt-a'])], { isVisible: q => q.id !== 1 })
+
+    expect(shape(blocks)).toEqual([['FOLLOW_UP:opt-a', 'OPEN:2']])
+    expect(blocks[0].type === 'FOLLOW_UP' && blocks[0].shownCount).toBeUndefined()
+  })
+
   it('merges Likert questions around a hidden question', () => {
     const blocks = build([question(1, 'LIKERT'), question(2, 'OPEN'), question(3, 'LIKERT')], {
       isVisible: q => q.id !== 2,
@@ -110,7 +170,7 @@ describe('buildBlocks', () => {
 describe('counts', () => {
   const withAnswers = (q: Question, answers: (string | string[])[]): ResultQuestion => {
     const [block] = build([q], { feedbacks: answers.map(data => ({ data: [{ questionId: q.id, data }] })) })
-    if (block.type === 'TEXT') throw new Error('Not an answerable question')
+    if (block.type === 'TEXT' || block.type === 'FOLLOW_UP') throw new Error('Not an answerable question')
     return block.type === 'LIKERT' ? block.questions[0] : block.question
   }
 

@@ -365,7 +365,8 @@
     "showLessText": "Show less",
     "showAllAnswers": "Show all {{count}} answers",
     "showFewerAnswers": "Show fewer answers",
-    "noAnswers": "No answers"
+    "noAnswers": "No answers",
+    "followUpRespondents": "Respondents who answered"
   },
   "feedbackSummary": {
     "average": "Average"

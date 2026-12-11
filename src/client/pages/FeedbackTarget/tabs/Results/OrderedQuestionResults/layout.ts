@@ -53,3 +53,6 @@ export const CHART_SX = {
 }
 
 export const BLOCK_CLASS = 'result-block'
+
+// Follow-ups and their headings stay with their parent, without a line between them
+export const FOLLOW_UP_CLASS = 'result-follow-up'

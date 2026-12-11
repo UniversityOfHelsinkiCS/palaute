@@ -356,7 +356,8 @@
     "showLessText": "Visa mindre",
     "showAllAnswers": "Visa alla {{count}} svar",
     "showFewerAnswers": "Visa färre svar",
-    "noAnswers": "Inga svar"
+    "noAnswers": "Inga svar",
+    "followUpRespondents": "Respondenter vars svar var"
   },
   "feedbackSummary": {
     "average": "Medeltal"

@@ -359,7 +359,8 @@
     "showLessText": "Näytä vähemmän",
     "showAllAnswers": "Näytä kaikki {{count}} vastausta",
     "showFewerAnswers": "Näytä vähemmän vastauksia",
-    "noAnswers": "Ei vastauksia"
+    "noAnswers": "Ei vastauksia",
+    "followUpRespondents": "Vastaajat, joiden vastaus oli"
   },
   "feedbackSummary": {
     "average": "Keskiarvo"

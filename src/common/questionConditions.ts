@@ -36,3 +36,7 @@ export const getVisibleQuestionIds = (
 
   return visible
 }
+
+/** How many respondents were shown a follow-up: those whose answer to the parent includes any of its options */
+export const countShown = (condition: QuestionCondition, parentAnswers: AnswerValue[]) =>
+  parentAnswers.filter(answer => [answer ?? []].flat().some(id => condition.optionIds.includes(id))).length
