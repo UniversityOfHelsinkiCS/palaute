@@ -2,6 +2,7 @@ import { format } from 'date-fns'
 import { Response, Router } from 'express'
 import z from 'zod/v4'
 
+import { Summary } from '../../models'
 import {
   getOrganisationSummaryWithChildOrganisations,
   getOrganisationSummaryWithCourseUnits,
@@ -11,6 +12,7 @@ import {
   getOrganisationSummaryWithTags,
   getCourseUnitGroupSummaries,
   exportXLSX,
+  hasAnySummaryAccess,
 } from '../../services/summary'
 import { AuthenticatedRequest } from '../../types'
 import { ApplicationError } from '../../util/ApplicationError'
@@ -235,6 +237,32 @@ const getXLSX = async (req: AuthenticatedRequest, res: Response) => {
   res.end(xlsxFile)
 }
 
+const LastUpdatedQuerySchema = DatesQuerySchema.extend({
+  allTime: z.string().optional(),
+})
+
+/**
+ * Get the time when the summaries of the given period were last rebuilt, or null if there are none.
+ * With allTime, get the time of the latest rebuild of any period.
+ * Only organisation rows are considered, because feedback target rows are also created outside the rebuilds.
+ */
+const getLastUpdated = async (req: AuthenticatedRequest, res: Response) => {
+  const { user } = req
+  const { startDate: startDateString, endDate: endDateString, allTime } = LastUpdatedQuerySchema.parse(req.query)
+
+  if (!(await hasAnySummaryAccess(user))) {
+    throw ApplicationError.Forbidden('No access')
+  }
+
+  const { startDate, endDate } = parseDates(startDateString, endDateString)
+
+  const lastUpdated = await Summary.max('createdAt' as any, {
+    where: { entityType: 'organisation', ...(allTime === 'true' ? {} : { startDate, endDate }) },
+  })
+
+  res.send({ lastUpdated })
+}
+
 export const router = Router()
 
 router.get('/organisations-v2', getOrganisationsV2)
@@ -242,3 +270,4 @@ router.get('/user-courses-v2', getCoursesV2)
 router.get('/user-organisations-v2', getUserOrganisationsV2)
 router.get('/course-unit-group', getCourseUnitGroup)
 router.get('/export-xlsx', getXLSX)
+router.get('/last-updated', getLastUpdated)

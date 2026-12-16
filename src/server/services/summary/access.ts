@@ -56,3 +56,14 @@ export const getAccessibleCourseRealisationIds = async (user: User) => {
 
   return rows.map(row => row.id)
 }
+
+/**
+ * Whether the user can see any summaries at all, through either organisation access or teaching.
+ */
+export const hasAnySummaryAccess = async (user: User) => {
+  const organisationAccess = await getUserOrganisationAccess(user, { includeUsers: false })
+  if (organisationAccess.length > 0) return true
+
+  // Not limited to recent courses, because a teacher's own summaries are not either
+  return user.isTeacher()
+}

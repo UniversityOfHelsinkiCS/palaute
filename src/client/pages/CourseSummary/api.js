@@ -175,6 +175,36 @@ export const useCourseUnitGroupSummaries = ({ courseCode, startDate, endDate, al
   return { courseUnitGroup: data, ...rest }
 }
 
+/**
+ * Fetches the time when the summaries of the selected period, or of any period if allTime, were last rebuilt
+ */
+export const useSummariesLastUpdated = ({ allTime }) => {
+  const { dateRange } = useSummaryContext()
+  const { start: startDate, end: endDate } = dateRange
+
+  const queryFn = async () => {
+    const { data } = await apiClient.get('course-summaries/last-updated', {
+      params: {
+        startDate,
+        endDate,
+        allTime,
+      },
+    })
+
+    return data
+  }
+
+  const { data } = useQuery({
+    queryKey: allTime ? ['summaries-last-updated', 'all'] : ['summaries-last-updated', startDate, endDate],
+    queryFn,
+    retry: false,
+    refetchOnWindowFocus: false,
+    staleTime: TWELVE_HOURS,
+  })
+
+  return data?.lastUpdated
+}
+
 const PINNED_ORGANISATIONS_KEY = ['pinned-organisations']
 
 export const usePinnedOrganisations = () => {

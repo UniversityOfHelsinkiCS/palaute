@@ -664,6 +664,7 @@
     "openFeedbackPage": "Avaa palautesivu",
     "courseStaffInfo": "Ei saatavilla opintojaksotasolla. Kurssin henkilökunta on listattu kullekin toteutukselle erikseen.",
     "noSummaryInfo": "Yhteenvetoa tälle ajanjaksolle ei ole saatavilla.",
+    "lastUpdated": "Päivitetty viimeksi {{date}}",
     "noSummaryForUser": "Sinulla ei ole kursseja tai organisaatioita, joista yhteenveto olisi saatavilla."
   },
   "generateReport": {

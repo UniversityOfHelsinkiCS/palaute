@@ -1,3 +1,4 @@
+import { hasAnySummaryAccess } from './access'
 import { getCourseRealisationSummaries } from './courseRealisationSummary'
 import { exportXLSX } from './exportXLSX'
 import { getCourseUnitGroupSummaries } from './getCourseUnitGroupSummary'
@@ -20,4 +21,5 @@ export {
   getCourseRealisationSummaries,
   getCourseUnitGroupSummaries,
   exportXLSX,
+  hasAnySummaryAccess,
 }

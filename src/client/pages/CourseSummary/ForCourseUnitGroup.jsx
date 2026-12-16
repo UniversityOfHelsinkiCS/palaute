@@ -10,6 +10,7 @@ import CourseUnitGroupSummaryTable from './components/CourseUnitGroupSummaryTabl
 import { QuestionFullLabels } from './components/Labels'
 import NoSummaryAlert from './components/NoSummaryAlert'
 import SorterRowWithFilters from './components/SorterRow'
+import SummaryLastUpdated from './components/SummaryLastUpdated'
 import SummaryScrollContainer from './components/SummaryScrollContainer'
 import { useSummaryContext } from './context'
 import { getSortQuestionKey, getUnionOfGroupQuestions } from './surveyGroupQuestionUtils'
@@ -49,15 +50,18 @@ const ForCourseUnitGroup = ({ tableView = false }) => {
         {tableView ? (
           <SorterRowWithFilters hideColumns allTime questions={questions} showSortSelector={Boolean(courseUnitGroup)} />
         ) : (
-          <Box sx={filterContainerSx}>
-            <YearSemesterPeriodSelector
-              value={dateRange}
-              onChange={setDateRange}
-              option={option}
-              setOption={setOption}
-              allowAll
-            />
-          </Box>
+          <>
+            <Box sx={filterContainerSx}>
+              <YearSemesterPeriodSelector
+                value={dateRange}
+                onChange={setDateRange}
+                option={option}
+                setOption={setOption}
+                allowAll
+              />
+            </Box>
+            <SummaryLastUpdated allTime={option === 'all'} />
+          </>
         )}
         {!isLoading && !courseUnitGroup && (
           <NoSummaryAlert alertText={t('courseSummary:noCourseRealisations', { courseCode: code })} />

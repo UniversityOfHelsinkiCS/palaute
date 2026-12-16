@@ -7,6 +7,7 @@ import { useSummaryContext } from '../context'
 import RowHeader from './RowHeader'
 import Sort from './Sort'
 import SortSelector from './SortSelector'
+import SummaryLastUpdated from './SummaryLastUpdated'
 
 const styles = {
   filterContainer: {
@@ -49,6 +50,7 @@ const styles = {
 export const SorterRow = ({
   filterComponent,
   additionalFilters,
+  notice = null,
   questions: questionsProp,
   hideColumns = false,
   showSortSelector = false,
@@ -64,6 +66,7 @@ export const SorterRow = ({
         {filterComponent}
         {showSortSelector && <SortSelector questions={questions} />}
       </Box>
+      {notice}
       {!hideColumns && (
         <Box sx={{ display: 'flex', alignItems: 'stretch', gap: '0.2rem', width: '100%' }}>
           <RowHeader />
@@ -120,6 +123,7 @@ const SorterRowWithFilters = ({
     <SorterRow
       filterComponent={filterComponent}
       additionalFilters={filterComponents}
+      notice={<SummaryLastUpdated allTime={allTime && option === 'all'} />}
       questions={questions}
       hideColumns={hideColumns}
       showSortSelector={showSortSelector}

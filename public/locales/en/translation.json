@@ -669,6 +669,7 @@
     "openFeedbackPage": "Open feedback page",
     "courseStaffInfo": "Not available in course unit level. Course staff is listed for each course realisation.",
     "noSummaryInfo": "Summary is not available for this time period.",
+    "lastUpdated": "Last updated {{date}}",
     "noSummaryForUser": "You have no courses or organisations with summaries available."
   },
   "generateReport": {

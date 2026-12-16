@@ -662,6 +662,7 @@
     "openFeedbackPage": "Öppna responssidan",
     "courseStaffInfo": "Inte tillgängligt på studieavsnittsnivå. Kurspersonal listas för kursinstanser.",
     "noSummaryInfo": "Sammanfattning är inte tillgänglig för den här tidsperioden.",
+    "lastUpdated": "Senast uppdaterad {{date}}",
     "noSummaryForUser": "Du har inga kurser eller organisationer med tillgängliga sammanfattningar."
   },
   "generateReport": {
