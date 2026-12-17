@@ -19,5 +19,9 @@
   },
   "test": {
     "testValue": "Illuminati-silmä o_O"
+  },
+  "feedbackTargetView": {
+    "noUserAccountInfo": "Note! Students who do not have a University of Helsinki user account cannot give feedback using the link copied from this page or the QR code. If there are such students on your course, you can instruct them to give feedback using the personal link that Norppa automatically sends them by email once the survey has opened.",
+    "noUserAccountInfoUserCreated": "Note! Students who do not have a University of Helsinki user account cannot answer the survey using the link copied from this page or the QR code. If your survey has such respondents, ask Norppa support for personal links for them."
   }
 }

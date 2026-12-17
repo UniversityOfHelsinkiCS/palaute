@@ -73,6 +73,12 @@ const Share = () => {
   return (
     <Box id="feedback-target-tab-content">
       <ReminderEmailModal open={open} onClose={closeModal} feedbackTarget={feedbackTarget} />
+      {/* Personal links are only emailed for course surveys, not for interim feedback or organisation surveys */}
+      <Alert severity="info" role="presentation" sx={{ mb: 4 }}>
+        {feedbackTarget.userCreated
+          ? t('feedbackTargetView:noUserAccountInfoUserCreated')
+          : t('feedbackTargetView:noUserAccountInfo')}
+      </Alert>
       <Box
         sx={{
           display: 'grid',
@@ -131,7 +137,9 @@ const Share = () => {
               <QRCode value={feedbackLink} />
             </Box>
           </Box>
-          <Alert severity="info">{t('feedbackTargetView:qrCodeHelpText')}</Alert>
+          <Alert severity="info" role="presentation">
+            {t('feedbackTargetView:qrCodeHelpText')}
+          </Alert>
         </Box>
       </Box>
     </Box>

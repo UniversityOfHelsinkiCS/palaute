@@ -16,5 +16,9 @@
   },
   "mails": {
     "instructionsAndSupport": "Kontakta stödet: <a href=mailto:norppa@helsinki.fi>norppa@helsinki.fi</a> <br/>\nAnvändarinstruktioner: <a href=https://norppa.helsinki.fi/guide>https://norppa.helsinki.fi/guide</a>"
+  },
+  "feedbackTargetView": {
+    "noUserAccountInfo": "Obs! Studerande som inte har ett användarkonto vid Helsingfors universitet kan inte ge respons via länken som kopierats från den här sidan eller via QR-koden. Om det finns sådana studerande på din kurs kan du be dem ge respons via den personliga länken som Norppa automatiskt skickar till dem per e-post när enkäten har öppnats.",
+    "noUserAccountInfoUserCreated": "Obs! Studerande som inte har ett användarkonto vid Helsingfors universitet kan inte svara på enkäten via länken som kopierats från den här sidan eller via QR-koden. Om din enkät har sådana respondenter kan du be Norppas stöd om personliga länkar till dem."
   }
 }

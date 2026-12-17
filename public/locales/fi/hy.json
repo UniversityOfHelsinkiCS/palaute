@@ -16,5 +16,9 @@
   },
   "mails": {
     "instructionsAndSupport": "Ota yhteyttä tukeen: <a href=mailto:norppa@helsinki.fi>norppa@helsinki.fi</a> <br/>\nKäyttöohje: <a href=https://norppa.helsinki.fi/guide>https://norppa.helsinki.fi/guide</a>"
+  },
+  "feedbackTargetView": {
+    "noUserAccountInfo": "Huom! Opiskelijat, joilla ei ole Helsingin yliopiston käyttäjätunnusta, eivät voi antaa palautetta tältä sivulta kopioidulla linkillä tai QR-koodilla. Jos kurssillasi on tällaisia opiskelijoita, voit ohjeistaa heitä antamaan palautetta henkilökohtaisella linkillä, jonka Norppa lähettää heille sähköpostilla automaattisesti kyselyn avauduttua.",
+    "noUserAccountInfoUserCreated": "Huom! Opiskelijat, joilla ei ole Helsingin yliopiston käyttäjätunnusta, eivät voi vastata kyselyyn tältä sivulta kopioidulla linkillä tai QR-koodilla. Jos kyselylläsi on tällaisia vastaajia, pyydä heille henkilökohtaiset linkit Norppa-tuesta."
   }
 }
