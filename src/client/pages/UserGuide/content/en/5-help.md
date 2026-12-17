@@ -50,6 +50,7 @@ Support is at [norppa@helsinki.fi](mailto:norppa@helsinki.fi). Most things can b
 
 - reopening a closed course survey, or changing its dates
 - a survey for a course type that doesn't get one automatically, such as an exam, an independent work project, an essay, training or a master's thesis
+- personal links to interim feedback or a programme survey for students without a university user account (see [Sharing the link and QR code](/guide/collecting-answers#share-link))
 - a course, teacher or student that's still missing from Norppa a few days after the data in Sisu was fixed (Sisu changes normally show the next morning; see [Updates from Sisu](/guide/schedule#sisu-updates))
 - an error that doesn't go away
 

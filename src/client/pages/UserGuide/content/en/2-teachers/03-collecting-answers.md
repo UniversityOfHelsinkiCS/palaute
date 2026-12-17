@@ -26,6 +26,8 @@ The tab also has the [[feedbackTargetView:studentLinkQRTitle]], which students c
 
 The link works before the survey opens too, so you can add it to e.g. Moodle in advance. Students who open it early see when the survey will be open. Only the survey's own students can answer: the students enrolled on the course in Sisu, or the students added as respondents to a programme survey.
 
+> **Note:** The regular link, the QR code and the link in the reminder email only work for students who have a university user account. Others need a personal link. For course surveys, Norppa emails it to them automatically when the survey opens. For interim feedback and programme surveys, you can request personal links from [support](/guide/help#support).
+
 All the course's teachers and the programme's admins see the [[feedbackTargetView:shareTab]] tab. On the course page, [[feedbackTargetView:copyLink]] copies the same link. After the survey has closed, the tab also has the [[feedbackTargetView:studentResultsLinkTitle]], see [Counter feedback](/guide/counter-feedback#students-see).
 
 ## Sending a reminder email {#send-reminder}

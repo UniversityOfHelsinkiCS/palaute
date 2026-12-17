@@ -184,7 +184,7 @@ The same for all survey types:
 - The [[feedbackTargetView:shareTab]] tab has the [[feedbackTargetView:studentLinkTitle]] with a copy button and the [[feedbackTargetView:studentLinkQRTitle]] (a screenshot is the easiest way to share it), also before the survey opens. The course page also has [[feedbackTargetView:copyLink]].
 - While the survey is open, [[feedbackTargetResults:sendReminder]] on the [[feedbackTargetView:shareTab]] tab is the easiest way to email the students: a responsible teacher or programme admin can add a message, and the email, with the link, goes to every student of the survey who hasn't answered yet. It can be sent once every 24 hours, so e.g. every day: after one is sent, by anyone, the button is greyed out for 24 hours (hovering it says why) and the tab shows [[feedbackTargetResults:reminderLastSent]] with the time. The message is pre-filled and can be edited; the link is added by itself. Teachers without the responsible teacher role see the button too, but sending fails for them. Suggest it whenever the user wants answers or wants to tell students about a survey, and especially for interim feedback and programme surveys, which send no email by themselves.
 - Course survey students also get an email when it opens, and see open surveys in Norppa.
-- Students log in with their university account. An enrolled student without one can answer a course survey with a personal link that Norppa's admins create: ask support.
+- Students log in with their university account. The regular link, the QR code and the link in the reminder email don't work for a student without one: they need a personal link. For course surveys, Norppa emails it to them automatically when the survey opens. For interim feedback and programme surveys, ask support for personal links.
 - Norppa has no way to message all of a course's students while it runs: the reminder email reaches only those who haven't answered. Counter feedback, after the survey closes, reaches all of them.
 - Answering is anonymous, so teachers can't tell who answered what, and can't reward individual answers.
 
@@ -313,7 +313,7 @@ Don't suggest these; they don't exist:
 
 ## When to contact support
 
-Support is norppa@helsinki.fi. Suggest it only when the user can't solve the problem in Norppa or Sisu: reopening or changing the dates of a closed course survey, changing an open survey's questions (e.g. a typo), a personal answer link for a student without a university account, a survey for a course type that doesn't get one automatically, a course or student still missing a few days after the Sisu data was fixed, an error that persists, or a sensitive matter such as an abusive answer.
+Support is norppa@helsinki.fi. Suggest it only when the user can't solve the problem in Norppa or Sisu: reopening or changing the dates of a closed course survey, changing an open survey's questions (e.g. a typo), personal links to interim feedback or a programme survey for students without a university account, a survey for a course type that doesn't get one automatically, a course or student still missing a few days after the Sisu data was fixed, an error that persists, or a sensitive matter such as an abusive answer.
 
 ## Glossary
 

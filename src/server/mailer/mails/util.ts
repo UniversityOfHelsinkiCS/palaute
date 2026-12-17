@@ -50,7 +50,7 @@ export const getFeedbackTargetLink = (emailInfo: OpeningEmailInfo) => {
   const linkText = {
     en: 'use this link',
     fi: 'käytä tätä linkkiä',
-    sv: 'använd denhär länken',
+    sv: 'använd den här länken',
   }
   const noAdLinkExpirationInfo = {
     en: `expires ${formattedExpirationDate}`,

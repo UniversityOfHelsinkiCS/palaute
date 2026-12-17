@@ -50,6 +50,7 @@ Tuen osoite on [norppa@helsinki.fi](mailto:norppa@helsinki.fi). Useimmat asiat v
 
 - päättyneen kurssikyselyn avaamista uudelleen tai sen päivämäärien muuttamista
 - kyselyä kurssityypille, joka ei saa sitä automaattisesti, kuten tentille, itsenäisen työskentelyn projektille, esseelle, harjoittelulle tai pro gradu -tutkielmalle
+- henkilökohtaisia linkkejä välipalautteeseen tai koulutusohjelman kyselyyn opiskelijoille, joilla ei ole yliopiston käyttäjätunnusta (katso [Linkin ja QR-koodin jakaminen](/guide/collecting-answers#share-link))
 - apua, kun kurssi, opettaja tai opiskelija puuttuu Norpasta vielä muutama päivä sen jälkeen, kun tiedot on korjattu Sisussa (Sisun muutokset näkyvät yleensä seuraavana aamuna; katso [Päivitykset Sisusta](/guide/schedule#sisu-updates))
 - apua virheeseen, joka ei mene ohi
 

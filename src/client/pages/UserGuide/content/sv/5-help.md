@@ -50,6 +50,7 @@ Supportens adress är [norppa@helsinki.fi](mailto:norppa@helsinki.fi). Det mesta
 
 - öppna en stängd kursenkät på nytt eller ändra dess datum
 - en enkät för en kurstyp som inte får en automatiskt, till exempel en tentamen, ett självständigt projekt, en essä, en praktik eller en pro gradu-avhandling
+- personliga länkar till mellanrespons eller en programenkät för studerande som inte har ett användarkonto vid universitetet (se [Dela länken och QR-koden](/guide/collecting-answers#share-link))
 - hjälp när en kurs, lärare eller studerande fortfarande saknas i Norppa några dagar efter att uppgifterna har rättats i Sisu (ändringar i Sisu syns vanligtvis följande morgon; se [Uppdateringar från Sisu](/guide/schedule#sisu-updates))
 - hjälp med ett fel som inte går över
 

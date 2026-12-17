@@ -26,6 +26,8 @@ Välilehdellä on myös [[feedbackTargetView:studentLinkQRTitle]], jonka opiskel
 
 Linkki toimii jo ennen kyselyn aukeamista, joten voit lisätä sen etukäteen esimerkiksi Moodleen. Jos opiskelija avaa sen etuajassa, hän näkee, milloin kysely on auki. Vastata voivat vain kyselyn omat opiskelijat: kurssille Sisussa ilmoittautuneet tai koulutusohjelman kyselyn vastaajiksi lisätyt opiskelijat.
 
+> **Huom.** Tavallinen linkki, QR-koodi ja muistutusviestin linkki toimivat vain opiskelijoille, joilla on yliopiston käyttäjätunnus. Muut tarvitsevat henkilökohtaisen linkin. Kurssikyselyssä Norppa lähettää sen heille automaattisesti sähköpostilla, kun kysely avautuu. Välipalautteeseen ja koulutusohjelman kyselyyn voit pyytää henkilökohtaiset linkit [tuesta](/guide/help#support).
+
 [[feedbackTargetView:shareTab]]-välilehti näkyy kaikille kurssin opettajille ja koulutusohjelman hallinnoijille. Kurssin sivun [[feedbackTargetView:copyLink]]-painike kopioi saman linkin. Kun kysely on sulkeutunut, välilehdellä on myös [[feedbackTargetView:studentResultsLinkTitle]], ks. [Vastapalaute](/guide/counter-feedback#students-see).
 
 ## Muistutusviestin lähettäminen {#send-reminder}

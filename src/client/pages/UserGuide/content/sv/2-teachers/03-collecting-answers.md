@@ -26,6 +26,8 @@ På fliken finns också [[feedbackTargetView:studentLinkQRTitle]], som studerand
 
 Länken fungerar redan innan enkäten öppnas, så du kan lägga till den i förväg till exempel i Moodle. Om en studerande öppnar den för tidigt ser hen när enkäten öppnas. Bara enkätens egna studerande kan svara: de som har anmält sig till kursen i Sisu eller de studerande som har lagts till som svarande i en programenkät.
 
+> **Obs!** Den vanliga länken, QR-koden och länken i påminnelsen fungerar bara för studerande som har ett användarkonto vid universitetet. Övriga studerande behöver en personlig länk. För kursenkäter skickar Norppa den automatiskt till dem per e-post när enkäten öppnas. För mellanrespons och programenkäter kan du be om personliga länkar från [supporten](/guide/help#support).
+
 Fliken [[feedbackTargetView:shareTab]] syns för alla kursens lärare och för utbildningsprogrammets admins. Knappen [[feedbackTargetView:copyLink]] på kursens sida kopierar samma länk. När enkäten har stängts finns också [[feedbackTargetView:studentResultsLinkTitle]] på fliken; se [Motrespons](/guide/counter-feedback#students-see).
 
 ## Skicka en påminnelse {#send-reminder}
