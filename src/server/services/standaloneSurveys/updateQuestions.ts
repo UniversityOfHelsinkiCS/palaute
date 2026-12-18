@@ -5,7 +5,7 @@ import _ from 'lodash'
 import type { StandaloneQuestionVisibility } from '../../models/standaloneSurveyQuestion'
 
 import { sequelize } from '../../db/dbConnection'
-import { StandaloneSurvey, StandaloneSurveyQuestion, User } from '../../models'
+import { Question, StandaloneSurvey, StandaloneSurveyQuestion, User } from '../../models'
 import { ApplicationError } from '../../util/ApplicationError'
 import { assertQuestionsVersion, logAfterSave, QuestionInput, saveQuestionList } from '../questions/saveQuestions'
 import { getAccess } from './access'
@@ -114,31 +114,42 @@ export const setQuestionPublicity = async (
   isPublic: boolean,
   user: User
 ) => {
-  const surveyQuestion = survey.surveyQuestions?.find(sq => sq.questionId === questionId)
-  const question = surveyQuestion?.question
-  if (!surveyQuestion || !question) throw ApplicationError.BadRequest('Question does not belong to this survey')
-  if (question.secondaryType === 'GROUPING') {
-    throw ApplicationError.Forbidden('Publicity of this question cannot be changed')
-  }
-  if (isPublic) assertCanPublish(survey, [question.type])
+  const changed = await sequelize.transaction(async transaction => {
+    // Locked as in updateQuestions, so that a follow-up it adds can't miss a parent made private here
+    const locked = await StandaloneSurvey.findByPk(survey.id, { lock: transaction.LOCK.UPDATE, transaction })
+    if (!locked) throw ApplicationError.NotFound('Survey not found')
+    const surveyQuestions = await StandaloneSurveyQuestion.findAll({
+      where: { standaloneSurveyId: survey.id },
+      include: [{ model: Question, as: 'question' }],
+      transaction,
+    })
 
-  const parent =
-    question.condition && survey.surveyQuestions?.find(sq => sq.questionId === question.condition!.questionId)
-  if (isPublic && parent && parent.visibility !== 'PUBLIC') {
-    throw ApplicationError.Forbidden('A follow-up question can be public only if its parent is')
-  }
+    const surveyQuestion = surveyQuestions.find(sq => sq.questionId === questionId)
+    const question = surveyQuestion?.question
+    if (!surveyQuestion || !question) throw ApplicationError.BadRequest('Question does not belong to this survey')
+    if (question.secondaryType === 'GROUPING') {
+      throw ApplicationError.Forbidden('Publicity of this question cannot be changed')
+    }
+    if (isPublic) assertCanPublish(survey, [question.type])
 
-  const visibility: StandaloneQuestionVisibility = isPublic ? 'PUBLIC' : 'PRIVATE'
-  if (surveyQuestion.visibility === visibility) return
+    const parent = question.condition && surveyQuestions.find(sq => sq.questionId === question.condition!.questionId)
+    if (isPublic && parent && parent.visibility !== 'PUBLIC') {
+      throw ApplicationError.Forbidden('A follow-up question can be public only if its parent is')
+    }
 
-  const publicFollowUps = isPublic
-    ? []
-    : (survey.surveyQuestions ?? []).filter(
-        sq => sq.question?.condition?.questionId === questionId && sq.visibility === 'PUBLIC'
-      )
-  const changed = [surveyQuestion, ...publicFollowUps]
+    const visibility: StandaloneQuestionVisibility = isPublic ? 'PUBLIC' : 'PRIVATE'
+    if (surveyQuestion.visibility === visibility) return []
 
-  await StandaloneSurveyQuestion.update({ visibility }, { where: { id: changed.map(sq => sq.id) } })
+    const publicFollowUps = isPublic
+      ? []
+      : surveyQuestions.filter(sq => sq.question?.condition?.questionId === questionId && sq.visibility === 'PUBLIC')
+    const toChange = [surveyQuestion, ...publicFollowUps]
+
+    await StandaloneSurveyQuestion.update({ visibility }, { where: { id: toChange.map(sq => sq.id) }, transaction })
+    return toChange
+  })
+  if (changed.length === 0) return
+
   await logAfterSave(() =>
     createLog(survey.id, user, {
       [isPublic ? 'enabledPublicQuestions' : 'disabledPublicQuestions']: changed.map(sq => ({
