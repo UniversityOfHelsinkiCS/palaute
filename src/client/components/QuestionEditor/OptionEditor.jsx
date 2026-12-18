@@ -10,8 +10,8 @@ import { useQuestionLanguage } from '../../util/questionLanguageContext'
 import ConfirmDialog from '../common/ConfirmDialog'
 import FormikTextField from '../common/FormikTextField'
 import { NorButton } from '../common/NorButton'
-import { NO_ESCAPE, RemoveFollowUpsChoice, useFollowUps } from './FollowUps'
-import { createOption, getOptionLabel, getQuestionLabel } from './utils'
+import { RemovedFollowUps, useFollowUps } from './FollowUps'
+import { createOption, getOptionLabel, getOrphanedFollowUps } from './utils'
 
 const styles = {
   optionsContainer: {
@@ -86,8 +86,7 @@ const OptionEditor = ({
   const [removeIndex, setRemoveIndex] = useState(null)
   const [removeDialogOpen, setRemoveDialogOpen] = useState(false)
   const [removeConfirmed, setRemoveConfirmed] = useState(false)
-  const [removeFollowUps, setRemoveFollowUps] = useState(true)
-  const { followUps, onOptionRemoved } = useFollowUps()
+  const followUps = useFollowUps()
   const missingOptionsErrorId = useId()
   const hasOptions = options.length > 0
   const missingOptionsErrorDescribedBy = showMissingOptionsError ? missingOptionsErrorId : undefined
@@ -97,10 +96,11 @@ const OptionEditor = ({
       ? undefined
       : getOptionLabel(options[removeIndex], language) || `${t('questionEditor:option')} ${removeIndex + 1}`
   // Follow-ups that no other option shows, options removed earlier in this edit included
-  const getDependents = index => {
-    const otherIds = options.filter((_, i) => i !== index).map(option => option.id)
-    return followUps.filter(q => !q.condition.optionIds.some(id => otherIds.includes(id)))
-  }
+  const getDependents = index =>
+    getOrphanedFollowUps(
+      followUps,
+      options.filter((_, i) => i !== index).map(option => option.id)
+    )
   const dependents = removeIndex === null ? [] : getDependents(removeIndex)
 
   const handleRemoveClick = (index, arrayHelpers) => {
@@ -113,7 +113,6 @@ const OptionEditor = ({
 
     setRemoveIndex(index)
     setRemoveConfirmed(false)
-    setRemoveFollowUps(true)
     setRemoveDialogOpen(true)
   }
 
@@ -170,7 +169,6 @@ const OptionEditor = ({
             disableRestoreFocus={removeConfirmed}
             onExited={() => {
               if (removeConfirmed) {
-                onOptionRemoved(dependents, removeFollowUps)
                 arrayHelpers.remove(removeIndex)
                 addButtonRef.current?.focus()
               }
@@ -181,18 +179,7 @@ const OptionEditor = ({
             content={
               <>
                 {t('questionEditor:removeOptionLabelConfirmation', { label: removeOptionLabel })}
-                {dependents.length > 0 && (
-                  <RemoveFollowUpsChoice
-                    intro={t('questionEditor:optionFollowUps', {
-                      count: dependents.length,
-                      label: getQuestionLabel(dependents[0], language),
-                      ...NO_ESCAPE,
-                    })}
-                    count={dependents.length}
-                    checked={removeFollowUps}
-                    onChange={setRemoveFollowUps}
-                  />
-                )}
+                <RemovedFollowUps followUps={dependents} />
               </>
             }
             confirmLabel={t('questionEditor:removeOption')}

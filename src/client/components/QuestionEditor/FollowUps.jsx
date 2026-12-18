@@ -19,12 +19,12 @@ import { useQuestionLanguage } from '../../util/questionLanguageContext'
 import { NorButton } from '../common/NorButton'
 import OrderButtons from './OrderButtons'
 import { TooltipIconButton } from './TooltipIconButton'
-import { getQuestionLabel } from './utils'
+import { getQuestionId, getQuestionLabel } from './utils'
 
 export const NO_ESCAPE = { interpolation: { escapeValue: false } }
 
 /** The follow-ups of the question being edited, for the option editor */
-export const FollowUpsContext = createContext({ followUps: [], onOptionRemoved: () => {} })
+export const FollowUpsContext = createContext([])
 
 export const useFollowUps = () => useContext(FollowUpsContext)
 
@@ -201,20 +201,21 @@ export const ConditionEditor = forwardRef(({ name, parent, showError }, firstChe
 
 ConditionEditor.displayName = 'ConditionEditor'
 
-/** Removing a question or option that follow-ups depend on removes them too, unless unchecked */
-export const RemoveFollowUpsChoice = ({ intro, count, checked, onChange }) => {
+/** The follow-ups a removal takes with it, for its confirmation */
+export const RemovedFollowUps = ({ followUps }) => {
   const { t } = useTranslation()
+  const language = useQuestionLanguage()
+
+  if (followUps.length === 0) return null
 
   return (
     <Box sx={{ mt: 2 }}>
-      {intro && <Typography sx={{ mb: 1 }}>{intro}</Typography>}
-      <FormControlLabel
-        control={<Checkbox checked={checked} onChange={event => onChange(event.target.checked)} />}
-        label={t('questionEditor:removeFollowUpsToo', { count })}
-      />
-      <Typography variant="body2" color="textSecondary" sx={{ ml: 4 }}>
-        {t('questionEditor:keepFollowUpsInfo', { count })}
-      </Typography>
+      <Typography>{t('questionEditor:removedFollowUps', { count: followUps.length })}</Typography>
+      <Box component="ul" sx={{ mt: 1, mb: 0 }}>
+        {followUps.map(followUp => (
+          <li key={getQuestionId(followUp)}>{getQuestionLabel(followUp, language) || t('questionEditor:label')}</li>
+        ))}
+      </Box>
     </Box>
   )
 }

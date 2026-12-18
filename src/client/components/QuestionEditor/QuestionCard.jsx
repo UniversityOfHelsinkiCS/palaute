@@ -27,7 +27,7 @@ import FormikSwitch from '../common/FormikSwitch'
 import { NorButton } from '../common/NorButton'
 import QuestionPublicityToggle from '../common/QuestionPublicityToggle'
 import ChoiceEditor from './ChoiceEditor'
-import { ConditionEditor, FollowUpRow, FollowUpsContext, NO_ESCAPE, RemoveFollowUpsChoice } from './FollowUps'
+import { ConditionEditor, FollowUpRow, FollowUpsContext, NO_ESCAPE, RemovedFollowUps } from './FollowUps'
 import LikertEditor from './LikertEditor'
 import LikertPreview from './LikertPreview'
 import MultipleChoicePreview from './MultipleChoicePreview'
@@ -37,7 +37,14 @@ import OrderButtons from './OrderButtons'
 import SingleChoicePreview from './SingleChoicePreview'
 import TextEditor from './TextEditor'
 import TextPreview from './TextPreview'
-import { getEmptyOptions, getQuestionId, getQuestionLabel, hasMissingOptions, isEmptyOption } from './utils'
+import {
+  getEmptyOptions,
+  getOrphanedFollowUps,
+  getQuestionId,
+  getQuestionLabel,
+  hasMissingOptions,
+  isEmptyOption,
+} from './utils'
 
 const editorComponentByType = {
   LIKERT: LikertEditor,
@@ -194,12 +201,8 @@ const QuestionCard = ({
 
   const [removeDialogOpen, setRemoveDialogOpen] = useState(false)
   const [removeConfirmed, setRemoveConfirmed] = useState(false)
-  const [removeFollowUps, setRemoveFollowUps] = useState(true)
 
-  const openRemoveDialog = () => {
-    setRemoveFollowUps(true)
-    setRemoveDialogOpen(true)
-  }
+  const openRemoveDialog = () => setRemoveDialogOpen(true)
 
   const handleConfirmRemove = () => {
     setRemoveConfirmed(true)
@@ -209,23 +212,13 @@ const QuestionCard = ({
   // Remove only after the transition: while the dialog is open the rest of the page is
   // aria-hidden, and Firefox does not announce focus moved into hidden content
   const handleRemoveDialogExited = () => {
-    if (removeConfirmed) onRemove(removeFollowUps)
+    if (removeConfirmed) onRemove()
   }
 
   // The question as it was when editing started, Cancel restores it
   const snapshotRef = useRef(question)
-  // Whether each follow-up left without options is removed too, applied when the edit is done
-  const removedFollowUpsRef = useRef({})
-  const followUpsContext = {
-    followUps,
-    onOptionRemoved: (dependents, removeDependents) => {
-      for (const followUp of dependents) removedFollowUpsRef.current[getQuestionId(followUp)] = removeDependents
-    },
-  }
-
   const startEditing = () => {
     snapshotRef.current = question
-    removedFollowUpsRef.current = {}
     onStartEditing()
   }
 
@@ -242,6 +235,13 @@ const QuestionCard = ({
   const [emptyOptionsDialogOpen, setEmptyOptionsDialogOpen] = useState(false)
   const [emptyOptionsRemovalConfirmed, setEmptyOptionsRemovalConfirmed] = useState(false)
   const emptyOptionCount = getEmptyOptions(question).length
+  const followUpsOfEmptyOptions =
+    emptyOptionCount > 0
+      ? getOrphanedFollowUps(
+          followUps,
+          question.data.options.filter(option => !isEmptyOption(option)).map(option => option.id)
+        )
+      : []
 
   const handleCancelEditing = () => {
     if (!isNew) {
@@ -251,7 +251,6 @@ const QuestionCard = ({
     }
     setMissingOptionsErrorRequested(false)
     setConditionErrorRequested(false)
-    removedFollowUpsRef.current = {}
     skipEditButtonFocusRef.current = false
     cancelledNewRef.current = isNew
     onCancelEditing(isNew)
@@ -274,7 +273,6 @@ const QuestionCard = ({
     onStopEditing(isNew, {
       question: current,
       previous: snapshotRef.current,
-      removedFollowUps: removedFollowUpsRef.current,
     })
   }
 
@@ -369,7 +367,7 @@ const QuestionCard = ({
           {isFollowUp && parent && (
             <ConditionEditor ref={conditionRef} name={name} parent={parent} showError={conditionErrorRequested} />
           )}
-          <FollowUpsContext value={followUpsContext}>
+          <FollowUpsContext value={followUps}>
             <EditorComponent
               ref={editorRef}
               name={name}
@@ -423,12 +421,17 @@ const QuestionCard = ({
           onConfirm={handleConfirmEmptyOptionsRemoval}
           onExited={handleEmptyOptionsDialogExited}
           title={t('questionEditor:removeEmptyOptionsTitle')}
-          content={t(
-            emptyOptionCount === 1
-              ? 'questionEditor:removeEmptyOptionsConfirmationOne'
-              : 'questionEditor:removeEmptyOptionsConfirmationMany',
-            { count: emptyOptionCount }
-          )}
+          content={
+            <>
+              {t(
+                emptyOptionCount === 1
+                  ? 'questionEditor:removeEmptyOptionsConfirmationOne'
+                  : 'questionEditor:removeEmptyOptionsConfirmationMany',
+                { count: emptyOptionCount }
+              )}
+              <RemovedFollowUps followUps={followUpsOfEmptyOptions} />
+            </>
+          }
           confirmLabel={t('questionEditor:removeEmptyOptionsAndSave')}
           testId="question-card-remove-empty-options"
         />
@@ -455,9 +458,7 @@ const QuestionCard = ({
                     ? 'questionEditor:removeTextualContentConfirmation'
                     : 'questionEditor:removeQuestionConfirmation'
                 )}
-            {followUps.length > 0 && (
-              <RemoveFollowUpsChoice count={followUps.length} checked={removeFollowUps} onChange={setRemoveFollowUps} />
-            )}
+            <RemovedFollowUps followUps={followUps} />
           </>
         }
         confirmLabel={removeLabel}

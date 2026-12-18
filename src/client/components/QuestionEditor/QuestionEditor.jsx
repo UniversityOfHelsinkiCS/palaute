@@ -167,48 +167,34 @@ const QuestionEditorForm = ({
     void questionsHelpers.setValue(sortFollowUps(next, parentIndex))
   }
 
-  const removeBlock = (index, removeFollowUps) => {
-    const followUpIndexes = getFollowUpIndexes(questions, index)
-    void questionsHelpers.setValue(
-      questions.flatMap((q, i) => {
-        if (i === index) return []
-        if (followUpIndexes.includes(i)) return removeFollowUps ? [] : [{ ...q, condition: null }]
-        return [q]
-      })
-    )
+  const removeBlock = index => {
+    const blockEnd = index + 1 + getFollowUpIndexes(questions, index).length
+    void questionsHelpers.setValue([...questions.slice(0, index), ...questions.slice(blockEnd)])
   }
 
-  // A follow-up left without options is removed if the user chose so, otherwise it becomes a regular
-  // question after the block
-  const applyRemovedOptions = (index, { question: parent, removedFollowUps }) => {
+  // A follow-up left without options went with its last option
+  const applyRemovedOptions = (index, { question: parent }) => {
     const followUpIndexes = getFollowUpIndexes(questions, index)
     if (followUpIndexes.length === 0) return
 
     const optionIds = getConditionValues(parent)
-    const kept = []
-    const detached = []
-    // Making the parent private in its dialog made its follow-ups private on the server, which
-    // `questions` doesn't show yet
-    const followUps = followUpIndexes.map(i => (parent.public ? questions[i] : { ...questions[i], public: false }))
-    for (const followUp of followUps) {
+    const followUps = followUpIndexes.flatMap(i => {
+      const followUp = questions[i]
       const remaining = followUp.condition.optionIds.filter(id => optionIds.includes(id))
-      if (remaining.length > 0) {
-        kept.push({ ...followUp, condition: { ...followUp.condition, optionIds: remaining } })
-      } else if (!removedFollowUps[getQuestionId(followUp)]) {
-        detached.push({ ...followUp, condition: null })
+      if (remaining.length === 0) return []
+      return {
+        ...followUp,
+        // Making the parent private in its dialog made its follow-ups private on the server, which
+        // `questions` doesn't show yet
+        public: followUp.public && Boolean(parent.public),
+        condition: { ...followUp.condition, optionIds: remaining },
       }
-    }
+    })
 
     // The parent's options may also have been reordered
     void questionsHelpers.setValue(
       sortFollowUps(
-        [
-          ...questions.slice(0, index),
-          parent,
-          ...kept,
-          ...detached,
-          ...questions.slice(index + 1 + followUpIndexes.length),
-        ],
+        [...questions.slice(0, index), parent, ...followUps, ...questions.slice(index + 1 + followUpIndexes.length)],
         index
       )
     )
@@ -232,8 +218,8 @@ const QuestionEditorForm = ({
       ? questionsHelpers.setValue([question, ...questions])
       : groupingQuestionHelpers.setValue(question)
 
-  const removeGroupingQuestion = (removeFollowUps = true) =>
-    movableGroupingQuestion ? removeBlock(groupingIndex, removeFollowUps) : groupingQuestionHelpers.setValue(null)
+  const removeGroupingQuestion = () =>
+    movableGroupingQuestion ? removeBlock(groupingIndex) : groupingQuestionHelpers.setValue(null)
 
   const renderGroupingQuestionSettings = cardProps => (
     <GroupingQuestionSettings
@@ -244,8 +230,8 @@ const QuestionEditorForm = ({
         addGroupingQuestion(question)
         startEditingNew(question)
       }}
-      onRemove={removeFollowUps => {
-        removeGroupingQuestion(removeFollowUps)
+      onRemove={() => {
+        removeGroupingQuestion()
         cancelEditing()
         saveChanges()
       }}
@@ -321,11 +307,11 @@ const QuestionEditorForm = ({
                       ) : (
                         <QuestionCard
                           {...listCardProps}
-                          onRemove={removeFollowUps => {
+                          onRemove={() => {
                             // Move focus out of the card before removing it, otherwise Firefox does not
                             // announce the newly focused button
                             getAddButtonRef(question.type).current?.focus()
-                            removeBlock(index, removeFollowUps)
+                            removeBlock(index)
                             handleStopEditing()
                             saveChanges()
                           }}
