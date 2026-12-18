@@ -165,6 +165,22 @@ describe('buildBlocks', () => {
 
     expect(shape(blocks)).toEqual([[1, 3]])
   })
+
+  it('starts a new Likert table for a parent with visible follow-ups', () => {
+    const blocks = build(
+      [
+        question(1, 'LIKERT'),
+        question(2, 'LIKERT'),
+        followUp(3, 'OPEN', ['1'], 2),
+        question(4, 'LIKERT'),
+        question(5, 'LIKERT'),
+        followUp(6, 'OPEN', ['1'], 5),
+      ],
+      { isVisible: q => q.id !== 6 }
+    )
+
+    expect(shape(blocks)).toEqual([[1], [2], ['FOLLOW_UP:1', 'OPEN:3'], [4, 5]])
+  })
 })
 
 describe('counts', () => {

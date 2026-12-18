@@ -88,6 +88,8 @@ export const buildBlocks = ({ questions, questionOrder, feedbacks, isVisible }: 
         groups = []
       }
       const previous = target.at(-1)
+      // A follow-up heading names only the answers, so a parent gets a table of its own to refer to
+      const hasFollowUps = ordered.some(q => q.condition?.questionId === question.id && isVisible(q))
 
       if (question.type !== 'LIKERT') {
         target.push({
@@ -96,7 +98,7 @@ export const buildBlocks = ({ questions, questionOrder, feedbacks, isVisible }: 
           question: withFeedbacks,
           shownCount,
         })
-      } else if (previous?.type === 'LIKERT') {
+      } else if (previous?.type === 'LIKERT' && !hasFollowUps) {
         previous.questions.push(withFeedbacks)
       } else {
         target.push({ type: 'LIKERT', key: `likert-${question.id}`, questions: [withFeedbacks], shownCount })
