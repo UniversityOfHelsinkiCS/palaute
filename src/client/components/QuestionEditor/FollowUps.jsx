@@ -201,7 +201,6 @@ export const ConditionEditor = forwardRef(({ name, parent, showError }, firstChe
 
 ConditionEditor.displayName = 'ConditionEditor'
 
-/** The follow-ups a removal takes with it, for its confirmation */
 export const RemovedFollowUps = ({ followUps }) => {
   const { t } = useTranslation()
   const language = useQuestionLanguage()

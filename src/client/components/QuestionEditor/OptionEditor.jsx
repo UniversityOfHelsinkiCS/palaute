@@ -95,7 +95,6 @@ const OptionEditor = ({
     removeIndex === null
       ? undefined
       : getOptionLabel(options[removeIndex], language) || `${t('questionEditor:option')} ${removeIndex + 1}`
-  // Follow-ups that no other option shows, options removed earlier in this edit included
   const getDependents = index =>
     getOrphanedFollowUps(
       followUps,

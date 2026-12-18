@@ -128,8 +128,7 @@ const QuestionEditorForm = ({
 
   const getAddButtonRef = type => (type === 'TEXT' ? textContentButtonRef : addButtonRef)
 
-  // Follow-ups of a private parent are private, as the server makes them. Found by parent, as the
-  // questions may have been reordered while saving
+  // Follow-ups of a private parent are private, as the server makes them
   const makePublicityToggle = question => async isPublic => {
     const saved = await handlePublicityToggle(question, isPublic)
     if (saved && !isPublic) {
@@ -172,7 +171,6 @@ const QuestionEditorForm = ({
     void questionsHelpers.setValue([...questions.slice(0, index), ...questions.slice(blockEnd)])
   }
 
-  // A follow-up left without options went with its last option
   const applyRemovedOptions = (index, { question: parent }) => {
     const followUpIndexes = getFollowUpIndexes(questions, index)
     if (followUpIndexes.length === 0) return
@@ -184,8 +182,7 @@ const QuestionEditorForm = ({
       if (remaining.length === 0) return []
       return {
         ...followUp,
-        // Making the parent private in its dialog made its follow-ups private on the server, which
-        // `questions` doesn't show yet
+        // The server made them private if the parent was made private in its dialog, `questions` doesn't show it yet
         public: followUp.public && Boolean(parent.public),
         condition: { ...followUp.condition, optionIds: remaining },
       }

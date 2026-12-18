@@ -88,7 +88,7 @@ export const buildBlocks = ({ questions, questionOrder, feedbacks, isVisible }: 
         groups = []
       }
       const previous = target.at(-1)
-      // A follow-up heading names only the answers, so a parent gets a table of its own to refer to
+      // Follow-up headings name only the answers, so a parent needs its own table
       const hasFollowUps = ordered.some(q => q.condition?.questionId === question.id && isVisible(q))
 
       if (question.type !== 'LIKERT') {

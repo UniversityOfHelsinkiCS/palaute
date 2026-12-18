@@ -167,7 +167,6 @@ export const createFollowUp = (parent, type, optionIds = []) =>
 
 export const conditionKey = condition => [...condition.optionIds].sort((a, b) => a.localeCompare(b)).join(' ')
 
-/** The follow-ups that none of the options shows */
 export const getOrphanedFollowUps = (followUps, optionIds) =>
   followUps.filter(followUp => !followUp.condition.optionIds.some(id => optionIds.includes(id)))
 
