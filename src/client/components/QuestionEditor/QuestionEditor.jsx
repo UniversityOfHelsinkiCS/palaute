@@ -183,7 +183,10 @@ const QuestionEditorForm = ({
     const optionIds = getConditionValues(parent)
     const kept = []
     const detached = []
-    for (const followUp of followUpIndexes.map(i => questions[i])) {
+    // Making the parent private in its dialog made its follow-ups private on the server, which
+    // `questions` doesn't show yet
+    const followUps = followUpIndexes.map(i => (parent.public ? questions[i] : { ...questions[i], public: false }))
+    for (const followUp of followUps) {
       const remaining = followUp.condition.optionIds.filter(id => optionIds.includes(id))
       if (remaining.length > 0) {
         kept.push({ ...followUp, condition: { ...followUp.condition, optionIds: remaining } })
