@@ -94,7 +94,7 @@ const QuestionEditorForm = ({
   const addGroupingQuestionButtonRef = useRef(null)
   const { t, i18n } = useTranslation()
   const [questionsField, , questionsHelpers] = useField('questions')
-  const { setFieldValue } = useFormikContext()
+  const { setValues } = useFormikContext()
   const questions = questionsField.value
   const [groupingQuestionField, , groupingQuestionHelpers] = useField('groupingQuestion')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -127,14 +127,16 @@ const QuestionEditorForm = ({
 
   const getAddButtonRef = type => (type === 'TEXT' ? textContentButtonRef : addButtonRef)
 
-  // Follow-ups of a private parent are private, as the server makes them
+  // Follow-ups of a private parent are private, as the server makes them. Found by parent, as the
+  // questions may have been reordered while saving
   const makePublicityToggle = question => async isPublic => {
     const saved = await handlePublicityToggle(question, isPublic)
     if (saved && !isPublic) {
-      const index = questions.findIndex(q => getQuestionId(q) === getQuestionId(question))
-      for (const followUpIndex of getFollowUpIndexes(questions, index)) {
-        void setFieldValue(`questions.${followUpIndex}.public`, false)
-      }
+      const parentId = getQuestionId(question)
+      void setValues(values => ({
+        ...values,
+        questions: values.questions.map(q => (q.condition?.questionId === parentId ? { ...q, public: false } : q)),
+      }))
     }
     return saved
   }

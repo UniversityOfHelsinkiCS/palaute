@@ -107,6 +107,7 @@ export const createOption = () => ({
 // Follow-ups come right after their parent, the two make up a block that moves together
 export const getFollowUpIndexes = (questions, index) => {
   const parentId = getQuestionId(questions[index])
+  if (parentId === undefined) return []
   const indexes = []
   for (let i = index + 1; questions[i]?.condition?.questionId === parentId; i += 1) indexes.push(i)
   return indexes

@@ -24,6 +24,10 @@ describe('getFollowUpIndexes', () => {
     expect(getFollowUpIndexes(questions, 0)).toEqual([1, 2])
     expect(getFollowUpIndexes(questions, 3)).toEqual([])
   })
+
+  it('finds none for a missing parent', () => {
+    expect(getFollowUpIndexes(questions, -1)).toEqual([])
+  })
 })
 
 describe('moveBlock', () => {
