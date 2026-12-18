@@ -39,8 +39,17 @@ export const getSurveyByToken = async (token: string) => {
 export const getQuestions = (survey: StandaloneSurvey) =>
   (survey.surveyQuestions ?? []).map(sq => sq.question!.toJSON() as QuestionJson)
 
-export const getPublicQuestionIds = (survey: StandaloneSurvey) =>
-  (survey.surveyQuestions ?? []).filter(sq => sq.visibility === 'PUBLIC').map(sq => sq.questionId)
+// A follow-up of a private parent would reveal what the parent's respondents answered, whatever its own visibility
+export const getPublicQuestionIds = (survey: StandaloneSurvey) => {
+  const surveyQuestions = survey.surveyQuestions ?? []
+  const isPublic = (questionId: number) =>
+    surveyQuestions.some(sq => sq.questionId === questionId && sq.visibility === 'PUBLIC')
+  const parentId = (sq: StandaloneSurveyQuestion) => sq.question?.condition?.questionId
+
+  return surveyQuestions
+    .filter(sq => isPublic(sq.questionId) && (parentId(sq) === undefined || isPublic(parentId(sq)!)))
+    .map(sq => sq.questionId)
+}
 
 export const getResponsibleUsers = (survey: StandaloneSurvey) =>
   (survey.responsibleUsers ?? []).map(ru => ru.user!.toJSON())
