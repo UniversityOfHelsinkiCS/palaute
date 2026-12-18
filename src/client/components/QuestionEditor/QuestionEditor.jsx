@@ -28,7 +28,16 @@ import {
   sortFollowUps,
 } from './utils'
 
-const TypeMenu = ({ id, labelledBy, anchorEl, open, onClose, onChooseType, language }) => {
+const TypeMenu = ({
+  id,
+  labelledBy,
+  anchorEl,
+  open,
+  onClose,
+  onChooseType,
+  language,
+  testId = 'question-editor-type-menu',
+}) => {
   const { i18n } = useTranslation()
   const t = i18n.getFixedT(language)
 
@@ -39,7 +48,7 @@ const TypeMenu = ({ id, labelledBy, anchorEl, open, onClose, onChooseType, langu
 
   return (
     <Menu
-      data-testid="question-editor-type-menu"
+      data-testid={testId}
       id={id}
       anchorEl={anchorEl}
       keepMounted
@@ -48,28 +57,28 @@ const TypeMenu = ({ id, labelledBy, anchorEl, open, onClose, onChooseType, langu
       slotProps={{ paper: { sx: { p: 1 } }, list: { 'aria-labelledby': labelledBy, sx: { padding: '4px 0' } } }}
     >
       <MenuItem
-        data-testid="question-editor-type-menu-select-likert"
+        data-testid={`${testId}-select-likert`}
         onClick={() => handleChooseType('LIKERT')}
         sx={focusIndicatorStyle()}
       >
         {t('questionEditor:likertQuestion')}
       </MenuItem>
       <MenuItem
-        data-testid="question-editor-type-menu-select-open-question"
+        data-testid={`${testId}-select-open-question`}
         onClick={() => handleChooseType('OPEN')}
         sx={focusIndicatorStyle()}
       >
         {t('questionEditor:openQuestion')}
       </MenuItem>
       <MenuItem
-        data-testid="question-editor-type-menu-select-single-choice"
+        data-testid={`${testId}-select-single-choice`}
         onClick={() => handleChooseType('SINGLE_CHOICE')}
         sx={focusIndicatorStyle()}
       >
         {t('questionEditor:singleChoiceQuestion')}
       </MenuItem>
       <MenuItem
-        data-testid="question-editor-type-menu-select-multiple-choice"
+        data-testid={`${testId}-select-multiple-choice`}
         onClick={() => handleChooseType('MULTIPLE_CHOICE')}
         sx={focusIndicatorStyle()}
       >
@@ -434,6 +443,7 @@ const QuestionEditorForm = ({
             {withFollowUps && (
               <TypeMenu
                 id={followUpMenuId}
+                testId="question-editor-follow-up-type-menu"
                 labelledBy={followUpMenu?.anchorEl.id}
                 open={Boolean(followUpMenu)}
                 anchorEl={followUpMenu?.anchorEl}
