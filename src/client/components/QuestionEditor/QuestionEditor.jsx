@@ -175,8 +175,9 @@ const QuestionEditorForm = ({
     )
   }
 
-  // A follow-up shown only by removed options is removed, or becomes a regular question after the block
-  const applyRemovedOptions = (index, { question: parent, removedOptions }) => {
+  // A follow-up left without options is removed if the user chose so, otherwise it becomes a regular
+  // question after the block
+  const applyRemovedOptions = (index, { question: parent, removedFollowUps }) => {
     const followUpIndexes = getFollowUpIndexes(questions, index)
     if (followUpIndexes.length === 0) return
 
@@ -190,7 +191,7 @@ const QuestionEditorForm = ({
       const remaining = followUp.condition.optionIds.filter(id => optionIds.includes(id))
       if (remaining.length > 0) {
         kept.push({ ...followUp, condition: { ...followUp.condition, optionIds: remaining } })
-      } else if (!followUp.condition.optionIds.some(id => removedOptions[id] ?? true)) {
+      } else if (!removedFollowUps[getQuestionId(followUp)]) {
         detached.push({ ...followUp, condition: null })
       }
     }

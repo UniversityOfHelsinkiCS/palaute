@@ -92,14 +92,20 @@ const OptionEditor = ({
   const hasOptions = options.length > 0
   const missingOptionsErrorDescribedBy = showMissingOptionsError ? missingOptionsErrorId : undefined
   const language = useQuestionLanguage()
-  const removeOptionLabel = removeIndex === null ? undefined : getOptionLabel(options[removeIndex], language)
-  const removeOptionId = options[removeIndex]?.id
-  // Follow-ups that only this option shows
-  const dependents = followUps.filter(q => q.condition.optionIds.every(id => id === removeOptionId))
+  const removeOptionLabel =
+    removeIndex === null
+      ? undefined
+      : getOptionLabel(options[removeIndex], language) || `${t('questionEditor:option')} ${removeIndex + 1}`
+  // Follow-ups that no other option shows, options removed earlier in this edit included
+  const getDependents = index => {
+    const otherIds = options.filter((_, i) => i !== index).map(option => option.id)
+    return followUps.filter(q => !q.condition.optionIds.some(id => otherIds.includes(id)))
+  }
+  const dependents = removeIndex === null ? [] : getDependents(removeIndex)
 
   const handleRemoveClick = (index, arrayHelpers) => {
     // An option that is empty in every language has nothing to lose, so remove it without confirmation
-    if (!getOptionLabel(options[index], language)) {
+    if (!getOptionLabel(options[index], language) && getDependents(index).length === 0) {
       arrayHelpers.remove(index)
       addButtonRef.current?.focus()
       return
@@ -164,7 +170,7 @@ const OptionEditor = ({
             disableRestoreFocus={removeConfirmed}
             onExited={() => {
               if (removeConfirmed) {
-                onOptionRemoved(removeOptionId, removeFollowUps)
+                onOptionRemoved(dependents, removeFollowUps)
                 arrayHelpers.remove(removeIndex)
                 addButtonRef.current?.focus()
               }

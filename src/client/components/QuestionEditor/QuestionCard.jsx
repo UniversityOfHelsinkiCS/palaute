@@ -214,18 +214,18 @@ const QuestionCard = ({
 
   // The question as it was when editing started, Cancel restores it
   const snapshotRef = useRef(question)
-  // Whether the follow-ups of each removed option are removed too, applied when the edit is done
-  const removedOptionsRef = useRef({})
+  // Whether each follow-up left without options is removed too, applied when the edit is done
+  const removedFollowUpsRef = useRef({})
   const followUpsContext = {
     followUps,
-    onOptionRemoved: (optionId, removeOptionFollowUps) => {
-      removedOptionsRef.current[optionId] = removeOptionFollowUps
+    onOptionRemoved: (dependents, removeDependents) => {
+      for (const followUp of dependents) removedFollowUpsRef.current[getQuestionId(followUp)] = removeDependents
     },
   }
 
   const startEditing = () => {
     snapshotRef.current = question
-    removedOptionsRef.current = {}
+    removedFollowUpsRef.current = {}
     onStartEditing()
   }
 
@@ -251,7 +251,7 @@ const QuestionCard = ({
     }
     setMissingOptionsErrorRequested(false)
     setConditionErrorRequested(false)
-    removedOptionsRef.current = {}
+    removedFollowUpsRef.current = {}
     skipEditButtonFocusRef.current = false
     cancelledNewRef.current = isNew
     onCancelEditing(isNew)
@@ -274,7 +274,7 @@ const QuestionCard = ({
     onStopEditing(isNew, {
       question: current,
       previous: snapshotRef.current,
-      removedOptions: removedOptionsRef.current,
+      removedFollowUps: removedFollowUpsRef.current,
     })
   }
 
