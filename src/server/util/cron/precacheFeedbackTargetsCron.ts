@@ -1,6 +1,6 @@
 import { subDays } from 'date-fns'
 import _ from 'lodash'
-import { Op, fn, col } from 'sequelize'
+import { Op, cast, col, fn } from 'sequelize'
 
 import { FeedbackTarget, UserFeedbackTarget } from '../../models'
 import { cacheFeedbackTargetById } from '../../services/feedbackTargets'
@@ -12,7 +12,7 @@ const run = async () => {
   const start = Date.now()
 
   const feedbackTargetsOpeningToday = await FeedbackTarget.findAll({
-    attributes: ['id', [fn('COUNT', col('userFeedbackTargets.id')), 'studentCount']],
+    attributes: ['id', [cast(fn('COUNT', col('userFeedbackTargets.id')), 'INTEGER'), 'studentCount']],
     where: {
       opensAt: {
         [Op.between]: [subDays(new Date(), 1), new Date()],
@@ -30,7 +30,7 @@ const run = async () => {
 
   // cache 200 of the biggest courses.
   // Put biggest to cache last so it stays there the longest.
-  const ordered = _.orderBy(feedbackTargetsOpeningToday, [['studentCount', 'desc']])
+  const ordered = _.orderBy(feedbackTargetsOpeningToday, 'studentCount', 'desc')
 
   for (const fbt of _.reverse(_.take(ordered, 200))) {
     await cacheFeedbackTargetById(fbt.id)
