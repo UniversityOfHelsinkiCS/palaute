@@ -44,12 +44,12 @@ export const FollowUpGroup = ({ parent, condition, shownCount, children }: Follo
   return (
     <Box component="li">
       <Typography
-        variant="body2"
+        variant="body1"
         color="textSecondary"
         sx={{ display: 'flex', ml: -INDENT, mb: 2, '@media print': { breakAfter: 'avoid' } }}
       >
         <Box sx={{ width: theme => theme.spacing(INDENT), flex: 'none', display: 'flex' }}>
-          <CallSplit fontSize="small" aria-hidden="true" />
+          <CallSplit fontSize="small" aria-hidden="true" sx={{ mt: '2px', transform: 'rotate(90deg)' }} />
         </Box>
         <span>
           {t('questionResults:followUpRespondents')}{' '}

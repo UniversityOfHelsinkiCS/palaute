@@ -1,13 +1,14 @@
 import DownIcon from '@mui/icons-material/KeyboardArrowDown'
 import UpIcon from '@mui/icons-material/KeyboardArrowUp'
-import { IconButton, Tooltip, Box } from '@mui/material'
+import { Box } from '@mui/material'
 import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { FOCUS_INDICATOR_REACH, focusIndicatorStyle } from '../../util/accessibility'
+import { FOCUS_INDICATOR_REACH } from '../../util/accessibility'
+import { TooltipIconButton } from './TooltipIconButton'
 
 // aria-disabled, not disabled, so the button keeps focus when the question reaches the top or the bottom
-const OrderButton = ({ tooltip, label, disabled, onClick, children }) => {
+const OrderButton = ({ tooltip, label, disabled, onClick, size, children }) => {
   const ref = useRef(null)
   const moved = useRef(false)
 
@@ -24,32 +25,37 @@ const OrderButton = ({ tooltip, label, disabled, onClick, children }) => {
   }
 
   return (
-    <Tooltip title={tooltip}>
-      <IconButton
-        ref={ref}
-        onClick={disabled ? undefined : handleClick}
-        aria-disabled={disabled}
-        size="large"
-        sx={{
-          ...focusIndicatorStyle(),
-          scrollMargin: `${FOCUS_INDICATOR_REACH + 4}px`,
-          ...(disabled && {
-            color: 'action.disabled',
-            cursor: 'default',
-            '&:hover': { backgroundColor: 'transparent' },
-          }),
-        }}
-        disableFocusRipple
-        disableRipple={disabled}
-        aria-label={label}
-      >
-        {children}
-      </IconButton>
-    </Tooltip>
+    <TooltipIconButton
+      ref={ref}
+      tooltip={tooltip}
+      label={label}
+      onClick={disabled ? undefined : handleClick}
+      aria-disabled={disabled}
+      size={size}
+      disableRipple={disabled}
+      sx={{
+        scrollMargin: `${FOCUS_INDICATOR_REACH + 4}px`,
+        ...(disabled && {
+          color: 'action.disabled',
+          cursor: 'default',
+          '&:hover': { backgroundColor: 'transparent' },
+        }),
+      }}
+    >
+      {children}
+    </TooltipIconButton>
   )
 }
 
-const OrderButtons = ({ onMoveUp, onMoveDown, moveUpDisabled, moveDownDisabled, questionLabel, isText }) => {
+const OrderButtons = ({
+  onMoveUp,
+  onMoveDown,
+  moveUpDisabled,
+  moveDownDisabled,
+  questionLabel,
+  isText,
+  size = 'large',
+}) => {
   const { t } = useTranslation()
 
   const moveLabel = (labelKey, fallbackKey) => (questionLabel ? t(labelKey, { label: questionLabel }) : t(fallbackKey))
@@ -64,6 +70,7 @@ const OrderButtons = ({ onMoveUp, onMoveDown, moveUpDisabled, moveDownDisabled, 
         )}
         disabled={moveUpDisabled}
         onClick={onMoveUp}
+        size={size}
       >
         <UpIcon />
       </OrderButton>
@@ -76,6 +83,7 @@ const OrderButtons = ({ onMoveUp, onMoveDown, moveUpDisabled, moveDownDisabled, 
         )}
         disabled={moveDownDisabled}
         onClick={onMoveDown}
+        size={size}
       >
         <DownIcon />
       </OrderButton>

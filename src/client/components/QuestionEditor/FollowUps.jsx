@@ -1,8 +1,7 @@
 import { LIKERT_VALUES } from '@common/questionConditions'
-import { Add, CallSplit } from '@mui/icons-material'
+import { Add, CallSplit, DeleteOutlined, EditOutlined } from '@mui/icons-material'
 import {
   Box,
-  Button,
   Checkbox,
   FormControl,
   FormControlLabel,
@@ -17,6 +16,9 @@ import { useTranslation } from 'react-i18next'
 
 import { getLanguageValue } from '../../util/languageUtils'
 import { useQuestionLanguage } from '../../util/questionLanguageContext'
+import { NorButton } from '../common/NorButton'
+import OrderButtons from './OrderButtons'
+import { TooltipIconButton } from './TooltipIconButton'
 import { getQuestionLabel } from './utils'
 
 export const NO_ESCAPE = { interpolation: { escapeValue: false } }
@@ -41,7 +43,7 @@ const useConditionOptions = parent => {
 }
 
 // The rows' text lines up with the group heading's text, after its icon
-export const FOLLOW_UP_ROW_INDENT = '42px'
+const ROW_INDENT = '42px'
 
 /** A group of follow-ups shown with the same answers, headed by the condition */
 export const FollowUpGroup = ({ condition, parent, onAdd, children }) => {
@@ -55,10 +57,14 @@ export const FollowUpGroup = ({ condition, parent, onAdd, children }) => {
   const addButtonId = useId()
 
   return (
-    <li>
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75, pt: 1.5, pr: 1, pl: 2 }}>
-        <CallSplit fontSize="small" aria-hidden="true" sx={{ color: 'text.secondary' }} />
-        <Typography id={headingId} variant="body2" color="textSecondary" sx={{ flex: 1 }}>
+    <Box component="li" sx={{ pb: 0.5 }}>
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75, pt: 1.5, px: 2, pb: 0.5 }}>
+        <CallSplit
+          fontSize="small"
+          aria-hidden="true"
+          sx={{ mt: '2px', color: 'text.secondary', transform: 'rotate(90deg)' }}
+        />
+        <Typography id={headingId} color="textSecondary">
           {t('questionEditor:ifAnswerIs')}{' '}
           {parts.map((part, index) =>
             part.type === 'element' ? (
@@ -70,40 +76,79 @@ export const FollowUpGroup = ({ condition, parent, onAdd, children }) => {
             )
           )}
         </Typography>
-        <Button
-          id={addButtonId}
-          size="small"
-          startIcon={<Add />}
-          onClick={onAdd}
-          aria-haspopup="true"
-          aria-label={t('questionEditor:addFollowUpToGroup', { options: listFormat.format(labels), ...NO_ESCAPE })}
-          sx={{ py: 0, flex: 'none' }}
-        >
-          {t('questionEditor:addToGroup')}
-        </Button>
       </Box>
-      <Box
-        component="ul"
-        aria-labelledby={headingId}
-        sx={{
-          listStyle: 'none',
-          m: 0,
-          p: 0,
-          '& > li + li': { position: 'relative' },
-          '& > li + li::before': {
-            content: '""',
-            position: 'absolute',
-            top: 0,
-            left: FOLLOW_UP_ROW_INDENT,
-            right: 16,
-            borderTop: 1,
-            borderColor: 'divider',
-          },
-        }}
-      >
+      <Box component="ul" aria-labelledby={headingId} sx={{ listStyle: 'none', m: 0, p: 0 }}>
         {children}
       </Box>
-    </li>
+      <NorButton
+        id={addButtonId}
+        color="empty"
+        size="small"
+        icon={<Add />}
+        onClick={onAdd}
+        aria-haspopup="true"
+        aria-label={t('questionEditor:addFollowUpToGroup', { options: listFormat.format(labels), ...NO_ESCAPE })}
+        // The icon lines up with the rows' text
+        sx={{ ml: `calc(${ROW_INDENT} - 6px)`, mb: 1, px: 1 }}
+      >
+        {t('questionEditor:addToGroup')}
+      </NorButton>
+    </Box>
+  )
+}
+
+/** A follow-up in its group: label, type and publicity, and its actions */
+export const FollowUpRow = ({
+  label,
+  details,
+  onEdit,
+  editButtonRef,
+  editLabel,
+  onRemove,
+  removeLabel,
+  orderButtonsProps,
+}) => {
+  const { t } = useTranslation()
+
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        flexWrap: { xs: 'wrap', sm: 'nowrap' },
+        alignItems: 'center',
+        columnGap: 2,
+        py: 0.75,
+        pr: 1,
+        pl: ROW_INDENT,
+      }}
+    >
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Typography fontWeight="medium">{label}</Typography>
+        <Typography variant="body2" color="textSecondary" sx={{ mt: 0.25 }}>
+          {details}
+        </Typography>
+      </Box>
+      <Box sx={{ display: 'flex' }}>
+        <TooltipIconButton
+          ref={editButtonRef}
+          tooltip={t('common:edit')}
+          label={editLabel}
+          color="primary"
+          onClick={onEdit}
+        >
+          <EditOutlined />
+        </TooltipIconButton>
+        <TooltipIconButton
+          tooltip={t('questionEditor:removeQuestion')}
+          label={removeLabel}
+          color="error"
+          onClick={onRemove}
+        >
+          <DeleteOutlined />
+        </TooltipIconButton>
+        <OrderButtons {...orderButtonsProps} size="medium" />
+      </Box>
+    </Box>
   )
 }
 
@@ -178,18 +223,13 @@ export const FollowUpList = ({ count, children }) => {
 
   return (
     <Box sx={{ mt: 2, border: 1, borderColor: 'divider', borderRadius: 3 }}>
-      <Typography
-        id={headingId}
-        variant="body2"
-        sx={{ px: 2, py: 1.5, fontWeight: 'medium', letterSpacing: '0.4px', textTransform: 'uppercase' }}
-        color="textSecondary"
-      >
+      <Typography id={headingId} fontWeight="bold" sx={{ px: 2, pt: 2 }}>
         {t('questionEditor:followUps')} ({count})
       </Typography>
       <Box
         component="ul"
         aria-labelledby={headingId}
-        sx={{ listStyle: 'none', m: 0, p: 0, '& > li': { borderTop: 1, borderColor: 'divider' } }}
+        sx={{ listStyle: 'none', m: 0, p: 0, '& > li + li': { borderTop: 1, borderColor: 'divider' } }}
       >
         {children}
       </Box>

@@ -27,7 +27,7 @@ import FormikSwitch from '../common/FormikSwitch'
 import { NorButton } from '../common/NorButton'
 import QuestionPublicityToggle from '../common/QuestionPublicityToggle'
 import ChoiceEditor from './ChoiceEditor'
-import { ConditionEditor, FOLLOW_UP_ROW_INDENT, FollowUpsContext, NO_ESCAPE, RemoveFollowUpsChoice } from './FollowUps'
+import { ConditionEditor, FollowUpRow, FollowUpsContext, NO_ESCAPE, RemoveFollowUpsChoice } from './FollowUps'
 import LikertEditor from './LikertEditor'
 import LikertPreview from './LikertPreview'
 import MultipleChoicePreview from './MultipleChoicePreview'
@@ -468,51 +468,22 @@ const QuestionCard = ({
   )
 
   if (flat && isFollowUp) {
-    const label = getLanguageValue(question.data?.label, language) || t('questionEditor:label')
     const publicity = t(question.public ? 'common:public' : 'common:notPublic')
 
     return (
-      <Box
-        sx={{
-          display: 'flex',
-          flexWrap: { xs: 'wrap', sm: 'nowrap' },
-          alignItems: 'flex-start',
-          gap: 2,
-          py: 1,
-          pl: FOLLOW_UP_ROW_INDENT,
-          pr: 1,
-        }}
-      >
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography fontWeight="medium">{label}</Typography>
-          <Typography variant="body2" color="textSecondary" sx={{ mt: 0.25 }}>
-            {title} · {publicity}
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <NorButton
-            color="secondary"
-            size="small"
-            onClick={startEditing}
-            ref={editButtonRef}
-            aria-label={actionLabel('questionEditor:editQuestionLabel')}
-          >
-            {t('common:edit')}
-          </NorButton>
-          <NorButton
-            color="cancel"
-            size="small"
-            onClick={openRemoveDialog}
-            aria-label={actionLabel('questionEditor:removeQuestionLabel')}
-          >
-            {removeLabel}
-          </NorButton>
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', minWidth: 96 }}>
-            <OrderButtons {...orderButtonsProps} />
-          </Box>
-        </Box>
+      <>
+        <FollowUpRow
+          label={getLanguageValue(question.data?.label, language) || t('questionEditor:label')}
+          details={`${title} · ${publicity}`}
+          onEdit={startEditing}
+          editButtonRef={editButtonRef}
+          editLabel={actionLabel('questionEditor:editQuestionLabel')}
+          onRemove={openRemoveDialog}
+          removeLabel={actionLabel('questionEditor:removeQuestionLabel')}
+          orderButtonsProps={orderButtonsProps}
+        />
         {dialogs}
-      </Box>
+      </>
     )
   }
 
