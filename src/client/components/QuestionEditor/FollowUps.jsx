@@ -103,6 +103,7 @@ export const FollowUpRow = ({
   details,
   onEdit,
   editButtonRef,
+  editButtonId,
   editLabel,
   onRemove,
   removeLabel,
@@ -131,6 +132,7 @@ export const FollowUpRow = ({
       <Box sx={{ display: 'flex' }}>
         <TooltipIconButton
           ref={editButtonRef}
+          id={editButtonId}
           tooltip={t('common:edit')}
           label={editLabel}
           color="primary"

@@ -165,7 +165,7 @@ export const createFollowUp = (parent, type, optionIds = []) =>
     },
   })
 
-const conditionKey = condition => [...condition.optionIds].sort((a, b) => a.localeCompare(b)).join(' ')
+export const conditionKey = condition => [...condition.optionIds].sort((a, b) => a.localeCompare(b)).join(' ')
 
 /** Whether two follow-ups depend on the same options of the same parent */
 export const sameFollowUpGroup = (a, b) =>

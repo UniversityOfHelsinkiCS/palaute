@@ -477,6 +477,7 @@ const QuestionCard = ({
           details={`${title} · ${publicity}`}
           onEdit={startEditing}
           editButtonRef={editButtonRef}
+          editButtonId={`edit-follow-up-${getQuestionId(question)}`}
           editLabel={actionLabel('questionEditor:editQuestionLabel')}
           onRemove={openRemoveDialog}
           removeLabel={actionLabel('questionEditor:removeQuestionLabel')}

@@ -14,6 +14,7 @@ import QuestionCard from './QuestionCard'
 import QuestionEditorActions from './QuestionEditorActions'
 import useQuestionSaving from './useQuestionSaving'
 import {
+  conditionKey,
   createFollowUp,
   getFollowUpGroups,
   createQuestion,
@@ -359,7 +360,7 @@ const QuestionEditorForm = ({
 
                             return (
                               <FollowUpGroup
-                                key={getQuestionId(first)}
+                                key={conditionKey(first.condition)}
                                 condition={first.condition}
                                 parent={question}
                                 onAdd={event => openFollowUpMenu(event, question, first.condition.optionIds)}
@@ -396,6 +397,14 @@ const QuestionEditorForm = ({
                                           placeEditedFollowUp(followUpIndex, index, change)
                                           handleStopEditing()
                                           if (isNew) requestAnimationFrame(() => focusFollowUpAnchor(question))
+                                          // Moved to another group, so its card and edit button were replaced
+                                          else if (!sameFollowUpGroup(change.previous, change.question)) {
+                                            requestAnimationFrame(() =>
+                                              document
+                                                .getElementById(`edit-follow-up-${getQuestionId(followUp)}`)
+                                                ?.focus()
+                                            )
+                                          }
                                         }}
                                         onCancelEditing={cancelEditing}
                                         onCancelledNewExited={() => {
