@@ -31,7 +31,7 @@ import useNorppaFeedbackCount from '../../hooks/useNorppaFeedbackCount'
 import { focusIndicatorStyle, focusPageStart } from '../../util/accessibility'
 import { LANGUAGES, PUBLIC_COURSE_BROWSER_ENABLED } from '../../util/common'
 import Banner from '../common/Banner'
-import { PageAligned } from '../common/PageLayout'
+import { PAGE_GUTTERS, PAGE_WIDTHS } from '../common/PageLayout'
 import Logo from './Logo'
 import { NavBarDecoration, navBarSx, NavLabel } from './themes'
 import UserPermissionsWindow from './UserPermissionsWindow'
@@ -42,6 +42,13 @@ const whiteFocusIndicatorStyle = focusIndicatorStyle({ color: 'white' })
 const menuItemFocusIndicatorStyle = focusIndicatorStyle()
 
 const styles = {
+  // Aligned with the page, but grows past it before the links wrap to a second row
+  toolbarWidth: {
+    width: 'fit-content',
+    minWidth: `min(${PAGE_WIDTHS.wide}px, 100%)`,
+    maxWidth: '100%',
+    mx: 'auto',
+  },
   toolbar: {
     display: 'flex',
     width: '100%',
@@ -428,13 +435,15 @@ const NavBar = ({ guest = false, reloadHome = false }) => {
           ]}
         >
           <NavBarDecoration />
-          <PageAligned width="wide">
-            <Toolbar sx={styles.toolbar} disableGutters>
-              <Logo guest={guest} reloadHome={reloadHome} />
-              {!isMobile && navBarLinks}
-              {isMobile ? mobileMenuButton : desktopMenuButton}
-            </Toolbar>
-          </PageAligned>
+          <Box sx={{ px: PAGE_GUTTERS }}>
+            <Box sx={styles.toolbarWidth}>
+              <Toolbar sx={styles.toolbar} disableGutters>
+                <Logo guest={guest} reloadHome={reloadHome} />
+                {!isMobile && navBarLinks}
+                {isMobile ? mobileMenuButton : desktopMenuButton}
+              </Toolbar>
+            </Box>
+          </Box>
         </AppBar>
         {authorizedUser?.banners
           ?.filter(banner => !seenBannerIds?.includes(banner.id))
