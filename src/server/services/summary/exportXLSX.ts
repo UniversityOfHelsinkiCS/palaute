@@ -169,23 +169,30 @@ const commonPartOfAoa = (
   const targetName = target.name ? (getLanguageValue(target.name, language) ?? '') : ''
   const summaryData = target.summary?.data
 
+  // Missing values are left undefined, so that their cells are empty, like the dash in the UI,
+  // and can't be mistaken for zeros
   const questionResults = questions.map(q => {
-    const mean = summaryData?.result[q.id]?.mean ?? 0
+    const mean = summaryData?.result[q.id]?.mean
+
+    // Means are at least 1 when there are answers, so like the UI, treat 0 as no answers
+    if (!mean) return undefined
 
     // The mean of the workload question is not meaningful as such, so show the label of the option
-    // it rounds to, like the UI does. Without answers there is no option to show.
+    // it rounds to, like the UI does
     if (q.secondaryType === 'WORKLOAD') {
-      return mean > 0 ? (getLanguageValue(getMeanOption(mean, q)?.label, language) ?? '') : ''
+      return getLanguageValue(getMeanOption(mean, q)?.label, language) ?? undefined
     }
 
     return mean
   })
+
   return [
     targetName,
     ...questionResults,
     summaryData?.studentCount,
     summaryData?.feedbackCount,
-    (summaryData?.feedbackResponsePercentage ?? 0) * 100,
+    // With summary data, 0 % is a real value: no feedback response has been given
+    summaryData ? summaryData.feedbackResponsePercentage * 100 : undefined,
   ]
 }
 
