@@ -164,7 +164,10 @@ export const SummaryTableRow = ({
   const data = summary?.data
   const percent = data ? ((data.feedbackCount / data.studentCount) * 100).toFixed() : null
   const feedbackResponsePercentage = data ? (data.feedbackResponsePercentage * 100).toFixed() : null
-  const hiddenCount = data?.hiddenCount || 0
+  // The count of hidden feedbacks is left out when the user may not see it
+  const hiddenCount = data?.hiddenCount
+  const hasHiddenCount = typeof hiddenCount === 'number'
+  const hiddenCountColor = hiddenCount > 0 ? '#faee8a' : '#a6e8b6'
 
   const targetUrl = useSummaryLink({
     code: isCourseUnit ? getSafeCourseCode({ courseCode: targetCode }) : targetCode,
@@ -252,8 +255,8 @@ export const SummaryTableRow = ({
         </SummaryTableCellContent>
       </SummaryTableCell>
       <SummaryTableCell>
-        <SummaryTableCellContent width="3.5rem" backgroundColor={hiddenCount > 0 ? '#faee8a' : '#a6e8b6'}>
-          <Typography>{hiddenCount}</Typography>
+        <SummaryTableCellContent width="3.5rem" backgroundColor={hasHiddenCount ? hiddenCountColor : 'transparent'}>
+          <Typography>{hasHiddenCount ? hiddenCount : '–'}</Typography>
         </SummaryTableCellContent>
       </SummaryTableCell>
     </TableRow>

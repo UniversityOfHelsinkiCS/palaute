@@ -2,14 +2,7 @@ import _ from 'lodash'
 import { InferAttributes, Op } from 'sequelize'
 
 import { Organisation, CourseUnit, FeedbackTarget, UserFeedbackTarget, CourseRealisation, User } from '../../models'
-import { SummaryData } from '../../models/summary'
-import { sumSummaries, getScopedSummary } from './utils'
-
-type SummaryDataWithOptionalHiddenCount = Omit<SummaryData, 'hiddenCount'> & { hiddenCount?: number }
-
-const deleteHiddenCount = (summaryData?: SummaryData) => {
-  delete (summaryData as SummaryDataWithOptionalHiddenCount).hiddenCount
-}
+import { sumSummaries, getScopedSummary, orderByValidityInPeriod, deleteHiddenCount } from './utils'
 
 const filterHiddenCount = async ({
   user,
@@ -26,13 +19,12 @@ const filterHiddenCount = async ({
           hasAccess = true
         }
       }
+      // The course realisations are all the teacher's own, so they keep the hidden count. The totals of the
+      // organisation and the course units include other teachers' course realisations, so they don't.
       if (!hasAccess) {
         deleteHiddenCount(org.summary?.data)
         org.courseUnits?.forEach(courseUnit => {
           deleteHiddenCount(courseUnit.summary?.data)
-          courseUnit.courseRealisations?.forEach(courseRealisation => {
-            deleteHiddenCount(courseRealisation.summary?.data)
-          })
         })
       }
     })
@@ -66,7 +58,7 @@ export const getTeacherSummary = async ({
       },
       {
         model: CourseUnit,
-        attributes: ['id', 'groupId', 'name', 'courseCode'],
+        attributes: ['id', 'groupId', 'name', 'courseCode', 'validityPeriod'],
         as: 'courseUnits',
         required: true,
         through: {
@@ -124,8 +116,9 @@ export const getTeacherSummary = async ({
     const groupedCourseUnits = _.groupBy(org.courseUnits, cu => cu.groupId)
     const courseUnits = Object.values(groupedCourseUnits)
       .flatMap(courseUnits => {
-        // Each of courseUnits has the same groupId and groupSummaries (calculated from the group...) so we can do this:
-        const cu = courseUnits[0]
+        // Each of courseUnits has the same groupId and groupSummaries.
+        // The one valid in the period is picked to show its name and course code.
+        const [cu] = orderByValidityInPeriod(courseUnits, { startDate, endDate })
         cu.summary = sumSummaries(cu.groupSummaries)
         delete cu.dataValues.groupSummaries
 
