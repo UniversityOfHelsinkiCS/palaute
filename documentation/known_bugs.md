@@ -80,6 +80,20 @@ Only the client limits the dates (`Dates/utils.js:27-40`, `FeedbackPeriodForm.js
 
 Fix: for non-admins, reject `opensAt` once the survey has opened and both dates once it has closed.
 
+### Survey dates shift by a day outside Finnish time
+
+`src/client/pages/Organisation/useOrganisationSurveyMutation.js:13-14`, `src/client/pages/FeedbackTarget/tabs/InterimFeedback/useInterimFeedbackMutation.js:11-12`, `src/client/pages/FeedbackTarget/Dates/api.js:8-9`, `src/server/util/common.ts:54-68`, `src/server/services/feedbackTargets/update.ts:32-33`
+
+The client rounds the chosen dates to midnight in the browser's timezone, then the server rounds them again to midnight in Helsinki time. When the browser isn't on Finnish time, the saved day can differ from the chosen one:
+
+- West of Finland (e.g. UTC), the closing day moves a day later.
+- East of Finland, the opening day moves a day earlier.
+- The default dates and the client's checks (`OrganisationSurveys.jsx:62`, `Dates/utils.js:27,48`) use the browser's day. Between midnight in Finland and midnight in the browser's timezone, a new organisation survey's default start date of "tomorrow" is today in Helsinki, so the survey opens as soon as it's saved and its questions can no longer be edited.
+
+This broke the organisation survey E2E tests in CI, where the browser was on UTC, in the first two hours after midnight Finnish time (three in summer). The tests now run on Finnish time, so they no longer catch it.
+
+Fix: send the chosen days as `yyyy-MM-dd` strings and let the server compute the day boundaries in Helsinki time. Compute the default dates and the client's day checks in Helsinki time too.
+
 ### Organisation surveys with answers can be deleted
 
 `src/server/routes/organisations/organisationSurveyController.ts:165-185`
