@@ -7,7 +7,9 @@ export const copyLink = link => {
 export const getCourseUnitSummaryPath = feedbackTarget => {
   const safeCourseCode = getSafeCourseCode({ courseCode: feedbackTarget?.courseUnit?.courseCode })
 
-  const summaryPath = `/course-summary/course-unit/${safeCourseCode}`
+  // Show all realisations, so that the realisation this link was opened from is included even if it is
+  // not from the current year
+  const summaryPath = `/course-summary/course-unit/${safeCourseCode}?option=all`
 
   return summaryPath
 }
