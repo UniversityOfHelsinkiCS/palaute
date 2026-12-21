@@ -259,6 +259,53 @@ export const removeFeedbackDataFromSummary = (summaryData: SummaryData, feedback
   return summaryData
 }
 
+type SummaryDataWithOptionalHiddenCount = Omit<SummaryData, 'hiddenCount'> & { hiddenCount?: number }
+
+/**
+ * Remove the count of hidden feedbacks from the summary data, when the user may not see it.
+ * The caller decides who may see it.
+ */
+const deleteHiddenCount = (summaryData?: SummaryData | null) => {
+  if (!summaryData) return
+
+  delete (summaryData as SummaryDataWithOptionalHiddenCount).hiddenCount
+}
+
+type CourseUnitForSelection = Pick<CourseUnit, 'id' | 'courseCode' | 'validityPeriod'>
+
+type Period = { startDate: string; endDate: string }
+
+/**
+ * Order the course units of a group so that the one representing the group in the given period comes
+ * first: ones valid during the period, then ones that expired before it, then ones that became valid
+ * only after it. Within each of these the one closest to the end of the period is first, so if the
+ * course code changed during the period, the newer one is used. Without a period, the current date is
+ * used. Course code and id are tie-breakers, so that the result never depends on the input order.
+ */
+const orderByValidityInPeriod = <T extends CourseUnitForSelection>(
+  courseUnits: T[],
+  period?: Period,
+  now = new Date()
+): T[] => {
+  // The dates come from a JSON column, so they are strings at runtime. Missing ones become NaN.
+  const getTime = (date?: Date | string | null) => (date ? new Date(date).getTime() : NaN)
+
+  const periodStart = period ? getTime(period.startDate) : now.getTime()
+  // The period may still be ongoing. Don't use a course unit whose validity has not started yet.
+  const periodEnd = period ? Math.min(getTime(period.endDate), now.getTime()) : now.getTime()
+
+  const getValidityRank = ({ validityPeriod }: T) => {
+    if (getTime(validityPeriod?.startDate) > periodEnd) return 2
+    if (getTime(validityPeriod?.endDate) <= periodStart) return 1
+    return 0
+  }
+
+  const getDistanceFromPeriodEnd = ({ validityPeriod }: T) =>
+    Math.abs(periodEnd - (getTime(validityPeriod?.startDate) || 0))
+
+  return _.orderBy(courseUnits, [getValidityRank, getDistanceFromPeriodEnd, cu => cu.courseCode, cu => cu.id])
+}
+
 const getOrganisationCodeById = async (organisationId: string) => {
   if (!organisationId) return undefined
 
@@ -304,6 +351,8 @@ export {
   mapOptionIdToValue,
   sumSummaries,
   getScopedSummary,
+  orderByValidityInPeriod,
+  deleteHiddenCount,
   getOrganisationCodeById,
   mapCourseIdsToCourseCodes,
   getOrganisationCourseRealisationIds,

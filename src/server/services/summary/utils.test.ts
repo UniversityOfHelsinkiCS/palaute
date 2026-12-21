@@ -4,7 +4,7 @@ import type { SummaryData } from '../../models/summary'
 
 vi.mock('../../models', () => ({}))
 
-const { sumSummaryDatas } = await import('./utils')
+const { sumSummaryDatas, orderByValidityInPeriod } = await import('./utils')
 
 const summaryData = (data: Partial<SummaryData>): SummaryData => ({
   result: {},
@@ -52,5 +52,85 @@ describe('sumSummaryDatas', () => {
 
   it('gives zero instead of NaN when there is nothing to sum', () => {
     expect(sumSummaryDatas([]).feedbackResponsePercentage).toBe(0)
+  })
+})
+
+describe('orderByValidityInPeriod', () => {
+  const now = new Date('2026-06-01')
+
+  // Validity periods come from a JSON column, so the dates are strings at runtime
+  const courseUnit = (courseCode: string, startDate?: string, endDate?: string, id = courseCode) => ({
+    id,
+    courseCode,
+    validityPeriod: { startDate, endDate } as any,
+  })
+
+  const getCodes = (courseUnits: ReturnType<typeof courseUnit>[], period?: { startDate: string; endDate: string }) =>
+    orderByValidityInPeriod(courseUnits, period, now).map(cu => cu.courseCode)
+
+  it('puts the valid course unit before an expired one that is alphabetically first', () => {
+    expect(getCodes([courseUnit('ABC-101', '2018-08-01', '2023-08-01'), courseUnit('TKT-101', '2023-08-01')])).toEqual([
+      'TKT-101',
+      'ABC-101',
+    ])
+  })
+
+  it('puts a course unit whose validity has not started last', () => {
+    expect(
+      getCodes([
+        courseUnit('FUTURE', '2027-08-01'),
+        courseUnit('EXPIRED', '2018-08-01', '2023-08-01'),
+        courseUnit('VALID', '2023-08-01', '2027-08-01'),
+      ])
+    ).toEqual(['VALID', 'EXPIRED', 'FUTURE'])
+  })
+
+  it('puts the latest start date first among equally valid course units', () => {
+    expect(getCodes([courseUnit('A', '2020-08-01'), courseUnit('B', '2024-08-01')])).toEqual(['B', 'A'])
+  })
+
+  it('does not depend on input order when the validity periods are the same', () => {
+    const a = courseUnit('A', '2020-08-01', undefined, '1')
+    const a2 = courseUnit('A', '2020-08-01', undefined, '2')
+    const b = courseUnit('B', '2020-08-01', undefined, '0')
+
+    expect(orderByValidityInPeriod([b, a2, a], undefined, now)).toEqual([a, a2, b])
+    expect(orderByValidityInPeriod([a, b, a2], undefined, now)).toEqual([a, a2, b])
+  })
+
+  it('handles a missing validity period', () => {
+    const missing = { id: '1', courseCode: 'A', validityPeriod: null as any }
+
+    expect(orderByValidityInPeriod([missing, courseUnit('B', '2020-08-01')], undefined, now)[0].courseCode).toBe('B')
+  })
+
+  describe('with a period', () => {
+    const oldCode = courseUnit('ABC-101', '2018-08-01', '2023-08-01')
+    const newCode = courseUnit('TKT-101', '2023-08-01')
+
+    it('uses the course unit that was valid in the period', () => {
+      const before = { startDate: '2021-08-01', endDate: '2022-07-31' }
+      const after = { startDate: '2023-08-01', endDate: '2024-07-31' }
+
+      expect(getCodes([newCode, oldCode], before)[0]).toBe('ABC-101')
+      expect(getCodes([oldCode, newCode], after)[0]).toBe('TKT-101')
+    })
+
+    it('uses the newer course unit if the code changed during the period', () => {
+      expect(getCodes([oldCode, newCode], { startDate: '2023-01-01', endDate: '2023-12-31' })[0]).toBe('TKT-101')
+    })
+
+    it('does not use a course unit that becomes valid later in an ongoing period', () => {
+      const current = courseUnit('CURRENT', '2020-08-01', '2026-07-01')
+      const upcoming = courseUnit('UPCOMING', '2026-07-01')
+
+      expect(getCodes([upcoming, current], { startDate: '2026-01-01', endDate: '2026-07-31' })[0]).toBe('CURRENT')
+    })
+
+    it('uses the earliest course unit if none was valid yet', () => {
+      const period = { startDate: '2015-08-01', endDate: '2016-07-31' }
+
+      expect(getCodes([newCode, oldCode], period)).toEqual(['ABC-101', 'TKT-101'])
+    })
   })
 })

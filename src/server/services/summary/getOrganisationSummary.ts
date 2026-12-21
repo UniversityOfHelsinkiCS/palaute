@@ -21,7 +21,7 @@ import {
   UNIVERSITY_LEVEL_VIEWING_SPECIAL_GROUPS,
 } from '../../util/config'
 import { getDirectlyAccessibleOrganisationIds, getSummaryAccessibleOrganisationIds } from './access'
-import { sumSummaryDatas, sumSummaries, getScopedSummary } from './utils'
+import { sumSummaryDatas, sumSummaries, getScopedSummary, orderByValidityInPeriod } from './utils'
 
 /**
  * Wrap a function that requires organisation access check.
@@ -123,6 +123,8 @@ type GetOrganisationCourseUnitGroupIdsParams = {
  * summary conditions of getCourseUnitSummaries. These course units are the organisation's own,
  * so their course realisations must not be shown as partial rows even when the course unit itself
  * is left out of the listing.
+ * With a tag, only the tagged course units are returned. So if a course realisation is tagged directly
+ * but its course unit is not, it is shown under the tag as a partial row.
  */
 const getOrganisationCourseUnitGroupIds = async ({
   organisationId,
@@ -159,23 +161,25 @@ type GetCourseUnitSummariesParams = {
   organisationId: string
   startDate: string
   endDate: string
-  tagId?: string
   extraOrgId?: string
   extraOrgMode?: 'include' | 'exclude' | 'only'
 }
 
+/**
+ * Get the course unit groups of the organisation, each with the course unit shown for the period.
+ * Tag scoping is not done here but by the caller, by the course code.
+ */
 const getCourseUnitSummaries = async ({
   organisationId,
   startDate,
   endDate,
-  tagId,
   extraOrgId,
   extraOrgMode,
 }: GetCourseUnitSummariesParams) => {
   const scopedSummary = getScopedSummary({ startDate, endDate, extraOrgId, extraOrgMode })
 
   const courseUnits = await CourseUnit.findAll({
-    attributes: ['id', 'name', 'groupId', 'courseCode'],
+    attributes: ['id', 'name', 'groupId', 'courseCode', 'validityPeriod'],
     where: {
       validityPeriod: {
         startDate: {
@@ -196,26 +200,14 @@ const getCourseUnitSummaries = async ({
         as: 'groupSummaries',
         required: true,
       },
-      ...(tagId
-        ? [
-            {
-              // Include only if tagId defined in this request
-              model: CourseUnitsTag,
-              as: 'courseUnitsTags',
-              attributes: [],
-              where: { tagId },
-              required: true,
-            },
-          ]
-        : []),
     ],
-    order: [['courseCode', 'ASC']],
   })
 
   const groupedCourseUnits = _.groupBy(courseUnits, cu => cu.groupId)
   const aggregatedCourseUnits = Object.values(groupedCourseUnits).map(courseUnits => {
-    // Each of courseUnits has the same groupId and groupSummaries (calculated from the group...) so we can do this:
-    const cu = courseUnits[0]
+    // Each of courseUnits has the same groupId and so the same groupSummaries, so the summary is the same
+    // whichever one is picked. The one valid in the period is picked to show its name and course code.
+    const [cu] = orderByValidityInPeriod(courseUnits, { startDate, endDate })
 
     cu.summary = sumSummaries(cu.groupSummaries)
     delete cu.dataValues.groupSummaries
@@ -223,7 +215,7 @@ const getCourseUnitSummaries = async ({
     return cu.toJSON()
   })
 
-  return aggregatedCourseUnits
+  return _.orderBy(aggregatedCourseUnits, cu => cu.courseCode)
 }
 
 type GetCourseRealisationSummariesParams = {
@@ -271,7 +263,7 @@ const getCourseRealisationSummaries = async ({
           {
             model: CourseUnit,
             as: 'courseUnit',
-            attributes: ['name', 'id', 'courseCode', 'groupId'],
+            attributes: ['name', 'id', 'courseCode', 'groupId', 'validityPeriod'],
             required: true,
           },
         ],
@@ -439,11 +431,9 @@ const getOrganisationSummaryWithChildOrganisations = async ({
   // Merge them together.
   const summary = sumSummaries(rootOrganisation.summaries)
   rootOrganisation.summary = summary
-  // console.log('root org summary', rootOrganisation.id, rootOrganisation.dataValues.summary, rootOrganisation.summaries)
   delete rootOrganisation.dataValues.summaries
   for (const org of childOrganisations) {
     org.summary = sumSummaries(org.summaries)
-    // console.log('org summary', org.id, org.summary)
     delete org.summaries
   }
 
@@ -500,7 +490,7 @@ const getOrganisationSummaryWithCourseUnits = async ({
   const [organisation, allCourseUnits, allCourseRealisations, taggedEntityIds, organisationCourseUnitGroupIds] =
     await Promise.all([
       getOrganisationSummary({ organisationId, startDate, endDate, extraOrgId, extraOrgMode }),
-      getCourseUnitSummaries({ organisationId, startDate, endDate, tagId, extraOrgId, extraOrgMode }),
+      getCourseUnitSummaries({ organisationId, startDate, endDate, extraOrgId, extraOrgMode }),
       getCourseRealisationSummaries({ organisationId, startDate, endDate, extraOrgId, extraOrgMode }),
       getRelevantTagEntityIds(),
       getOrganisationCourseUnitGroupIds({ organisationId, tagId }),
@@ -518,9 +508,10 @@ const getOrganisationSummaryWithCourseUnits = async ({
   // Course realisations are never rows of their own here, but they are the source of the partial
   // course unit rows below, so they need the same scoping. A course realisation belongs to a tag
   // either directly or through the course code of its course unit.
-  const courseUnits = tagId
-    ? allCourseUnits
-    : allCourseUnits.filter(cu => !taggedEntityIds.taggedCourseCodes.has(cu.courseCode))
+  // A course unit group is under a tag if the code of the course unit shown for the period is.
+  const courseUnits = allCourseUnits.filter(cu =>
+    tagId ? taggedEntityIds.taggedCourseCodes.has(cu.courseCode) : !taggedEntityIds.taggedCourseCodes.has(cu.courseCode)
+  )
   const courseRealisations = allCourseRealisations.filter(cur =>
     tagId
       ? taggedEntityIds.taggedCourseRealisationIds.has(cur.id) ||
@@ -553,7 +544,12 @@ const getOrganisationSummaryWithCourseUnits = async ({
   // Now aggregate course units
   const partialCourseUnits = Object.entries(groupedPartialCourseUnits)
     .map(([, courseRealisations]) => {
-      const courseUnit = courseRealisations[0]?.feedbackTargets?.[0]?.courseUnit
+      const [courseUnit] = orderByValidityInPeriod(
+        courseRealisations
+          .map(cur => cur.feedbackTargets?.[0]?.courseUnit)
+          .filter((cu): cu is CourseUnit => Boolean(cu)),
+        { startDate, endDate }
+      )
 
       if (!courseUnit) {
         return null
