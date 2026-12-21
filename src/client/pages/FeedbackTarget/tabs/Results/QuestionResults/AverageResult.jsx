@@ -1,3 +1,4 @@
+import { getMeanOption } from '@common/questionResults'
 import { Box, Typography } from '@mui/material'
 import { visuallyHidden } from '@mui/utils'
 import { countBy, round, sum } from 'lodash-es'
@@ -77,15 +78,6 @@ const getMeanOfDistribution = (question, distribution) => {
 }
 
 export const getMean = question => getMeanOfDistribution(question, getDistribution(question.feedbacks))
-
-export const getMeanOption = (mean, question) => {
-  if (!question?.data?.options?.length) return null
-
-  let index = Math.round(mean) - 1
-  index = Math.max(0, Math.min(index, question.data.options.length - 1))
-
-  return question.data.options[index]
-}
 
 const AverageResult = ({ question, variant = 'filled', labelled = true, sx = {} }) => {
   const { t, i18n } = useTranslation()

@@ -6,6 +6,7 @@ import XLSX from 'xlsx'
 
 import type { SummaryAttributes } from '../../models/summary'
 
+import { getMeanOption } from '../../../common/questionResults'
 import {
   Organisation,
   CourseUnit,
@@ -168,7 +169,17 @@ const commonPartOfAoa = (
   const targetName = target.name ? (getLanguageValue(target.name, language) ?? '') : ''
   const summaryData = target.summary?.data
 
-  const questionResults = questions.map(q => summaryData?.result[q.id]?.mean ?? 0)
+  const questionResults = questions.map(q => {
+    const mean = summaryData?.result[q.id]?.mean ?? 0
+
+    // The mean of the workload question is not meaningful as such, so show the label of the option
+    // it rounds to, like the UI does. Without answers there is no option to show.
+    if (q.secondaryType === 'WORKLOAD') {
+      return mean > 0 ? (getLanguageValue(getMeanOption(mean, q)?.label, language) ?? '') : ''
+    }
+
+    return mean
+  })
   return [
     targetName,
     ...questionResults,

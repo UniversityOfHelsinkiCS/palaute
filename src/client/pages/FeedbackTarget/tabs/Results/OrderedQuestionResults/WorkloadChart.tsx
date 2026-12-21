@@ -1,3 +1,4 @@
+import { getMeanOption } from '@common/questionResults'
 import { Box } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import { useRef, useState } from 'react'
@@ -7,7 +8,7 @@ import type { ResultQuestion } from './blocks'
 
 import useElementSize from '../../../../../hooks/useElementSize'
 import { getWorkloadColor } from '../../../../../util/resultColors'
-import { getMean, getMeanOption } from '../QuestionResults/AverageResult'
+import { getMean } from '../QuestionResults/AverageResult'
 import { formatPercent, getOptionCounts } from './counts'
 import { CHART_END } from './layout'
 import { ASCENT, FONT_SIZE, LABEL_HEIGHT, layoutLabels, LINE_HEIGHT, toRadians } from './workloadLabels'

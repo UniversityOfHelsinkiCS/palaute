@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   resolve: { alias: { '@common': path.resolve(__dirname, 'src/common') } },
   test: {
-    include: ['src/server/**/*.test.ts', 'src/client/**/*.test.ts'],
+    include: ['src/server/**/*.test.ts', 'src/client/**/*.test.ts', 'src/common/**/*.test.ts'],
     environment: 'node',
   },
 })

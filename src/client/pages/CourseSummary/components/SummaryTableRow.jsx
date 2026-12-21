@@ -1,3 +1,4 @@
+import { getMeanOption } from '@common/questionResults'
 import { Box, Typography, Tooltip, TableHead, TableCell, TableRow, ButtonBase } from '@mui/material'
 import { visuallyHidden } from '@mui/utils'
 import { format, isValid } from 'date-fns'
@@ -9,7 +10,6 @@ import { useUserOrganisationAccessByCode } from '../../../hooks/useUserOrganisat
 import { focusIndicatorStyle } from '../../../util/accessibility'
 import { getSafeCourseCode } from '../../../util/courseIdentifiers'
 import { getLanguageValue, getShortLabelValue } from '../../../util/languageUtils'
-import { getMeanOption } from '../../FeedbackTarget/tabs/Results/QuestionResults/AverageResult'
 
 const styles = {
   cell: {
