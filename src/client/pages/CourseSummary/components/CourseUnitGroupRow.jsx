@@ -6,17 +6,21 @@ import { useTranslation } from 'react-i18next'
 import { getLanguageValue } from '../../../util/languageUtils'
 import { getSummarySortFunction, useSummaryContext } from '../context'
 import { questionFilter, resolveGroupSortField } from '../surveyGroupQuestionUtils'
-import { CourseUnitLabel } from './Labels'
+import { CourseUnitLabel, getOtherCourseCodesText } from './Labels'
 import RowHeader from './RowHeader'
 import { SorterRow } from './SorterRow'
 import { FeedbackTargetSummaryRow, SummaryResultElements } from './SummaryRow'
 
-const CourseUnitGroupAggregateRow = ({ courseUnitGroup, summary, questions, timeframe }) => {
+const CourseUnitGroupAggregateRow = ({ courseUnitGroup, group, questions, timeframe }) => {
   const { i18n } = useTranslation()
+  const otherCourseCodesText = getOtherCourseCodesText(group)
 
   const label = (
     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-      <CourseUnitLabel name={getLanguageValue(courseUnitGroup.name, i18n.language)} code={courseUnitGroup.courseCode} />
+      <CourseUnitLabel
+        name={getLanguageValue(courseUnitGroup.name, i18n.language)}
+        code={otherCourseCodesText ? `${group.courseCode} (${otherCourseCodesText})` : group.courseCode}
+      />
       {timeframe && (
         <Typography variant="caption" color="text.secondary" sx={{ pl: '0.5rem' }}>
           {timeframe}
@@ -28,7 +32,7 @@ const CourseUnitGroupAggregateRow = ({ courseUnitGroup, summary, questions, time
   return (
     <Box sx={{ display: 'flex', alignItems: 'stretch', gap: '0.2rem' }}>
       <RowHeader label={label} />
-      <SummaryResultElements summary={summary} questions={questions} />
+      <SummaryResultElements summary={group.summary} questions={questions} />
     </Box>
   )
 }
@@ -90,7 +94,7 @@ const SurveyGroupSection = ({ courseUnitGroup, group, showTimePeriod, validUntil
       <SorterRow questions={questions} />
       <CourseUnitGroupAggregateRow
         courseUnitGroup={courseUnitGroup}
-        summary={group.summary}
+        group={group}
         questions={questions}
         timeframe={timeframe}
       />

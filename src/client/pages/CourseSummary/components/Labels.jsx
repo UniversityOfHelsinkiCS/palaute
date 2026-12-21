@@ -33,6 +33,40 @@ export const TeacherChips = ({ teachers, responsibleTeachers, administrativePers
   )
 }
 
+// The other course codes of a survey group of a course unit group, e.g. the ones used before the course code changed
+export const getOtherCourseCodesText = surveyGroup => {
+  const otherCourseCodes = surveyGroup?.otherCourseCodes ?? []
+  if (otherCourseCodes.length === 0) return null
+
+  return otherCourseCodes.join(', ')
+}
+
+// Shown when the total of a survey group includes course realisations the user cannot see
+export const HiddenCourseRealisationsNote = () => {
+  const { t } = useTranslation()
+
+  return (
+    <Typography variant="body2" color="textSecondary">
+      {t('courseSummary:hiddenCourseRealisations')}
+    </Typography>
+  )
+}
+
+// Shown when the course code the page was opened with has no course realisations in any of the survey groups,
+// e.g. an old code when only the period after the code change is selected
+export const RequestedCourseCodeNote = ({ courseCode }) => {
+  const { t } = useTranslation()
+
+  return (
+    <Typography variant="body2" color="textSecondary">
+      {t('courseSummary:requestedCourseCodeNotShown', {
+        courseCode,
+        interpolation: { escapeValue: false }, // Course codes may include slashes
+      })}
+    </Typography>
+  )
+}
+
 export const FeedbackTargetLabel = ({ feedbackTarget, language }) => {
   const { startDate, endDate, name } = feedbackTarget.courseRealisation
 

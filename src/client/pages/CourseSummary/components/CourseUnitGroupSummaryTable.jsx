@@ -32,7 +32,7 @@ import { getLanguageValue, getShortLabelValue } from '../../../util/languageUtil
 import { getMeanOption } from '../../FeedbackTarget/tabs/Results/QuestionResults/AverageResult'
 import { getSummarySortFunction, useSummaryContext } from '../context'
 import { questionFilter, resolveGroupSortField } from '../surveyGroupQuestionUtils'
-import { TeacherChips } from './Labels'
+import { getOtherCourseCodesText, TeacherChips } from './Labels'
 import { NoActions, ExpandRowButton } from './OrganisationSummaryTableView'
 
 const styles = {
@@ -285,15 +285,19 @@ const CourseUnitGroupSummaryTableRow = ({
 }) => {
   const { t, i18n } = useTranslation()
   const isCourseUnitGroup = Boolean(target?.surveyGroups)
+  const courseUnitGroupCode = surveyGroup?.courseCode ?? target?.courseCode
 
   const title = isCourseUnitGroup
-    ? `${target?.courseCode} ${getLanguageValue(target?.name, i18n.language)}${addTimePeriod(timePeriod)}`
+    ? `${courseUnitGroupCode} ${getLanguageValue(target?.name, i18n.language)}${addTimePeriod(timePeriod)}`
     : `${getLanguageValue(target?.courseRealisation?.name, i18n.language)} ${timePeriod}`
 
   const data = isCourseUnitGroup ? surveyGroup?.summary?.data : target?.summary?.data
   const percent = data ? ((data.feedbackCount / data.studentCount) * 100).toFixed() : null
   const feedbackResponsePercentage = data ? (data.feedbackResponsePercentage * 100).toFixed() : null
-  const hiddenCount = data?.hiddenCount || 0
+  // The count of hidden feedbacks is left out when the user may not see it
+  const hiddenCount = data?.hiddenCount
+  const hasHiddenCount = typeof hiddenCount === 'number'
+  const hiddenCountColor = hiddenCount > 0 ? '#faee8a' : '#a6e8b6'
   const targetOpen = !isCourseUnitGroup && Date.parse(target?.closesAt) > Date.now()
 
   const staff = isCourseUnitGroup ? getStaff() : getStaff(target)
@@ -348,7 +352,7 @@ const CourseUnitGroupSummaryTableRow = ({
           <ExpandRowButton
             expanded={open}
             handleExpand={handleOpen}
-            targetName={`${target?.courseCode}${addTimePeriod(timePeriod)}`}
+            targetName={`${courseUnitGroupCode}${addTimePeriod(timePeriod)}`}
             childCount={childCount}
             showLabel="courseSummary:showCurs"
             hideLabel="courseSummary:hideCurs"
@@ -427,8 +431,8 @@ const CourseUnitGroupSummaryTableRow = ({
         </SummaryTableCellContent>
       </SummaryTableCell>
       <SummaryTableCell>
-        <SummaryTableCellContent width="3.5rem" backgroundColor={hiddenCount > 0 ? '#faee8a' : '#a6e8b6'}>
-          <Typography>{hiddenCount}</Typography>
+        <SummaryTableCellContent width="3.5rem" backgroundColor={hasHiddenCount ? hiddenCountColor : 'transparent'}>
+          <Typography>{hasHiddenCount ? hiddenCount : '–'}</Typography>
         </SummaryTableCellContent>
       </SummaryTableCell>
     </TableRow>
@@ -466,8 +470,17 @@ const CourseUnitGroupSummaryTable = ({
 
   const courseUnitGroupTimePeriod = getSurveyGroupTimePeriod({ surveyGroup: group, validUntil, showTimePeriod })
 
-  const courseUnitTitle = `${courseUnitGroup?.courseCode} ${getLanguageValue(courseUnitGroup?.name, i18n.language)}${addTimePeriod(courseUnitGroupTimePeriod)}`
+  const courseUnitTitle = `${group?.courseCode} ${getLanguageValue(courseUnitGroup?.name, i18n.language)}${addTimePeriod(courseUnitGroupTimePeriod)}`
+  const otherCourseCodesText = getOtherCourseCodesText(group)
+  const otherCourseCodesSentence = otherCourseCodesText
+    ? `. ${t('courseSummary:otherCourseCodes', {
+        count: group.otherCourseCodes.length,
+        courseCodes: otherCourseCodesText,
+        interpolation: { escapeValue: false }, // Course codes may include slashes
+      })}`
+    : ''
   const fbtCount = group?.feedbackTargets?.length || 0
+  const hasHiddenRealisations = Boolean(group?.hasHiddenFeedbackTargets)
 
   return (
     <Box sx={{ mb: 2 }}>
@@ -494,16 +507,18 @@ const CourseUnitGroupSummaryTable = ({
           <Typography>{t('courseSummary:loading')}</Typography>
         </Box>
       )}
-      {depth !== 'hide' && !isLoading && fbtCount === 0 && (
+      {depth !== 'hide' && !isLoading && fbtCount === 0 && !hasHiddenRealisations && (
         <Alert severity="info">
           {t('courseSummary:noCourseRealisations', { courseCode: courseUnitGroup?.courseCode })}
         </Alert>
       )}
-      {depth !== 'hide' && !isLoading && fbtCount > 0 && (
+      {depth !== 'hide' && !isLoading && (fbtCount > 0 || hasHiddenRealisations) && (
         <Box sx={{ p: 1, border: '1px solid gray' }}>
           <TableContainer sx={{ maxHeight: { xs: 'none', md: '80vh' }, overflow: 'auto' }}>
             <Table stickyHeader={!isSmall}>
-              <caption style={styles.caption}>{`${t('organisationSettings:summaryTab')}: ${courseUnitTitle}`}</caption>
+              <caption
+                style={styles.caption}
+              >{`${t('organisationSettings:summaryTab')}: ${courseUnitTitle}${otherCourseCodesSentence}`}</caption>
               <CourseUnitGroupSummaryTableHeader questions={questions} />
               <TableBody>
                 <CourseUnitGroupSummaryTableRow

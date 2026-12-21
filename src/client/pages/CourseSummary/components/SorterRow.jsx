@@ -99,6 +99,8 @@ export const SorterRow = ({
 const SorterRowWithFilters = ({
   allTime = false,
   filterComponents,
+  // Replaces the default notice, so a custom notice must include the last updated notice itself
+  notice = undefined,
   questions = undefined,
   hideColumns = false,
   showSortSelector = false,
@@ -123,7 +125,7 @@ const SorterRowWithFilters = ({
     <SorterRow
       filterComponent={filterComponent}
       additionalFilters={filterComponents}
-      notice={<SummaryLastUpdated allTime={allTime && option === 'all'} />}
+      notice={notice ?? <SummaryLastUpdated allTime={allTime && option === 'all'} />}
       questions={questions}
       hideColumns={hideColumns}
       showSortSelector={showSortSelector}

@@ -7,7 +7,7 @@ import { YearSemesterPeriodSelector } from '../../components/common/YearSemester
 import { useCourseUnitGroupSummaries } from './api'
 import SurveyGroupSection from './components/CourseUnitGroupRow'
 import CourseUnitGroupSummaryTable from './components/CourseUnitGroupSummaryTable'
-import { QuestionFullLabels } from './components/Labels'
+import { HiddenCourseRealisationsNote, QuestionFullLabels, RequestedCourseCodeNote } from './components/Labels'
 import NoSummaryAlert from './components/NoSummaryAlert'
 import SorterRowWithFilters from './components/SorterRow'
 import SummaryLastUpdated from './components/SummaryLastUpdated'
@@ -21,6 +21,26 @@ const filterContainerSx = {
   alignItems: 'center',
   columnGap: '1rem',
   rowGap: '0.5rem',
+}
+
+const CourseUnitGroupNotices = ({ allTime, hasHiddenFeedbackTargets, missingRequestedCourseCode }) => (
+  <>
+    <SummaryLastUpdated allTime={allTime} />
+    {missingRequestedCourseCode && <RequestedCourseCodeNote courseCode={missingRequestedCourseCode} />}
+    {hasHiddenFeedbackTargets && <HiddenCourseRealisationsNote />}
+  </>
+)
+
+// The code the page was opened with, if no survey group shows it, e.g. an old code when only the period after
+// the code change is selected. Otherwise the code would not be visible anywhere on the page.
+const getMissingRequestedCourseCode = (courseUnitGroup, surveyGroups) => {
+  const requestedCourseCode = courseUnitGroup?.requestedCourseCode
+  if (!requestedCourseCode || surveyGroups.length === 0) return null
+
+  const isShown = surveyGroups.some(
+    group => group.courseCode === requestedCourseCode || group.otherCourseCodes?.includes(requestedCourseCode)
+  )
+  return isShown ? null : requestedCourseCode
 }
 
 const ForCourseUnitGroup = ({ tableView = false }) => {
@@ -37,6 +57,16 @@ const ForCourseUnitGroup = ({ tableView = false }) => {
 
   const surveyGroups = courseUnitGroup?.surveyGroups ?? []
   const multipleGroups = surveyGroups.length > 1
+  // While loading, the survey groups are still the previous ones
+  const hasHiddenFeedbackTargets = !isLoading && surveyGroups.some(group => group.hasHiddenFeedbackTargets)
+  const missingRequestedCourseCode = isLoading ? null : getMissingRequestedCourseCode(courseUnitGroup, surveyGroups)
+  const notices = (
+    <CourseUnitGroupNotices
+      allTime={option === 'all'}
+      hasHiddenFeedbackTargets={hasHiddenFeedbackTargets}
+      missingRequestedCourseCode={missingRequestedCourseCode}
+    />
+  )
 
   const questions = getUnionOfGroupQuestions(surveyGroups, contextQuestions)
 
@@ -48,7 +78,13 @@ const ForCourseUnitGroup = ({ tableView = false }) => {
     <SummaryScrollContainer>
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '0.3rem' }}>
         {tableView ? (
-          <SorterRowWithFilters hideColumns allTime questions={questions} showSortSelector={Boolean(courseUnitGroup)} />
+          <SorterRowWithFilters
+            hideColumns
+            allTime
+            notice={notices}
+            questions={questions}
+            showSortSelector={Boolean(courseUnitGroup)}
+          />
         ) : (
           <>
             <Box sx={filterContainerSx}>
@@ -60,7 +96,7 @@ const ForCourseUnitGroup = ({ tableView = false }) => {
                 allowAll
               />
             </Box>
-            <SummaryLastUpdated allTime={option === 'all'} />
+            {notices}
           </>
         )}
         {!isLoading && !courseUnitGroup && (
