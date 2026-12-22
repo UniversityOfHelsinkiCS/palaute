@@ -77,6 +77,12 @@ const getCourseUnits = async (scopedSummary: ModelStatic<Summary>, courseUnitIds
   const courseUnits = await CourseUnit.findAll({
     where: {
       id: courseUnitIds,
+      // Like in the organisation's summary, course units whose validity has not started are left out
+      validityPeriod: {
+        startDate: {
+          [Op.lt]: new Date(),
+        },
+      },
     },
     attributes: ['courseCode', 'name', 'id', 'groupId', 'validityPeriod'],
     include: [
