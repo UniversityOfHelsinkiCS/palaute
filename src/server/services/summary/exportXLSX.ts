@@ -34,7 +34,6 @@ import {
   getScopedSummary,
   sumSummaries,
   getOrganisationCodeById,
-  mapCourseIdsToCourseCodes,
   getOrganisationCourseRealisationIds,
   orderByTeachingInPeriod,
   isTaughtInPeriod,
@@ -144,6 +143,28 @@ const getCourseRealisations = async (scopedSummary: ModelStatic<Summary>, course
   })
 
   return courseRealisations
+}
+
+/**
+ * Get the course code of each course realisation: the code of its own course unit, i.e. the code it was taught
+ * under, not the code shown for the course unit group.
+ */
+const getCourseCodeByCourseRealisationId = async (courseRealisationIds: string[]) => {
+  const feedbackTargets = await FeedbackTarget.findAll({
+    attributes: ['courseRealisationId'],
+    // The same feedback targets the summaries are built from: one for each course realisation
+    where: { courseRealisationId: courseRealisationIds, userCreated: false },
+    include: [
+      {
+        model: CourseUnit,
+        as: 'courseUnit',
+        attributes: ['courseCode'],
+        required: true,
+      },
+    ],
+  })
+
+  return new Map(feedbackTargets.map(fbt => [fbt.courseRealisationId, fbt.courseUnit?.courseCode]))
 }
 
 const getAccessibleCourseRealisations = async (
@@ -365,10 +386,12 @@ export const exportXLSX = async ({
       allCourseRealisations as InferAttributes<CourseRealisation>[]
     )
 
-    const curIdToCourseCode = mapCourseIdsToCourseCodes(teacherOrganisations, courseRealisations)
+    const courseCodeByCourseRealisationId = await getCourseCodeByCourseRealisationId(
+      accessibleCourseRealisations.map(cur => cur.id)
+    )
 
     const courseRealisationsAoa = accessibleCourseRealisations.map(cur => {
-      const courseCode = curIdToCourseCode[cur.id] || ''
+      const courseCode = courseCodeByCourseRealisationId.get(cur.id)
       const [curName, ...rest] = commonPartOfAoa(userLanguage, questions, cur)
 
       return [cur.id, courseCode, curName, cur.startDate, cur.endDate, ...rest]

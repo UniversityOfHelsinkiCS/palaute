@@ -1,8 +1,7 @@
 import * as datefns from 'date-fns'
 import _ from 'lodash'
-import { InferAttributes } from 'sequelize'
 
-import { Summary, Organisation, CourseUnit, CourseRealisation } from '../../models'
+import { Summary, Organisation, CourseUnit } from '../../models'
 import { FeedbackData } from '../../models/feedback'
 import { SummaryAttributes, SummaryData, SummaryResult } from '../../models/summary'
 import { WORKLOAD_QUESTION_ID_ORDER, WORKLOAD_QUESTION_ID } from '../../util/config'
@@ -343,28 +342,6 @@ const getOrganisationCodeById = async (organisationId: string) => {
   return organisationCode?.code
 }
 
-const mapCourseIdsToCourseCodes = (
-  teacherOrganisations: InferAttributes<Organisation>[],
-  courseRealisations: CourseRealisation[]
-) => {
-  const curIdToCourseCodeMapping: Record<string, string | null> = {}
-  const teacherOrgCUs = teacherOrganisations.flatMap(org => org.courseUnits)
-
-  teacherOrgCUs.forEach(cu => {
-    cu?.courseRealisations?.forEach((cur: CourseRealisation) => {
-      curIdToCourseCodeMapping[cur.id] = cu.courseCode
-    })
-  })
-
-  courseRealisations.forEach(cur => {
-    cur?.feedbackTargets?.forEach(fbt => {
-      curIdToCourseCodeMapping[cur.id] = fbt.courseUnit?.courseCode ?? null
-    })
-  })
-
-  return curIdToCourseCodeMapping
-}
-
 const getOrganisationCourseRealisationIds = (organisations: Organisation[], courseUnits: CourseUnit[]) =>
   organisations
     .flatMap(org => org.courseRealisationsOrganisations?.map(curo => curo.courseRealisationId))
@@ -380,6 +357,5 @@ export {
   isTaughtInPeriod,
   deleteHiddenCount,
   getOrganisationCodeById,
-  mapCourseIdsToCourseCodes,
   getOrganisationCourseRealisationIds,
 }
