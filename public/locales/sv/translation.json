@@ -888,7 +888,7 @@
       "greeting": "Bästa ansvariga lärare",
       "administrativePersonGreetingAddition": "/ administratör ",
       "greetingWithWelcome": "välkommen till Helsingfors universitets Norppa-kursresponssystem!",
-      "text": "{{greeting}} <br/>\nKursresponsblanketten för följande kurser öppnas inom en vecka: <br/>\n{{- courseNamesAndUrls}}\nDu kan lägga till egna frågor innan det. Du kan lägga till frågor genom att klicka på kursens namn. Tack! <br/>\n\n$t(mails:reminderAboutSurveyOpeningToTeachers:newUniversityQuestionsInfo)$t(mails:instructionsAndSupport)",
+      "text": "{{greeting}} <br/>\nKursresponsblanketten för följande kurser öppnas inom en vecka: <br/>\n{{- courseNamesAndUrls}}\nLägg gärna till dina egna frågor innan responsperioden börjar. Du kan redigera frågorna och svarstiden via länken. Studerandena får en påminnelse per e-post om responsen när responsblanketten öppnas. Tack! <br/>\n\n$t(mails:reminderAboutSurveyOpeningToTeachers:newUniversityQuestionsInfo)$t(mails:instructionsAndSupport)",
       "questionsText": "Utöver universitets- och programnivåns frågor har följande frågor lagts till i enkäten:",
       "smallCourseWarning": "Observera! Den här kursen har färre än {{count}} registrerade studenter. Återkoppling samlas in endast från studenter som ger sitt samtycke till det.",
       "newUniversityQuestionsInfo": ""

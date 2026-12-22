@@ -898,7 +898,7 @@
       "greeting": "Dear responsible teacher",
       "administrativePersonGreetingAddition": "/ administrative person",
       "greetingWithWelcome": "welcome to the University of Helsinki Norppa course feedback system!",
-      "text": "{{greeting}} <br/>\nThe course feedback form for the following courses will open within a week: <br/>\n{{- courseNamesAndUrls}}\nPlease add your own questions, if any, before the above date. You can edit the questions and feedback dates by following the link. Students will receive an email notification when the feedback opens. Thank you! <br/>\n\n$t(mails:reminderAboutSurveyOpeningToTeachers:newUniversityQuestionsInfo)$t(mails:instructionsAndSupport)",
+      "text": "{{greeting}} <br/>\nThe course feedback form for the following courses will open within a week: <br/>\n{{- courseNamesAndUrls}}\nPlease add your own questions, if any, before the feedback period starts. You can edit the questions and the feedback period by following the link. Students will receive an email reminder about the feedback when the feedback form opens. Thank you! <br/>\n\n$t(mails:reminderAboutSurveyOpeningToTeachers:newUniversityQuestionsInfo)$t(mails:instructionsAndSupport)",
       "questionsText": "In addition to the university and programme level questions, the following questions have been added to the survey:",
       "smallCourseWarning": "Attention! This course has fewer than {{count}} enrolled students. Feedback will be collected only from students who give their consent to it.",
       "newUniversityQuestionsInfo": ""
