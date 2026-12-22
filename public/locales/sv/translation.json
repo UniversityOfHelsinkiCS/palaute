@@ -84,7 +84,11 @@
     "opensInNewTab": ", öppnas i en ny flik",
     "skipToContent": "Gå till innehållet",
     "contactEmailDescription": "Kontakt: {{email}}. E-postprogram öppnas i ett nytt fönster.",
-    "emailOpensInNewWindow": "E-postprogram öppnas i ett nytt fönster."
+    "emailOpensInNewWindow": "E-postprogram öppnas i ett nytt fönster.",
+    "code": "Kod",
+    "organisationCode": "Organisationskod",
+    "startDate": "Startdatum",
+    "endDate": "Slutdatum"
   },
   "validationErrors": {
     "required": "Fältet krävs",
@@ -192,6 +196,7 @@
     "editFeedbackResponse": "Redigera svar på responsen",
     "noCourseRealisations": "Inga kursinstanser",
     "noCourses": "Det finns för tillfället inga enkäter att visa",
+    "noFilteredCourses": "Det finns inga enkäter som motsvarar de valda filtren",
     "feedbackResponseGiven": "Responsen har besvarats",
     "feedbackResponseNotSent": "Motrespons har inte skickats",
     "feedbackResponseMissing": "Svar på responsen saknas",
@@ -448,6 +453,7 @@
   },
   "navBar": {
     "norppa": "Till Norppas hemsida",
+    "badgeLabel": "Du har nya responsenkäter att besvara",
     "myFeedbacks": "Mina responser",
     "browseCourses": "Bläddra bland kurser",
     "myCourses": "Mina enkäter",
@@ -886,7 +892,7 @@
       "subject": "Tidsperioden för kursrespons på kursen {{courseName}} börjar",
       "subjectMultiple": "Perioden för kursrespons börjar på dina kurser",
       "greeting": "Bästa ansvariga lärare",
-      "administrativePersonGreetingAddition": "/ administratör ",
+      "administrativePersonGreetingAddition": "/ administratör",
       "greetingWithWelcome": "välkommen till Helsingfors universitets Norppa-kursresponssystem!",
       "text": "{{greeting}} <br/>\nKursresponsblanketten för följande kurser öppnas inom en vecka: <br/>\n{{- courseNamesAndUrls}}\nLägg gärna till dina egna frågor innan responsperioden börjar. Du kan redigera frågorna och svarstiden via länken. Studerandena får en påminnelse per e-post om responsen när responsblanketten öppnas. Tack! <br/>\n\n$t(mails:reminderAboutSurveyOpeningToTeachers:newUniversityQuestionsInfo)$t(mails:instructionsAndSupport)",
       "questionsText": "Utöver universitets- och programnivåns frågor har följande frågor lagts till i enkäten:",
@@ -894,6 +900,9 @@
       "newUniversityQuestionsInfo": ""
     },
     "instructionsAndSupport": "Kontakta stödet."
+  },
+  "test": {
+    "testValue": "standardtest"
   },
   "helpChatbot": {
     "regionLabel": "Hjälp",
