@@ -15,6 +15,9 @@
     "courseRealisationPageStudent": "https://studies.helsinki.fi/kurssit/toteutus/{{courseRealisationId}}/"
   },
   "mails": {
+    "reminderAboutSurveyOpeningToTeachers": {
+      "newUniversityQuestionsInfo": "Norpassa on uuden opetussuunnitelmakauden myötä otettu käyttöön uudet yliopistotason kysymykset. Lisätietoa: <a href=\"https://norppa.helsinki.fi/guide/university-questions\">https://norppa.helsinki.fi/guide/university-questions</a> <br/>\n\n"
+    },
     "instructionsAndSupport": "Ota yhteyttä tukeen: <a href=mailto:norppa@helsinki.fi>norppa@helsinki.fi</a> <br/>\nKäyttöohje: <a href=https://norppa.helsinki.fi/guide>https://norppa.helsinki.fi/guide</a>"
   },
   "feedbackTargetView": {

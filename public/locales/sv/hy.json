@@ -15,6 +15,9 @@
     "courseRealisationPageStudent": "https://studies.helsinki.fi/kurser/studiemoment/{{courseRealisationId}}/"
   },
   "mails": {
+    "reminderAboutSurveyOpeningToTeachers": {
+      "newUniversityQuestionsInfo": "I samband med den nya undervisningsplansperioden har nya frågor på universitetsnivå tagits i bruk i Norppa. Mer information: <a href=\"https://norppa.helsinki.fi/guide/university-questions\">https://norppa.helsinki.fi/guide/university-questions</a> <br/>\n\n"
+    },
     "instructionsAndSupport": "Kontakta stödet: <a href=mailto:norppa@helsinki.fi>norppa@helsinki.fi</a> <br/>\nAnvändarinstruktioner: <a href=https://norppa.helsinki.fi/guide>https://norppa.helsinki.fi/guide</a>"
   },
   "feedbackTargetView": {
