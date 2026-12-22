@@ -36,6 +36,8 @@ import {
   getOrganisationCodeById,
   mapCourseIdsToCourseCodes,
   getOrganisationCourseRealisationIds,
+  orderByTeachingInPeriod,
+  isTaughtInPeriod,
 } from './utils'
 
 const getOrganisations = async (scopedSummary: ModelStatic<Summary>, organisationIds: string[]) => {
@@ -77,7 +79,7 @@ const getCourseUnits = async (scopedSummary: ModelStatic<Summary>, courseUnitIds
     where: {
       id: courseUnitIds,
     },
-    attributes: ['courseCode', 'name', 'id', 'groupId'],
+    attributes: ['courseCode', 'name', 'id', 'groupId', 'validityPeriod'],
     include: [
       {
         model: scopedSummary,
@@ -88,7 +90,17 @@ const getCourseUnits = async (scopedSummary: ModelStatic<Summary>, courseUnitIds
         model: FeedbackTarget, // To join CURs later
         as: 'feedbackTargets',
         attributes: ['courseRealisationId', 'id'],
-        required: true,
+        // Not required, like in the organisation's summary: when none of the course units of a group in
+        // the organisation was taught in the period, one without feedback targets may be shown for the group
+        required: false,
+      },
+      // A course unit has a summary of its own in the period only if it was taught in the period
+      {
+        model: scopedSummary,
+        as: 'summaries',
+        attributes: ['id'],
+        where: { entityType: 'courseUnit' },
+        required: false,
       },
     ],
   })
@@ -301,9 +313,11 @@ export const exportXLSX = async ({
       ) as any
     }
 
+    // A course unit group is one row. The teacher's own list may show a different course unit of the
+    // same group than the organisation's, so course units are made unique by group.
     const allTargets = _.uniqBy(
       organisationId ? organisationTargets : organisationTargets.concat(teacherOrganisationsTargets),
-      'id'
+      targetType === 'cu' ? 'groupId' : 'id'
     )
 
     return allTargets
@@ -318,7 +332,15 @@ export const exportXLSX = async ({
   }
 
   if (includeCUs) {
-    const allCourseUnits = getAllTargets(getJSON(_.uniqBy(courseUnits, 'groupId'), 'cu'), 'cu')
+    // Like in the UI, each group is shown by its course unit that was taught in the period, so that the course
+    // code and name are the ones used then, even when the code has changed
+    const courseUnitPerGroup = Object.values(_.groupBy(courseUnits, cu => cu.groupId)).map(groupCourseUnits => {
+      const [courseUnit] = orderByTeachingInPeriod(groupCourseUnits, isTaughtInPeriod, { startDate, endDate })
+      delete courseUnit.dataValues.summaries
+
+      return courseUnit
+    })
+    const allCourseUnits = getAllTargets(getJSON(courseUnitPerGroup, 'cu'), 'cu')
 
     const courseUnitsAoa = allCourseUnits.map(cu => [
       cu.groupId,

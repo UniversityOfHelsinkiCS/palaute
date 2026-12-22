@@ -16,7 +16,7 @@ import { Survey } from '../../models/survey'
 import { ApplicationError } from '../../util/ApplicationError'
 import { getUserOrganisationAccess } from '../organisationAccess/organisationAccess'
 import { getAllUniversitySurveys } from '../surveys'
-import { sumSummaries, getScopedSummary, orderByValidityInPeriod, deleteHiddenCount } from './utils'
+import { sumSummaries, getScopedSummary, orderByTeachingInPeriod, deleteHiddenCount } from './utils'
 
 type GetCourseUnitGroupSummaryParams = {
   user: User
@@ -168,8 +168,17 @@ export const getCourseUnitGroupSummaries = async ({
     otherCourseCodes: string[]
   }
 
-  // The course unit representing the whole group, e.g. for its name
-  const orderedCourseUnits = orderByValidityInPeriod(courseUnits, allTime ? undefined : { startDate, endDate })
+  // Feedback targets that have not opened yet are not counted in the totals
+  const isOpened = (fbt: FeedbackTarget) => fbt.opensAt <= new Date()
+
+  // The course unit representing the whole group, e.g. for its name. The feedback targets here are those of
+  // the period, so like in the organisation's summary, a course unit taught in the period is preferred.
+  // Not opened ones are not counted, the same as in the course unit's own summary that is used there.
+  const orderedCourseUnits = orderByTeachingInPeriod(
+    courseUnits,
+    cu => (cu.feedbackTargets ?? []).some(isOpened),
+    allTime ? undefined : { startDate, endDate }
+  )
   const [shownCourseUnit] = orderedCourseUnits
   const groupCourseCodes = _.uniq(orderedCourseUnits.map(cu => cu.courseCode))
 
@@ -189,9 +198,6 @@ export const getCourseUnitGroupSummaries = async ({
       )
     )
   }
-
-  // Feedback targets that have not opened yet are not counted in the totals
-  const isOpened = (fbt: FeedbackTarget) => fbt.opensAt <= new Date()
 
   const summarizeFeedbackTargets = (fbts: FeedbackTarget[]) =>
     sumSummaries(

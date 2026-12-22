@@ -306,6 +306,30 @@ const orderByValidityInPeriod = <T extends CourseUnitForSelection>(
   return _.orderBy(courseUnits, [getValidityRank, getDistanceFromPeriodEnd, cu => cu.courseCode, cu => cu.id])
 }
 
+/**
+ * Whether the course unit was taught in the period, for a course unit fetched with its own summaries
+ * (entity type courseUnit) of the period as `summaries`. A course unit has a summary of its own in a period
+ * only if it has feedback targets in it.
+ */
+const isTaughtInPeriod = (courseUnit: { summaries?: unknown[] | null }) => (courseUnit.summaries?.length ?? 0) > 0
+
+/**
+ * Order the course units of a group so that the one representing the group in the given period comes
+ * first: the ones taught in the period, i.e. that have feedback targets in it, before the others, so that
+ * the group is not shown with a course code nothing was taught under in the period. Among the taught ones,
+ * and when none was taught, the order is that of orderByValidityInPeriod.
+ */
+const orderByTeachingInPeriod = <T extends CourseUnitForSelection>(
+  courseUnits: T[],
+  // NoInfer: T is taken from the list only. Otherwise TypeScript would also infer it from the predicate's
+  // parameter, and with isTaughtInPeriod the returned course units would lose their own type.
+  isTaughtInPeriod: (courseUnit: NoInfer<T>) => boolean,
+  period?: Period,
+  now = new Date()
+): T[] =>
+  // sortBy is stable, so the validity order is kept within both
+  _.sortBy(orderByValidityInPeriod(courseUnits, period, now), cu => (isTaughtInPeriod(cu) ? 0 : 1))
+
 const getOrganisationCodeById = async (organisationId: string) => {
   if (!organisationId) return undefined
 
@@ -352,6 +376,8 @@ export {
   sumSummaries,
   getScopedSummary,
   orderByValidityInPeriod,
+  orderByTeachingInPeriod,
+  isTaughtInPeriod,
   deleteHiddenCount,
   getOrganisationCodeById,
   mapCourseIdsToCourseCodes,

@@ -21,7 +21,14 @@ import {
   UNIVERSITY_LEVEL_VIEWING_SPECIAL_GROUPS,
 } from '../../util/config'
 import { getDirectlyAccessibleOrganisationIds, getSummaryAccessibleOrganisationIds } from './access'
-import { sumSummaryDatas, sumSummaries, getScopedSummary, orderByValidityInPeriod } from './utils'
+import {
+  sumSummaryDatas,
+  sumSummaries,
+  getScopedSummary,
+  orderByValidityInPeriod,
+  orderByTeachingInPeriod,
+  isTaughtInPeriod,
+} from './utils'
 
 /**
  * Wrap a function that requires organisation access check.
@@ -200,17 +207,26 @@ const getCourseUnitSummaries = async ({
         as: 'groupSummaries',
         required: true,
       },
+      // A course unit has a summary of its own in the period only if it was taught in the period
+      {
+        model: scopedSummary,
+        as: 'summaries',
+        attributes: ['id'],
+        where: { entityType: 'courseUnit' },
+        required: false,
+      },
     ],
   })
 
   const groupedCourseUnits = _.groupBy(courseUnits, cu => cu.groupId)
   const aggregatedCourseUnits = Object.values(groupedCourseUnits).map(courseUnits => {
     // Each of courseUnits has the same groupId and so the same groupSummaries, so the summary is the same
-    // whichever one is picked. The one valid in the period is picked to show its name and course code.
-    const [cu] = orderByValidityInPeriod(courseUnits, { startDate, endDate })
+    // whichever one is picked. The one taught in the period is picked to show its name and course code.
+    const [cu] = orderByTeachingInPeriod(courseUnits, isTaughtInPeriod, { startDate, endDate })
 
     cu.summary = sumSummaries(cu.groupSummaries)
     delete cu.dataValues.groupSummaries
+    delete cu.dataValues.summaries
 
     return cu.toJSON()
   })

@@ -4,7 +4,7 @@ import type { SummaryData } from '../../models/summary'
 
 vi.mock('../../models', () => ({}))
 
-const { sumSummaryDatas, orderByValidityInPeriod } = await import('./utils')
+const { sumSummaryDatas, orderByValidityInPeriod, orderByTeachingInPeriod, isTaughtInPeriod } = await import('./utils')
 
 const summaryData = (data: Partial<SummaryData>): SummaryData => ({
   result: {},
@@ -132,5 +132,44 @@ describe('orderByValidityInPeriod', () => {
 
       expect(getCodes([newCode, oldCode], period)).toEqual(['ABC-101', 'TKT-101'])
     })
+  })
+})
+
+describe('orderByTeachingInPeriod', () => {
+  const now = new Date('2026-12-01')
+
+  // Validity periods come from a JSON column, so the dates are strings at runtime
+  const courseUnit = (id: string, courseCode: string, startDate: string, endDate?: string) => ({
+    id,
+    courseCode,
+    validityPeriod: { startDate, endDate } as any,
+  })
+
+  // The course code changed in the spring. The spring realisations were taught under the old code.
+  const oldCode = courseUnit('1', 'TKT100', '2018-08-01', '2026-03-01')
+  const newCode = courseUnit('2', 'TKT200', '2026-03-01')
+  const spring = { startDate: '2026-01-01', endDate: '2026-07-31' }
+
+  const getCodes = (courseUnits: ReturnType<typeof courseUnit>[], taughtIds: string[]) =>
+    orderByTeachingInPeriod(courseUnits, cu => taughtIds.includes(cu.id), spring, now).map(cu => cu.courseCode)
+
+  it('uses the course unit taught in the period over the one valid at its end', () => {
+    expect(getCodes([newCode, oldCode], ['1'])).toEqual(['TKT100', 'TKT200'])
+  })
+
+  it('uses the validity order among the taught course units', () => {
+    expect(getCodes([oldCode, newCode], ['1', '2'])).toEqual(['TKT200', 'TKT100'])
+  })
+
+  it('uses the validity order when none was taught in the period', () => {
+    expect(getCodes([oldCode, newCode], [])).toEqual(['TKT200', 'TKT100'])
+  })
+})
+
+describe('isTaughtInPeriod', () => {
+  it('is true only when the course unit has summaries of its own', () => {
+    expect(isTaughtInPeriod({ summaries: [{}] })).toBe(true)
+    expect(isTaughtInPeriod({ summaries: [] })).toBe(false)
+    expect(isTaughtInPeriod({})).toBe(false)
   })
 })
